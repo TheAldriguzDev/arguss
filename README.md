@@ -2,6 +2,9 @@
 
 A local React + TypeScript dashboard with Vite, Tailwind CSS, a shadcn/ui-style Radix Button, React Router, and Recharts. Frontend only.
 
+The Flask backend lives in `backend/`; see [backend setup](backend/README.md).
+SQL migrations and database tests live in [`database/`](database/README.md).
+
 ## Run locally
 
 ```sh
@@ -35,7 +38,7 @@ All npm commands below run from the `fe` directory. The server must remain runni
 - `fe/src/services/api.ts`: all simulated API operations, authentication guards, latency, and fixtures
 - [`API_CONTRACTS.md`](API_CONTRACTS.md): endpoint-by-endpoint backend integration agreement, defined before the mock implementation
 
-Replace service implementations with REST requests while preserving method signatures. Keep role enforcement and safe customer responses on the real backend. Mock analytics include a synthetic historical baseline; the directory and history contain representative records. Comparison percentages are omitted until historical comparison data is available. Demo writes update current-session records and headline totals. There is no backend, fingerprinting, or Docker. Google Fonts are optional; system sans-serif fallbacks work offline.
+Replace service implementations with REST requests while preserving method signatures. Keep role enforcement and safe customer responses on the real backend. Mock analytics include a synthetic historical baseline; the directory and history contain representative records. Comparison percentages are omitted until historical comparison data is available. Demo writes update current-session records and headline totals. The frontend is not connected to the Flask backend yet; fingerprinting and Docker are not implemented. Google Fonts are optional; system sans-serif fallbacks work offline.
 
 
 ### Type families

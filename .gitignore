@@ -1,5 +1,4 @@
 notes/
-
 node_modules/
 dist/
 *.tsbuildinfo
@@ -10,3 +9,5 @@ output/
 .DS_Store
 
 .playwright-cli/
+.venv/
+__pycache__/

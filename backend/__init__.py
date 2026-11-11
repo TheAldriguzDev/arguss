@@ -1,0 +1,1 @@
+"""Arguss backend application."""
