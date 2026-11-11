@@ -156,9 +156,16 @@ def logout():
 
 
 def redeem_input():
-    value = body({"couponCode", "shippingAddress"}, {"couponCode", "shippingAddress"})
+    # The customer form sends only an address. Older API clients may still
+    # supply a promotion code; otherwise the server chooses the configured offer.
+    value = body({"couponCode", "shippingAddress"}, {"shippingAddress"})
     fields = {}
-    code = text(value.get("couponCode"), "couponCode", 3, 32, fields).upper()
+    promotion_code = value.get("couponCode")
+    if "couponCode" not in value:
+        promotion_code = current_app.config.get("ARGUS_PROMOTION_CODE", "")
+        if not re.fullmatch(r"[A-Z0-9-]{3,32}", promotion_code):
+            raise ApiProblem(503, "INTERNAL_ERROR", "Coupon requests are not configured yet.")
+    code = text(promotion_code, "couponCode", 3, 32, fields).upper()
     if not re.fullmatch(r"[A-Z0-9-]{3,32}", code):
         fields["couponCode"] = "Use 3–32 letters, numbers or hyphens."
     address = value.get("shippingAddress")

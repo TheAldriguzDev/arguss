@@ -29,9 +29,14 @@ def create_app() -> Flask:
         raise RuntimeError("SUPABASE_SECRET_KEY must contain a backend sb_secret_ key.")
 
     app = Flask(__name__)
-    app.config.update(AUTH_RATE_LIMIT=20, MAX_CONTENT_LENGTH=65536,
-                      BACKEND_READY=bool(backend_key),
-                      SESSION_COOKIE_SECURE=os.environ.get("COOKIE_SECURE", "false").lower() == "true")
+    # Select an existing promotion on the server; the customer never chooses it.
+    app.config.update(
+        ARGUS_PROMOTION_CODE=os.environ.get("ARGUS_PROMOTION_CODE", "").strip().upper(),
+        AUTH_RATE_LIMIT=20,
+        MAX_CONTENT_LENGTH=65536,
+        BACKEND_READY=bool(backend_key),
+        SESSION_COOKIE_SECURE=os.environ.get("COOKIE_SECURE", "false").lower() == "true",
+    )
     app.extensions["supabase"] = create_client(
         os.environ["SUPABASE_URL"],
         key,
