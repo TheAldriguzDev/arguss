@@ -67,7 +67,7 @@ export function AuthPage({ signup = false }: { signup?: boolean }) {
           <h1>{signup ? "Create your account" : "Welcome back"}</h1>
           <p>
             {signup
-              ? "Create an account to redeem your discount codes."
+              ? "Create an account to request a coupon."
               : "Sign in to your account to continue."}
           </p>
           <form onSubmit={submit}>

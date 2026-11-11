@@ -151,10 +151,14 @@ export function RedemptionTable({ rows }: { rows: Redemption[] }) {
                 </div>
               </td>
               <td>
-                <span className="coupon">
-                  <Ticket size={12} />
-                  {r.couponCode}
-                </span>
+                {r.couponCode ? (
+                  <span className="coupon">
+                    <Ticket size={12} />
+                    {r.couponCode}
+                  </span>
+                ) : (
+                  <span className="muted">Not issued</span>
+                )}
               </td>
               <td>
                 <Badge value={r.riskLevel} />

@@ -5,7 +5,6 @@ import {
   Menu,
   Moon,
   Network,
-  Plus,
   Sun,
   Ticket,
   Users,
@@ -65,13 +64,19 @@ export function Shell({ dark, toggle }: { dark: boolean; toggle: () => void }) {
               {label}
             </NavLink>
           ))}
-          <NavLink to="/redeem" onClick={() => setOpen(false)}>
-            <Plus size={18} />
-            Redeem coupon
-          </NavLink>
+          {!admin && (
+            <NavLink to="/redeem" onClick={() => setOpen(false)}>
+              <Ticket size={18} />
+              Redeem coupon
+            </NavLink>
+          )}
         </nav>
         <div className="sidebar-bottom">
-          <button className="theme-button" aria-label={dark ? "Switch to light mode" : "Switch to dark mode"} onClick={toggle}>
+          <button
+            className="theme-button"
+            aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
+            onClick={toggle}
+          >
             {dark ? <Sun size={17} /> : <Moon size={17} />}{" "}
             {dark ? "Light appearance" : "Dark appearance"}
             <span className="toggle">
@@ -131,6 +136,10 @@ export function Shell({ dark, toggle }: { dark: boolean; toggle: () => void }) {
               element={admin ? <Correlations /> : <Denied />}
             />
             <Route path="/redeem" element={<Redeem />} />
+            <Route
+              path="/discount"
+              element={<Navigate to="/redeem" replace />}
+            />
             <Route
               path="*"
               element={

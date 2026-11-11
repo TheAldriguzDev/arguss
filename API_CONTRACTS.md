@@ -1,6 +1,6 @@
 # Argus REST integration agreement
 
-Version 1.1. Base URL `/api`. JSON over HTTPS in production. All timestamps are UTC ISO 8601, IDs are opaque strings, money is USD decimal units, confidence and rates are percentages (0–100). Enum values are lowercase and case-sensitive. Frontend mock definitions are in `fe/src/types/` (grouped by domain); the types below are the normative wire shapes. No backend is implemented.
+Version 1.2. Base URL `/api`. JSON over HTTPS in production. All timestamps are UTC ISO 8601, IDs are opaque strings, money is USD decimal units, confidence and rates are percentages (0–100). Enum values are lowercase and case-sensitive. Frontend mock definitions are in `fe/src/types/` (grouped by domain); the types below are the normative wire shapes. No backend is implemented.
 
 ## Authentication and security
 
@@ -18,8 +18,8 @@ export interface Credentials { email: string; password: string }
 export interface SignupRequest extends Credentials { firstName: string; lastName: string; middleNames?: string }
 export interface Session { token: string; user: User; expiresAt: string }
 export interface ShippingAddress { line1: string; city: string; region: string; postalCode: string; country: string }
-export interface RedeemRequest { couponCode: string; shippingAddress: ShippingAddress }
-export interface CustomerRedemption { id: string; couponCode: string; decision: Decision; message: string; createdAt: string }
+export interface RedeemRequest { shippingAddress: ShippingAddress }
+export interface CustomerRedemption { id: string; couponCode?: string; decision: Decision; message: string; createdAt: string }
 export interface Redemption extends CustomerRedemption { userId: string; userName: string; email: string; riskLevel: RiskLevel; discount: number }
 export interface Correlation { id: string; accounts: {id:string; name:string; email:string}[]; riskLevel: RiskLevel; confidence:number; evidence:{type:'shipping_address'|'ip_address'|'redemption_pattern'; description:string}[]; status:'open'|'dismissed'; createdAt:string }
 export interface ListQuery { page?:number; pageSize?:number; search?:string; riskLevel?:RiskLevel; status?:'active'|'suspended'; decision?:Decision }
@@ -50,7 +50,7 @@ Clients show field errors inline, preserve input on failure, clear sessions on 4
 ### POST /auth/signup
 Public. Body `SignupRequest`: `{"firstName":"Jordan","lastName":"Lee","middleNames":"Morgan Taylor","email":"jordan@example.com","password":"SafePass123!"}`. Trim firstName and lastName (required, 1–80 characters each); middleNames is an optional string containing all additional given names (maximum 160 characters), omitted or empty when absent. Preserve Unicode letters, spaces, apostrophes and hyphens; do not infer name components from spaces. Return `name` as a display name composed of firstName, nonempty middleNames, and lastName in that order, separated by spaces. Return the individual name fields on user responses, omitting middleNames when absent. The legacy signup `name` field is no longer accepted. Normalize email to lowercase, valid email up to 254 characters; password 8–128 characters. Server always assigns customer role; no role property accepted.
 
-201 response `PublicSession`:
+201 response `PublicSession` (registration does not issue a coupon):
 ```json
 {"token":"session_42","expiresAt":"2026-11-11T18:00:00.000Z","user":{"id":"usr_42","name":"Jordan Morgan Taylor Lee","email":"jordan@example.com","role":"customer","status":"active","createdAt":"2026-11-11T17:00:00.000Z","redemptions":0,"firstName":"Jordan","lastName":"Lee","middleNames":"Morgan Taylor"}}
 ```
@@ -70,21 +70,21 @@ Authenticated; no body. 204, empty response. Revokes current token. Client clear
 ### POST /redemptions
 Authenticated active customer or admin. Body `RedeemRequest`:
 ```json
-{"couponCode":"WELCOME20","shippingAddress":{"line1":"123 Oak Street","city":"Chicago","region":"IL","postalCode":"60607","country":"US"}}
+{"shippingAddress":{"line1":"123 Oak Street","city":"Chicago","region":"IL","postalCode":"60607","country":"US"}}
 ```
-Coupon code: trimmed uppercase 3–32 characters, letters/digits/hyphens. Required address strings: line1 3–120, city 2–80, region 2–80, postalCode 3–20; country ISO 3166-1 alpha-2. Backend validates applicable country formats. 201 `CustomerRedemption`:
+The customer submits only shipping information. No coupon code is accepted in the request. Submitting this form triggers the eligibility check; signup alone never issues a coupon. For an approved decision the backend selects the promotion and returns an issued code. For review/rejected decisions it returns no `couponCode` property. No internal risk signals are returned. Required address strings: line1 3–120, city 2–80, region 2–80, postalCode 3–20; country ISO 3166-1 alpha-2. Backend validates applicable country formats. 201 `CustomerRedemption`:
 ```json
-{"id":"rdm_1049","couponCode":"WELCOME20","decision":"approved","message":"Your coupon has been applied successfully.","createdAt":"2026-11-11T17:03:00.000Z"}
+{"id":"rdm_1049","couponCode":"ARGUS-8C3E21A9F240","decision":"approved","message":"Your request was approved. Your coupon code is ready.","createdAt":"2026-11-11T17:03:00.000Z"}
 ```
 Rejected (including internally detected abuse):
 ```json
-{"id":"rdm_1050","couponCode":"EXPIRED","decision":"rejected","message":"This coupon cannot be applied. Please use another code or contact support.","createdAt":"2026-11-11T17:04:00.000Z"}
+{"id":"rdm_1050","decision":"rejected","message":"This request is not eligible for a coupon. Contact support if you believe this is incorrect.","createdAt":"2026-11-11T17:04:00.000Z"}
 ```
 Review:
 ```json
-{"id":"rdm_1051","couponCode":"REVIEW20","decision":"review","message":"Your redemption is pending review. No discount has been applied yet.","createdAt":"2026-11-11T17:05:00.000Z"}
+{"id":"rdm_1051","decision":"review","message":"Your redemption is pending review. No discount has been applied yet.","createdAt":"2026-11-11T17:05:00.000Z"}
 ```
-422 invalid fields; 401/403/429/500 as shared. A rejected coupon does not sign out the user. Mock fixtures: `WELCOME20` and other valid codes approve, `EXPIRED`/`ABUSE` reject, `REVIEW20` flags. Fixture behavior is demo-only and must not become production fraud logic.
+422 invalid fields; 401/403/429/500 as shared. A rejected coupon does not sign out the user. The local adapter uses internal low/medium/high-risk account fixtures for approved/review/rejected results. These fixtures are not production fraud logic. Registration validation errors remain 422; coupon rejection is a successful decision response with status 201. Codes are returned only after an approved form submission.
 
 ## Admin pagination and filters
 
@@ -112,9 +112,9 @@ High risk summary example: `Multiple account associations require investigation.
 ### GET /admin/redemptions?page=1&pageSize=10&decision=rejected&riskLevel=high
 Purpose: redemption history. 200 `Page<Redemption>`:
 ```json
-{"data":[{"id":"rdm_1042","couponCode":"WELCOME20","decision":"rejected","message":"This coupon cannot be applied. Please use another code or contact support.","createdAt":"2026-11-11T16:42:00.000Z","userId":"usr_002","userName":"James Wilson","email":"james.w@gmail.com","riskLevel":"high","discount":20}],"pagination":{"page":1,"pageSize":10,"total":1,"totalPages":1}}
+{"data":[{"id":"rdm_1042","couponCode":"WELCOME20","decision":"rejected","message":"This request is not eligible for a coupon. Contact support if you believe this is incorrect.","createdAt":"2026-11-11T16:42:00.000Z","userId":"usr_002","userName":"James Wilson","email":"james.w@gmail.com","riskLevel":"high","discount":20}],"pagination":{"page":1,"pageSize":10,"total":1,"totalPages":1}}
 ```
-Search matches coupon, redemption ID, name or email. Risk is admin context; approval can still coexist with a non-low risk level.
+The couponCode property is omitted when no code was issued; the admin table displays “Not issued”. Historical attempts involving existing codes can retain their code. Search matches coupon, redemption ID, name or email. Risk is admin context; approval can still coexist with a non-low risk level.
 
 ### GET /admin/correlations?page=1&pageSize=10&riskLevel=high
 Purpose: investigate account links; 200 `Page<Correlation>`:

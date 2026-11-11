@@ -13,7 +13,7 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:5173. Sign in with `admin@argus.dev` / `ArgusDemo123!`. Sign up to try the customer experience. Registered passwords and all data changes last until page reload; the active session lasts one hour and survives reload within the tab. No real credentials or addresses are needed.
+Open http://localhost:5173. Sign in with `admin@argus.dev` / `ArgusDemo123!`. Sign up, then complete the redemption form to request a coupon. Registered passwords and all data changes last until page reload; the active session lasts one hour and survives reload within the tab. No real credentials or addresses are needed.
 
 ```sh
 npm run build   # TypeScript check and production bundle
@@ -21,7 +21,7 @@ npm run preview # Serve production bundle
 npm test        # Mock service integration checks
 ```
 
-Routes: `/login`, `/signup`, `/`, `/users`, `/redemptions`, `/correlations`, `/redeem`. Admin routes require the demo admin; customers can redeem coupons. `WELCOME20` approves, `REVIEW20` requests review, and `EXPIRED` or `ABUSE` rejects. Theme preference persists in local storage.
+Routes: `/login`, `/signup`, `/`, `/users`, `/redemptions`, `/correlations`, `/redeem` (`/discount` redirects here). Admin routes require the demo admin; customers submit the redemption form to request a coupon. The customer submits shipping information without entering a coupon code. Approved submissions return a code; rejected or pending-review submissions do not. Theme preference persists in local storage.
 
 All npm commands below run from the `fe` directory. The server must remain running in your terminal while you use the site. Stop it with Ctrl+C. Port 5173 is fixed; if it is occupied, Vite reports an error instead of silently moving to another address.
 
@@ -30,7 +30,7 @@ All npm commands below run from the `fe` directory. The server must remain runni
 - `fe/src/App.tsx`: application state and routing; `fe/src/main.tsx` bootstraps React
 - `fe/src/hooks/`: reusable state and lifecycle hooks
 - `fe/src/pages/admin/`: administrator overview, users, redemption history, and correlations
-- `fe/src/pages/customer/`: customer coupon redemption, also accessible to administrators
+- `fe/src/pages/customer/`: customer coupon redemption form and decisions
 - `fe/src/pages/auth/`: shared sign-in and registration screens
 - `fe/src/components/`: layout and shared controls; `ui/button.tsx` follows the shadcn/ui Button pattern
 - `fe/src/context.tsx`: authentication and notifications
@@ -126,3 +126,5 @@ Scenarios that we can use to evaluate the system:
 - Repeated self-referrals	Behavioral/graph detection
 
 
+
+Registration creates an account only. Coupon eligibility is checked after the customer submits the shipping-address form at `/redeem`. The request contains no coupon code. Only an approved response includes a system-issued code.

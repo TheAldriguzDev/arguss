@@ -23,7 +23,7 @@ To view the production bundle without development WebSocket traffic, run `npm ru
 - `src/main.tsx`: React entry point
 - `src/App.tsx`: application providers, authentication restoration, and routing
 - `src/pages/admin/`: overview, user directory, redemption history, and account correlations (administrator-only routes)
-- `src/pages/customer/`: coupon redemption (also accessible to administrators)
+- `src/pages/customer/`: coupon redemption form and decisions
 - `src/pages/auth/`: sign-in and registration screens, shared by both roles
 - `src/components/`: shared presentation and layout components
 - `src/components/ui/`: foundational controls
@@ -35,3 +35,5 @@ To view the production bundle without development WebSocket traffic, run `npm ru
 Types are grouped by domain and imported directly; no file-per-type convention or catch-all type module is used. Backend integration contracts remain in [API_CONTRACTS.md](../API_CONTRACTS.md) at the repository root.
 
 Mock registrations and writes last until reload; the current session survives within the tab for one hour. All data and credentials are demo-only. See the [repository README](../README.md) for details.
+
+Registration creates an account only. Coupon eligibility is checked after the customer submits the shipping-address form at `/redeem`. The request contains no coupon code. Only an approved response includes a system-issued code.

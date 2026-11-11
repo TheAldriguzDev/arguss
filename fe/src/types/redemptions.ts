@@ -11,13 +11,12 @@ export interface ShippingAddress {
 }
 
 export interface RedeemRequest {
-  couponCode: string;
   shippingAddress: ShippingAddress;
 }
 
 export interface CustomerRedemption {
   id: string;
-  couponCode: string;
+  couponCode?: string;
   decision: Decision;
   message: string;
   createdAt: string;

@@ -1817,3 +1817,18 @@ dd {
     grid-column: 1;
   }
 }
+
+.issued-code {
+  margin: 16px 0;
+  padding: 16px;
+  border: 1px dashed var(--green);
+  background: var(--green-soft);
+  border-radius: 8px;
+}
+.issued-code code {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
