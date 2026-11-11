@@ -1,53 +1,71 @@
 import {
   ArrowRight,
   CheckCircle2,
+  Clock,
+  XCircle,
   Loader2,
   ShieldCheck,
   Ticket,
 } from "lucide-react";
-import { useContext, useState, type FormEvent } from "react";
-import { Button } from "../../components/ui/button";
-import { api } from "../../services/api";
-import type { CustomerRedemption } from "../../types/redemptions";
-import { Badge, PageHeading } from "../../components/shared";
-import { Toast } from "../../context";
+import { useState, type FormEvent } from "react";
+import { api, ApiError } from "../../services/api";
+import type { RedemptionResult } from "../../types";
+import { Badge } from "../../components/shared";
 
-export function Redeem() {
+interface RedeemProps {
+  token: string | null;
+  onSessionExpired: () => void;
+}
+
+export function Redeem({ token, onSessionExpired }: RedeemProps) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [result, setResult] = useState<CustomerRedemption | null>(null);
-  const notify = useContext(Toast);
-  async function submit(event: FormEvent<HTMLFormElement>) {
+  const [result, setResult] = useState<RedemptionResult | null>(null);
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
+    // Clear the previous decision so it cannot be mistaken for this request.
     setBusy(true);
     setError("");
     setResult(null);
     try {
-      const response = await api.redeem({
-        shippingAddress: {
-          line1: String(form.get("line1")).trim(),
-          city: String(form.get("city")).trim(),
-          region: String(form.get("region")).trim(),
-          postalCode: String(form.get("postalCode")).trim(),
-          country: String(form.get("country")),
+      // Send the shipping address; only the backend determines the outcome.
+      const response = await api.redeem(
+        {
+          shippingAddress: {
+            line1: String(form.get("line1")).trim(),
+            city: String(form.get("city")).trim(),
+            region: String(form.get("region")).trim(),
+            postalCode: String(form.get("postalCode")).trim(),
+            country: String(form.get("country")),
+          },
         },
-      });
+        token,
+      );
+      // Display the response as received, without calculating a risk decision.
       setResult(response);
-      notify("Redemption decision received");
     } catch (error) {
-      setError((error as Error).message);
+      // A 401 invalidates this session; rejection is a normal decision, not an error.
+      if (error instanceof ApiError && error.status === 401) {
+        onSessionExpired();
+        return;
+      }
+      setError(
+        error instanceof Error
+          ? error.message
+          : "Unable to submit your request.",
+      );
     } finally {
       setBusy(false);
     }
   }
   return (
     <>
-      <PageHeading
-        eyebrow="YOUR NEXT GREAT OFFER"
-        title="Redeem a coupon"
-        description="Enter your shipping information to request a coupon."
-      />
+      <div className="page-heading">
+        <div className="eyebrow">YOUR NEXT GREAT OFFER</div>
+        <h1>Redeem a coupon</h1>
+        <p>Enter your shipping information to request a coupon.</p>
+      </div>
       <div className="redeem-layout">
         <section className="card">
           <div className="card-heading">
@@ -57,7 +75,11 @@ export function Redeem() {
             </div>
             <Ticket size={22} className="muted" />
           </div>
-          <form className="redeem-form" onSubmit={submit}>
+          <form
+            className="redeem-form"
+            onSubmit={handleSubmit}
+            aria-busy={busy}
+          >
             <h3>Shipping address</h3>
             <label>
               Street address
@@ -120,7 +142,7 @@ export function Redeem() {
                 {error}
               </p>
             )}
-            <Button disabled={busy}>
+            <button type="submit" className="button primary" disabled={busy}>
               {busy ? (
                 <Loader2 size={16} className="spin" />
               ) : (
@@ -128,7 +150,7 @@ export function Redeem() {
               )}
               {busy ? "Checking eligibility…" : "Redeem coupon"}
               <ArrowRight size={15} />
-            </Button>
+            </button>
           </form>
         </section>
         <aside>
@@ -143,12 +165,12 @@ export function Redeem() {
               Approved: your coupon code is returned
             </div>
             <div>
-              <CheckCircle2 size={16} />
+              <XCircle size={16} className="rejected-icon" />
               Rejected: no coupon code is issued
             </div>
             <div>
-              <CheckCircle2 size={16} />
-              In review: a decision is pending
+              <Clock size={16} className="review-icon" />
+              Review required: a decision is pending
             </div>
           </section>
           {result && (
@@ -162,12 +184,14 @@ export function Redeem() {
                     : "Coupon request rejected"}
               </h2>
               <p>{result.message}</p>
-              {result.couponCode && (
+              {result.decision === "approved" && result.grantedCode && (
                 <div className="issued-code">
-                  <code aria-label="Your coupon code">{result.couponCode}</code>
+                  <code aria-label="Your coupon code">
+                    {result.grantedCode}
+                  </code>
                 </div>
               )}
-              <small>Reference: {result.id.slice(0, 13)}</small>
+              <small>Reference: {result.id}</small>
             </section>
           )}
         </aside>
