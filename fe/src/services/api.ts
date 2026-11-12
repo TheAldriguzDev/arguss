@@ -1,141 +1,78 @@
-import { mockApi } from "./mockApi";
-import type {
-  ApiErrorBody,
-  LoginRequest,
-  RedeemRequest,
-  RedemptionResult,
-  Session,
-  SignupRequest,
-  User,
-} from "../types";
+import type { Credentials, Session, SignupRequest } from "../types/auth";
+import type { PublicUser, User } from "../types/accounts";
+import type { ApiErrorBody, ListQuery, Page } from "../types/api";
+import type { Analytics } from "../types/analytics";
+import type { Correlation, RiskAssessment } from "../types/risk";
+import type { CustomerRedemption, RedeemRequest, Redemption } from "../types/redemptions";
 
-// Use the Vite/reverse proxy so Flask's session cookie stays on this origin.
-// VITE_API_URL includes the /api prefix; backend secrets never belong here.
-const apiUrl = (import.meta.env.VITE_API_URL || "/api").replace(/\/+$/, "");
-export const isMockMode = import.meta.env.VITE_USE_MOCK_API === "true";
-
-// Keep the HTTP status so the redemption page can handle an expired session.
 export class ApiError extends Error {
-  constructor(
-    public status: number,
-    public body: ApiErrorBody,
-  ) {
-    // Include validation details because Flask's summary asks users to check fields.
-    const fieldMessages = Object.values(body.error.fields || {});
-    super([body.error.message, ...fieldMessages].join(" "));
-    this.name = "ApiError";
+  constructor(public status: number, public body: ApiErrorBody) {
+    super(body.error.message);
   }
 }
 
-// This small helper handles the shared HTTP steps. Endpoint bodies stay below
-// so students can find exactly what each form sends to the backend.
-async function request(path: string, options: RequestInit): Promise<unknown> {
-  let response: Response;
-  try {
-    // Only this file makes network requests. A failed request never uses mocks.
-    response = await fetch(`${apiUrl}${path}`, {
-      ...options,
-      // Flask sets an HttpOnly cookie on login/signup and accepts it after reload.
-      credentials: "same-origin",
-    });
-  } catch {
-    throw new Error(
-      "Unable to reach the server. Check your connection and try again.",
-    );
-  }
+// Tokens stay in memory. The HttpOnly cookie restores sessions after a reload.
+let token: string | null = null;
+if (typeof sessionStorage !== "undefined") sessionStorage.removeItem("argus-session");
 
-  // Logout succeeds with an empty body; other endpoints return JSON.
-  if (response.status === 204) return undefined;
-
-  let data;
-  try {
-    data = await response.json();
-  } catch {
-    throw new ApiError(response.status, {
-      error: {
-        code: "INTERNAL_ERROR",
-        message: "The server returned an unexpected response.",
-      },
-    });
-  }
+async function request<T>(path: string, method = "GET", body?: unknown): Promise<T> {
+  const response = await fetch(`/api${path}`, {
+    method,
+    credentials: "same-origin",
+    headers: {
+      ...(body === undefined ? {} : { "Content-Type": "application/json" }),
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+    ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+  }).catch(() => { throw new Error("Cannot reach the backend. Check that Flask is running."); });
+  if (response.status === 204) return undefined as T;
+  const data = await response.json().catch(() => null);
   if (!response.ok) {
-    throw new ApiError(
-      response.status,
-      data?.error?.message
-        ? data
-        : {
-            error: {
-              code: "INTERNAL_ERROR",
-              message: "The request failed. Please try again.",
-            },
-          },
-    );
+    const error: ApiErrorBody = data?.error ? data : {
+      error: { code: "INTERNAL_ERROR", message: "Cannot load data from the backend. Please retry.", requestId: "" },
+    };
+    if (error.error.code === "UNAUTHENTICATED") {
+      token = null;
+      if (typeof window !== "undefined") window.dispatchEvent(new Event("argus:session-expired"));
+    }
+    throw new ApiError(response.status, error);
   }
-  if (data === null || typeof data !== "object") {
-    throw new ApiError(response.status, {
-      error: {
-        code: "INTERNAL_ERROR",
-        message: "The server returned an unexpected response.",
-      },
-    });
-  }
-  return data;
+  if (data === null) throw new Error("The backend returned an invalid response.");
+  return data as T;
 }
+
+function search(q: ListQuery = {}) {
+  const params = new URLSearchParams();
+  Object.entries(q).forEach(([key, value]) => {
+    if (value !== undefined && value !== "") params.set(key, String(value));
+  });
+  return params.size ? `?${params}` : "";
+}
+const id = encodeURIComponent;
 
 export const api = {
-  async signup(input: SignupRequest): Promise<Session> {
-    if (isMockMode) return mockApi.signup();
-
-    // The backend creates the account and issues the session token.
-    return request("/auth/signup", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(input),
-    }) as Promise<Session>;
+  async login(body: Credentials) {
+    const session = await request<Session>("/auth/login", "POST", { email: body.email, password: body.password });
+    token = session.token;
+    return session;
   },
-
-  async login(input: LoginRequest): Promise<Session> {
-    if (isMockMode) return mockApi.login();
-
-    // Credentials go directly to the backend and are never stored here.
-    return request("/auth/login", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(input),
-    }) as Promise<Session>;
+  async signup(body: SignupRequest) {
+    const session = await request<Session>("/auth/signup", "POST", body);
+    token = session.token;
+    return session;
   },
-
-  async me(token: string | null = null): Promise<User> {
-    if (isMockMode) return mockApi.me();
-
-    return request("/auth/me", {
-      method: "GET",
-      headers: token ? { Authorization: `Bearer ${token}` } : {},
-    }) as Promise<User>;
+  me: () => request<PublicUser | User>("/auth/me"),
+  async logout() {
+    await request<void>("/auth/logout", "POST");
+    token = null;
   },
-
-  async logout(token: string | null): Promise<void> {
-    if (isMockMode) return mockApi.logout();
-    // The backend revokes the token; App also clears its in-memory session.
-    await request("/auth/logout", {
-      method: "POST",
-      headers: token ? { Authorization: `Bearer ${token}` } : {},
-    });
-  },
-
-  async redeem(
-    input: RedeemRequest,
-    token: string | null,
-  ): Promise<RedemptionResult> {
-    if (isMockMode) return mockApi.redeem();
-    // Send only the address. The backend owns IDs, coupons, and all decisions.
-    return request("/redemptions", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      },
-      body: JSON.stringify(input),
-    }) as Promise<RedemptionResult>;
-  },
+  users: (q: ListQuery = {}) => request<Page<User>>(`/admin/users${search(q)}`),
+  user: (value: string) => request<User>(`/admin/users/${id(value)}`),
+  updateUser: (value: string, status: User["status"]) => request<User>(`/admin/users/${id(value)}`, "PATCH", { status }),
+  risk: (value: string) => request<RiskAssessment>(`/admin/users/${id(value)}/risk`),
+  redemptions: (q: ListQuery = {}) => request<Page<Redemption>>(`/admin/redemptions${search(q)}`),
+  redeem: (body: RedeemRequest) => request<CustomerRedemption>("/redemptions", "POST", body),
+  correlations: (q: ListQuery = {}) => request<Page<Correlation>>(`/admin/correlations${search(q)}`),
+  updateCorrelation: (value: string, status: Correlation["status"]) => request<Correlation>(`/admin/correlations/${id(value)}`, "PATCH", { status }),
+  analytics: () => request<Analytics>("/admin/analytics"),
 };

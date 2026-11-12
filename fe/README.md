@@ -1,21 +1,37 @@
 # Argus frontend
 
-Three customer routes: `/signup`, `/login`, and authenticated `/redeem`. Unknown routes redirect to login or redemption according to session state.
+From this directory:
 
 ```sh
 npm install
-cp .env.example .env.local
 npm run dev
 ```
 
-Open http://localhost:5173. The example uses the real backend through `/api`, proxied to Flask on port 5000. Follow the [integration guide](../INTEGRATION.md) to configure and start it. For a UI-only preview, set `VITE_USE_MOCK_API=true`; `VITE_MOCK_DECISION=approved|rejected|review` selects a fixed response, independent of form data. Restart Vite after environment changes.
+Open **http://localhost:5173/login** and sign in. Local administrator credentials: `admin@argus.dev` / `ArgusDemo123!`.
 
-Keep `VITE_API_URL=/api` for the same-origin cookie/proxy setup. All real requests live in `src/services/api.ts`. Demo fixtures are separate in `src/services/mockApi.ts`. Bearer tokens stay in memory; Flask’s HttpOnly session cookie restores access on refresh. Only theme preference is stored in local storage. The shipping form sends no coupon code; the backend selects its configured promotion, and only an approved `grantedCode` is displayed.
+Keep the terminal running while using the site. Ctrl+C stops the website. The development server uses port 5173 with strict port checking. If the port is occupied, stop the existing process or use its running instance.
 
 ```sh
-npm run format
 npm run build
-npm run preview
+npm test
 ```
 
-See the [repository overview](../README.md), [integration guide](../INTEGRATION.md), and [API contracts](../API_CONTRACTS.md) for file locations, configuration, and the complete data flow. No test framework is included.
+To view the production bundle without development WebSocket traffic, run `npm run build` followed by `npm run preview`, then open http://localhost:4173.
+
+## Organization
+
+- `src/main.tsx`: React entry point
+- `src/App.tsx`: application providers, authentication restoration, and routing
+- `src/pages/admin/`: overview, user directory, redemption history, and account correlations (administrator-only routes)
+- `src/pages/customer/`: coupon redemption (also accessible to administrators)
+- `src/pages/auth/`: sign-in and registration screens, shared by both roles
+- `src/components/`: shared presentation and layout components
+- `src/components/ui/`: foundational controls
+- `src/hooks/`: reusable data-loading lifecycle
+- `src/types/`: accounts, authentication, redemptions, risk/correlations, analytics, and API utilities
+- `src/services/api.ts`: centralized mock API adapter
+- `scripts/check-api.cjs`: integration checks, including browsers without randomUUID
+
+Types are grouped by domain and imported directly; no file-per-type convention or catch-all type module is used. Backend integration contracts remain in [API_CONTRACTS.md](../API_CONTRACTS.md) at the repository root.
+
+Mock registrations and writes last until reload; the current session survives within the tab for one hour. All data and credentials are demo-only. See the [repository README](../README.md) for details.

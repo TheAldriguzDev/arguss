@@ -1,85 +1,74 @@
 import {
   ArrowRight,
   CheckCircle2,
-  Clock,
-  XCircle,
   Loader2,
   ShieldCheck,
   Ticket,
 } from "lucide-react";
-import { useState, type FormEvent } from "react";
-import { api, ApiError } from "../../services/api";
-import type { RedemptionResult } from "../../types";
-import { Badge } from "../../components/shared";
-
-interface RedeemProps {
-  token: string | null;
-  onSessionExpired: () => void;
-}
-
-export function Redeem({ token, onSessionExpired }: RedeemProps) {
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-  const [result, setResult] = useState<RedemptionResult | null>(null);
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const form = new FormData(event.currentTarget);
-    // Clear the previous decision so it cannot be mistaken for this request.
-    setBusy(true);
-    setError("");
-    setResult(null);
+import React, { useContext, useState } from "react";
+import { Button } from "../../components/ui/button";
+import { api } from "../../services/api";
+import type { CustomerRedemption } from "../../types/redemptions";
+import { Badge, PageHeading } from "../../components/shared";
+import { Toast } from "../../context";
+export function Redeem() {
+  const [busy, sb] = useState(false),
+    [error, se] = useState(""),
+    [result, sr] = useState<CustomerRedemption | null>(null);
+  const toast = useContext(Toast);
+  async function submit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const f = new FormData(e.currentTarget);
+    sb(true);
+    se("");
+    sr(null);
     try {
-      // Send the shipping address; only the backend determines the outcome.
-      const response = await api.redeem(
-        {
-          shippingAddress: {
-            line1: String(form.get("line1")).trim(),
-            city: String(form.get("city")).trim(),
-            region: String(form.get("region")).trim(),
-            postalCode: String(form.get("postalCode")).trim(),
-            country: String(form.get("country")),
-          },
+      const r = await api.redeem({
+        couponCode: String(f.get("couponCode")).trim().toUpperCase(),
+        shippingAddress: {
+          line1: String(f.get("line1")),
+          city: String(f.get("city")),
+          region: String(f.get("region")),
+          postalCode: String(f.get("postalCode")),
+          country: String(f.get("country")),
         },
-        token,
-      );
-      // Display the response as received, without calculating a risk decision.
-      setResult(response);
-    } catch (error) {
-      // A 401 invalidates this session; rejection is a normal decision, not an error.
-      if (error instanceof ApiError && error.status === 401) {
-        onSessionExpired();
-        return;
-      }
-      setError(
-        error instanceof Error
-          ? error.message
-          : "Unable to submit your request.",
-      );
+      });
+      sr(r);
+      toast("Redemption decision received");
+    } catch (e) {
+      se((e as Error).message);
     } finally {
-      setBusy(false);
+      sb(false);
     }
   }
   return (
     <>
-      <div className="page-heading">
-        <div className="eyebrow">YOUR NEXT GREAT OFFER</div>
-        <h1>Redeem a coupon</h1>
-        <p>Enter your shipping information to request a coupon.</p>
-      </div>
+      <PageHeading
+        eyebrow="YOUR NEXT GREAT OFFER"
+        title="Redeem a coupon"
+        description="Apply your offer securely in just a few steps."
+      />
       <div className="redeem-layout">
         <section className="card">
           <div className="card-heading">
             <div>
-              <h2>Redemption details</h2>
-              <p>Complete the form to check your eligibility.</p>
+              <h2>Coupon details</h2>
+              <p>Enter your code and shipping information.</p>
             </div>
             <Ticket size={22} className="muted" />
           </div>
-          <form
-            className="redeem-form"
-            onSubmit={handleSubmit}
-            aria-busy={busy}
-          >
+          <form className="redeem-form" onSubmit={submit}>
+            <label>
+              Coupon code
+              <input
+                name="couponCode"
+                placeholder="e.g. WELCOME20"
+                required
+                pattern="[A-Za-z0-9-]{3,32}"
+                maxLength={32}
+              />
+            </label>
+            <div className="form-divider" />
             <h3>Shipping address</h3>
             <label>
               Street address
@@ -142,15 +131,15 @@ export function Redeem({ token, onSessionExpired }: RedeemProps) {
                 {error}
               </p>
             )}
-            <button type="submit" className="button primary" disabled={busy}>
+            <Button disabled={busy}>
               {busy ? (
                 <Loader2 size={16} className="spin" />
               ) : (
                 <ShieldCheck size={16} />
-              )}
-              {busy ? "Checking eligibility…" : "Redeem coupon"}
+              )}{" "}
+              {busy ? "Checking your coupon…" : "Redeem coupon"}
               <ArrowRight size={15} />
-            </button>
+            </Button>
           </form>
         </section>
         <aside>
@@ -159,18 +148,21 @@ export function Redeem({ token, onSessionExpired }: RedeemProps) {
               <ShieldCheck size={28} />
             </div>
             <h2>Redemption decisions</h2>
-            <p>Your request is checked when you submit this form.</p>
+            <p>
+              Your coupon request can be approved, rejected, or referred for
+              review.
+            </p>
             <div>
               <CheckCircle2 size={16} />
-              Approved: your coupon code is returned
+              Approved: the coupon can be applied
             </div>
             <div>
-              <XCircle size={16} className="rejected-icon" />
-              Rejected: no coupon code is issued
+              <CheckCircle2 size={16} />
+              Rejected: the coupon cannot be applied
             </div>
             <div>
-              <Clock size={16} className="review-icon" />
-              Review required: a decision is pending
+              <CheckCircle2 size={16} />
+              In review: a decision is pending
             </div>
           </section>
           {result && (
@@ -178,20 +170,13 @@ export function Redeem({ token, onSessionExpired }: RedeemProps) {
               <Badge value={result.decision} />
               <h2>
                 {result.decision === "approved"
-                  ? "Your coupon code is ready"
+                  ? "You’re all set!"
                   : result.decision === "review"
-                    ? "Your request is under review"
-                    : "Coupon request rejected"}
+                    ? "We’re taking a closer look"
+                    : "Coupon not applied"}
               </h2>
               <p>{result.message}</p>
-              {result.decision === "approved" && result.grantedCode && (
-                <div className="issued-code">
-                  <code aria-label="Your coupon code">
-                    {result.grantedCode}
-                  </code>
-                </div>
-              )}
-              <small>Reference: {result.id}</small>
+              <small>Reference: {result.id.slice(0, 13)}</small>
             </section>
           )}
         </aside>

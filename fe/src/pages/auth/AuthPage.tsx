@@ -1,56 +1,35 @@
 import { AlertTriangle, ArrowRight, Loader2, ShieldCheck } from "lucide-react";
-import { useState, type FormEvent } from "react";
-import { Link } from "react-router-dom";
+import React, { useContext, useState } from "react";
+import { Link, Navigate, useNavigate } from "react-router-dom";
+import { Button } from "../../components/ui/button";
 import { api } from "../../services/api";
 import { Logo } from "../../components/shared";
-import type { Session } from "../../types";
-
-interface AuthPageProps {
-  signup?: boolean;
-  onAuthenticated: (session: Session) => void;
-  notice?: string;
-}
-
-export function AuthPage({
-  signup = false,
-  onAuthenticated,
-  notice,
-}: AuthPageProps) {
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const form = new FormData(event.currentTarget);
-    // Clear the previous error and disable submission until this request finishes.
+import { Auth } from "../../context";
+export function AuthPage({ signup = false }: { signup?: boolean }) {
+  const { user, setUser } = useContext(Auth);
+  const navigate = useNavigate();
+  const [busy, setBusy] = useState(false),
+    [error, setError] = useState("");
+  if (user)
+    return <Navigate to={user.role === "admin" ? "/" : "/redeem"} replace />;
+  async function submit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const f = new FormData(e.currentTarget);
     setBusy(true);
     setError("");
     try {
-      const credentials = {
-        email: String(form.get("email")).trim(),
-        password: String(form.get("password")),
+      const input = {
+        firstName: String(f.get("firstName") || ""),
+        middleNames: String(f.get("middleNames") || ""),
+        lastName: String(f.get("lastName") || ""),
+        email: String(f.get("email")),
+        password: String(f.get("password")),
       };
-      let session: Session;
-      // Send only the fields required by the selected authentication endpoint.
-      if (signup) {
-        const middleNames = String(form.get("middleNames") || "").trim();
-        session = await api.signup({
-          ...credentials,
-          firstName: String(form.get("firstName")).trim(),
-          lastName: String(form.get("lastName")).trim(),
-          ...(middleNames ? { middleNames } : {}),
-        });
-      } else {
-        session = await api.login(credentials);
-      }
-      // App stores the returned session in memory and opens the protected page.
-      onAuthenticated(session);
-    } catch (error) {
-      setError(
-        error instanceof Error
-          ? error.message
-          : "Unable to sign in. Please try again.",
-      );
+      const s = await (signup ? api.signup(input) : api.login(input));
+      setUser(s.user);
+      navigate(s.user.role === "admin" ? "/" : "/redeem");
+    } catch (e) {
+      setError((e as Error).message);
     } finally {
       setBusy(false);
     }
@@ -69,8 +48,8 @@ export function AuthPage({
             Identify discount abuse.
           </h1>
           <p>
-            Secure account access and fair coupon redemption, with eligibility
-            checked when you submit your request.
+            Review linked accounts and coupon redemption activity to investigate
+            potential discount-code abuse.
           </p>
           <div className="auth-orbit">
             <ShieldCheck size={82} />
@@ -88,15 +67,10 @@ export function AuthPage({
           <h1>{signup ? "Create your account" : "Welcome back"}</h1>
           <p>
             {signup
-              ? "Create an account to request a coupon."
+              ? "Create an account to redeem your discount codes."
               : "Sign in to your account to continue."}
           </p>
-          {notice && (
-            <p className="session-notice" role="status">
-              {notice}
-            </p>
-          )}
-          <form onSubmit={handleSubmit} aria-busy={busy}>
+          <form onSubmit={submit}>
             {signup && (
               <>
                 <div className="form-row">
@@ -141,8 +115,7 @@ export function AuthPage({
                 type="email"
                 placeholder="you@company.com"
                 required
-                autoComplete="username"
-                maxLength={254}
+                autoComplete="email"
               />
             </label>
             <label>
@@ -152,7 +125,7 @@ export function AuthPage({
                 type="password"
                 placeholder="Enter your password"
                 required
-                minLength={signup ? 8 : undefined}
+                minLength={8}
                 maxLength={128}
                 autoComplete={signup ? "new-password" : "current-password"}
               />
@@ -163,15 +136,11 @@ export function AuthPage({
                 {error}
               </p>
             )}
-            <button
-              type="submit"
-              disabled={busy}
-              className="button primary full"
-            >
+            <Button disabled={busy} className="full">
               {busy ? <Loader2 className="spin" size={16} /> : null}
               {signup ? "Create account" : "Sign in"}
               <ArrowRight size={16} />
-            </button>
+            </Button>
           </form>
           <p className="auth-switch">
             {signup ? "Already have an account?" : "New to Argus?"}{" "}

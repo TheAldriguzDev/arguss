@@ -1,185 +1,138 @@
-# Argus customer API contracts
+# Argus REST integration agreement
 
-These customer contracts match the Flask handlers in `backend/api.py` and serializers in `backend/repository.py`. Supabase stores accounts, sessions, promotions, and claims. All real requests are in `fe/src/services/api.ts`; JSON types are in `fe/src/types.ts`.
+Version 1.1. Base URL `/api`. JSON over HTTPS in production. All timestamps are UTC ISO 8601, IDs are opaque strings, money is USD decimal units, confidence and rates are percentages (0–100). Enum values are lowercase and case-sensitive. Frontend mock definitions are in `fe/src/types/` (grouped by domain); the types below are the normative wire shapes. No backend is implemented.
 
-## Common conventions
+## Authentication and security
 
-`VITE_API_URL` is the API base URL, including any prefix, normally `/api`. Paths below are appended to that URL. Requests and responses use JSON, with `Content-Type: application/json` for JSON request bodies. Production uses HTTPS. IDs and coupon codes are opaque backend-issued strings; timestamps are UTC ISO 8601 strings.
+Send `Authorization: Bearer <token>` on authenticated endpoints. Login/signup return a one-hour opaque session token; logout revokes it. Customer sessions can redeem coupons and retrieve their profile. Admin sessions additionally access all `/admin` endpoints. Production must verify role server-side; hiding UI is insufficient. Customers must never receive risk scores, evidence, linked identities, abuse rules, or internal rejection reasons. Passwords must never appear in responses or logs. Production clients should keep tokens in memory (the demo uses browser session storage). CORS, TLS, rate limiting, password hashing, and session revocation are backend responsibilities. No fingerprint collection is required.
 
-Authenticated requests use `Authorization: Bearer <token>` immediately after login/signup, or the `arguss_session` HttpOnly cookie after reload. A supplied Authorization header takes precedence over the cookie. The backend validates the token and account on every protected request. Signup and login return the user and token. The frontend keeps the bearer token and user in React state only. Flask also sets `arguss_session` for one hour with `HttpOnly`, `SameSite=Lax`, and path `/api`; `COOKIE_SECURE=true` adds `Secure` in production. On reload the frontend calls `/auth/me` with the cookie and keeps its local token as null, so subsequent calls continue using cookie authentication. No password or session token is written to local/session storage. Theme preference alone is saved in local storage.
+## Shared interfaces
 
-The backend exclusively handles authentication, password hashing, account IDs, coupon generation, eligibility checks, fraud detection, and decisions. Customer responses contain no internal risk scores, account links, or detection evidence. Admin-authenticated user responses additionally include `riskLevel`; this frontend does not display it. Existing admin endpoints remain on the backend, but no admin pages or API methods are exposed by this frontend.
-
-## Signup: POST /auth/signup
-
-Public. Required fields: `firstName`, `lastName`, `email`, `password`. `middleNames` is optional and omitted by the frontend when blank. The frontend trims names and email, but never trims passwords.
-
-```json
-{
-  "firstName": "Jordan",
-  "middleNames": "Morgan Taylor",
-  "lastName": "Lee",
-  "email": "jordan@example.com",
-  "password": "ExamplePass123!"
-}
+```ts
+export type Decision = 'approved' | 'rejected' | 'review';
+export type RiskLevel = 'low' | 'medium' | 'high';
+export type Role = 'admin' | 'customer';
+export interface User { id: string; name: string; firstName: string; lastName: string; middleNames?: string; email: string; role: Role; status: 'active' | 'suspended'; createdAt: string; redemptions: number; riskLevel: RiskLevel }
+export type PublicUser = Omit<User, 'riskLevel'>;
+export interface Credentials { email: string; password: string }
+export interface SignupRequest extends Credentials { firstName: string; lastName: string; middleNames?: string }
+export interface Session { token: string; user: User; expiresAt: string }
+export interface ShippingAddress { line1: string; city: string; region: string; postalCode: string; country: string }
+export interface RedeemRequest { couponCode: string; shippingAddress: ShippingAddress }
+export interface CustomerRedemption { id: string; couponCode: string; decision: Decision; message: string; createdAt: string }
+export interface Redemption extends CustomerRedemption { userId: string; userName: string; email: string; riskLevel: RiskLevel; discount: number }
+export interface Correlation { id: string; accounts: {id:string; name:string; email:string}[]; riskLevel: RiskLevel; confidence:number; evidence:{type:'shipping_address'|'ip_address'|'redemption_pattern'; description:string}[]; status:'open'|'dismissed'; createdAt:string }
+export interface ListQuery { page?:number; pageSize?:number; search?:string; riskLevel?:RiskLevel; status?:'active'|'suspended'; decision?:Decision }
+export interface Page<T> { data:T[]; pagination:{page:number; pageSize:number; total:number; totalPages:number} }
+export interface Analytics { totalUsers:number; activeUsers:number; couponRedemptions:number; suspectedAbuse:number; rejectionRate:number; series:{date:string; approved:number; rejected:number; review:number}[]; decisions:{name:Decision; value:number}[] }
+export interface RiskAssessment { userId:string; riskLevel:RiskLevel; assessedAt:string; summary:string }
+export interface ApiErrorBody { error:{code:'UNAUTHENTICATED'|'FORBIDDEN'|'VALIDATION_ERROR'|'INVALID_CREDENTIALS'|'EMAIL_EXISTS'|'NOT_FOUND'|'RATE_LIMITED'|'INTERNAL_ERROR'; message:string; fields?:Record<string,string>; requestId:string} }
 ```
 
-The backend validates first and last names as nonblank, 1–80 characters each; optional middle names up to 160 characters; email up to 254 characters; password 8–128 characters. Preserve Unicode names and normalize email on the backend. Never infer name components or accept a client-supplied role. The server creates a customer account.
+**Privacy refinement:** Customer authentication and `/auth/me` use `PublicUser` and a `PublicSession = Omit<Session,'user'> & {user:PublicUser}`. Admin responses use `User`. Client types must discriminate on role and must not assume customer risk data exists.
 
-Success: **201**, returning a session. Signup does not issue a coupon.
+## Errors and HTTP semantics
 
+Every non-2xx response has the shared error envelope, never HTML. Example invalid request (422):
 ```json
-{
-  "token": "backend-issued-session-token",
-  "expiresAt": "2026-11-11T18:00:00.000Z",
-  "user": {
-    "id": "usr_42",
-    "firstName": "Jordan",
-    "middleNames": "Morgan Taylor",
-    "lastName": "Lee",
-    "email": "jordan@example.com",
-    "name": "Jordan Morgan Taylor Lee",
-    "role": "customer",
-    "status": "active",
-    "createdAt": "2026-11-11T17:00:00.000Z",
-    "redemptions": 0
-  }
-}
+{"error":{"code":"VALIDATION_ERROR","message":"Check the highlighted fields.","fields":{"email":"Enter a valid email."},"requestId":"req_9b13"}}
+```
+Common failures on every authenticated endpoint: 401 `UNAUTHENTICATED` (missing, expired, revoked token), 403 `FORBIDDEN` (wrong role or suspended account), 429 `RATE_LIMITED` (Retry-After seconds header), 500 `INTERNAL_ERROR` (generic message). Example:
+```json
+{"error":{"code":"UNAUTHENTICATED","message":"Your session has expired. Please sign in.","requestId":"req_9b14"}}
+```
+403 example: `{"error":{"code":"FORBIDDEN","message":"Administrator access required.","requestId":"req_9b15"}}`. 500 example: `{"error":{"code":"INTERNAL_ERROR","message":"Something went wrong. Please try again.","requestId":"req_9b16"}}`. 429 example: `{"error":{"code":"RATE_LIMITED","message":"Too many requests. Try again shortly.","requestId":"req_9b17"}}`.
+
+Clients show field errors inline, preserve input on failure, clear sessions on 401, show access denied on 403, and permit retry for network/5xx failures. Coupon rejection and abuse decisions are successful domain results (201), never authentication or transport errors. Internal abuse reasons remain admin-only. Do not automatically retry redemption POST requests.
+
+## Authentication endpoints
+
+### POST /auth/signup
+Public. Body `SignupRequest`: `{"firstName":"Jordan","lastName":"Lee","middleNames":"Morgan Taylor","email":"jordan@example.com","password":"SafePass123!"}`. Trim firstName and lastName (required, 1–80 characters each); middleNames is an optional string containing all additional given names (maximum 160 characters), omitted or empty when absent. Preserve Unicode letters, spaces, apostrophes and hyphens; do not infer name components from spaces. Return `name` as a display name composed of firstName, nonempty middleNames, and lastName in that order, separated by spaces. Return the individual name fields on user responses, omitting middleNames when absent. The legacy signup `name` field is no longer accepted. Normalize email to lowercase, valid email up to 254 characters; password 8–128 characters. Server always assigns customer role; no role property accepted.
+
+201 response `PublicSession`:
+```json
+{"token":"session_42","expiresAt":"2026-11-11T18:00:00.000Z","user":{"id":"usr_42","name":"Jordan Morgan Taylor Lee","email":"jordan@example.com","role":"customer","status":"active","createdAt":"2026-11-11T17:00:00.000Z","redemptions":0,"firstName":"Jordan","lastName":"Lee","middleNames":"Morgan Taylor"}}
+```
+422 uses validation envelope. 409: `{"error":{"code":"EMAIL_EXISTS","message":"An account with this email already exists.","requestId":"req_12"}}`. No partial account creation on failure.
+
+### POST /auth/login
+Public. Body `Credentials`: `{"email":"admin@argus.dev","password":"ArgusDemo123!"}`. 200 returns Session for admin or PublicSession for customer, same shape as signup with matching user role. Admin user example: `{"id":"usr_admin","name":"Alex Morgan","email":"admin@argus.dev","role":"admin","status":"active","createdAt":"2026-10-01T00:00:00.000Z","redemptions":0,"riskLevel":"low","firstName":"Alex","lastName":"Morgan"}`. 401: `{"error":{"code":"INVALID_CREDENTIALS","message":"Email or password is incorrect.","requestId":"req_13"}}`. 422 malformed input; 403 suspended user. Demo credentials above are seeded; registered accounts exist for the current demo session only.
+
+### GET /auth/me
+Authenticated; no body. 200 `PublicUser | User` (role-based shape as above). 401 if session invalid. Called on application restoration to verify token and current account state.
+
+### POST /auth/logout
+Authenticated; no body. 204, empty response. Revokes current token. Client clears its session even if request fails.
+
+## Coupon redemption
+
+### POST /redemptions
+Authenticated active customer or admin. Body `RedeemRequest`:
+```json
+{"couponCode":"WELCOME20","shippingAddress":{"line1":"123 Oak Street","city":"Chicago","region":"IL","postalCode":"60607","country":"US"}}
+```
+Coupon code: trimmed uppercase 3–32 characters, letters/digits/hyphens. Required address strings: line1 3–120, city 2–80, region 2–80, postalCode 3–20; country ISO 3166-1 alpha-2. Backend validates applicable country formats. 201 `CustomerRedemption`:
+```json
+{"id":"rdm_1049","couponCode":"WELCOME20","decision":"approved","message":"Your coupon has been applied successfully.","createdAt":"2026-11-11T17:03:00.000Z"}
+```
+Rejected (including internally detected abuse):
+```json
+{"id":"rdm_1050","couponCode":"EXPIRED","decision":"rejected","message":"This coupon cannot be applied. Please use another code or contact support.","createdAt":"2026-11-11T17:04:00.000Z"}
+```
+Review:
+```json
+{"id":"rdm_1051","couponCode":"REVIEW20","decision":"review","message":"Your redemption is pending review. No discount has been applied yet.","createdAt":"2026-11-11T17:05:00.000Z"}
+```
+422 invalid fields; 401/403/429/500 as shared. A rejected coupon does not sign out the user. Mock fixtures: `WELCOME20` and other valid codes approve, `EXPIRED`/`ABUSE` reject, `REVIEW20` flags. Fixture behavior is demo-only and must not become production fraud logic.
+
+## Admin pagination and filters
+
+All endpoints below require admin role. GET requests have no body. List endpoints accept `page` (integer ≥1, default 1), `pageSize` (1–100, default 10), `search` (case-insensitive substring, max 120), and `riskLevel` enum. Users also accept `status`; redemptions accept `decision`. Correlations accept search/risk only. Unsupported or malformed parameters: 422 shared envelope. Stable newest-first ordering, ID as tie-breaker. Page beyond end returns empty data. `total` is count after filters, `totalPages` is ceiling(total/pageSize), including 0 for empty data. Response type `Page<T>`.
+
+### GET /admin/users?page=1&pageSize=10&search=maya&riskLevel=low&status=active
+Purpose: searchable account directory. 200 `Page<User>`:
+```json
+{"data":[{"id":"usr_001","name":"Maya Chen","email":"maya.chen@gmail.com","role":"customer","status":"active","createdAt":"2026-11-10T09:00:00.000Z","redemptions":3,"riskLevel":"low","firstName":"Maya","lastName":"Chen"}],"pagination":{"page":1,"pageSize":10,"total":1,"totalPages":1}}
 ```
 
-Omit `middleNames` when absent. The response never includes a password. Errors: 409 `EMAIL_EXISTS`, 422 `VALIDATION_ERROR`, 429 `RATE_LIMITED`, or 500 `INTERNAL_ERROR`, using the shared error shape below.
+### GET /admin/users/:id
+Purpose: account details. 200 `User`, same item shape above. 404: `{"error":{"code":"NOT_FOUND","message":"Account not found.","requestId":"req_14"}}`.
 
-## Login: POST /auth/login
+### PATCH /admin/users/:id
+Purpose: suspend/reactivate. Request interface `UpdateUserRequest {status:'active'|'suspended'}`. Body `{"status":"suspended"}`. 200 User with updated status; 404 same as GET; 422 invalid status; 403 cannot suspend own admin account. Changes immediately affect authentication eligibility. No body fields other than status are accepted.
 
-Public. Only email and password are sent.
-
+### GET /admin/users/:id/risk
+Purpose: admin risk summary. 200 `RiskAssessment`:
 ```json
-{
-  "email": "jordan@example.com",
-  "password": "ExamplePass123!"
-}
+{"userId":"usr_001","riskLevel":"low","assessedAt":"2026-11-11T17:00:00.000Z","summary":"No unusual account activity detected."}
 ```
+High risk summary example: `Multiple account associations require investigation.` 404 account missing. This assessment is informational and separate from a coupon decision. Customer endpoints never return it.
 
-Success: **200**, with exactly the session structure shown for signup. The backend checks credentials and issues the token. Errors: 401 `INVALID_CREDENTIALS`, 403 `FORBIDDEN` for a disabled account, 422, 429, or 500. Successful authentication opens `/redeem`.
-
-## Profile: GET /auth/me
-
-Authenticated; no request body. Success: **200**, returning the user object directly:
-
+### GET /admin/redemptions?page=1&pageSize=10&decision=rejected&riskLevel=high
+Purpose: redemption history. 200 `Page<Redemption>`:
 ```json
-{
-  "id": "usr_42",
-  "firstName": "Jordan",
-  "middleNames": "Morgan Taylor",
-  "lastName": "Lee",
-  "email": "jordan@example.com",
-  "name": "Jordan Morgan Taylor Lee",
-  "role": "customer",
-  "status": "active",
-  "createdAt": "2026-11-11T17:00:00.000Z",
-  "redemptions": 0
-}
+{"data":[{"id":"rdm_1042","couponCode":"WELCOME20","decision":"rejected","message":"This coupon cannot be applied. Please use another code or contact support.","createdAt":"2026-11-11T16:42:00.000Z","userId":"usr_002","userName":"James Wilson","email":"james.w@gmail.com","riskLevel":"high","discount":20}],"pagination":{"page":1,"pageSize":10,"total":1,"totalPages":1}}
 ```
+Search matches coupon, redemption ID, name or email. Risk is admin context; approval can still coexist with a non-low risk level.
 
-Errors: 401 `UNAUTHENTICATED`, 403, 429, or 500. Called on startup to restore a cookie-backed session. A 401 opens login; other startup failures are shown on the login page.
-
-## Logout: POST /auth/logout
-
-Authenticated; no request body. Success: **204** with an empty body. The backend revokes the token and deletes the session cookie. The frontend clears its session whether this call succeeds or fails; if it fails, the login page explains that server logout could not be confirmed. The HttpOnly cookie cannot be cleared by JavaScript, so a later reload may restore the session if server logout failed. Errors: 401, 403, 429, or 500.
-
-## Redemption: POST /redemptions
-
-Authenticated; the backend determines the user from the token. The simplified frontend sends only the shipping address, with no coupon code, user ID, risk score, or desired decision. Flask selects the existing promotion whose code is configured by server-only `ARGUS_PROMOTION_CODE` (for example `WELCOME20`, seeded by the web-integration migration). Missing or invalid server configuration returns 503. Older API clients may still provide an optional `couponCode` string (3–32 letters, digits, or hyphens, normalized to uppercase); that code overrides server selection. No database migration is required by this integration.
-
+### GET /admin/correlations?page=1&pageSize=10&riskLevel=high
+Purpose: investigate account links; 200 `Page<Correlation>`:
 ```json
-{
-  "shippingAddress": {
-    "line1": "123 Oak Street, Apt 4",
-    "city": "Chicago",
-    "region": "IL",
-    "postalCode": "60607",
-    "country": "US"
-  }
-}
+{"data":[{"id":"cor_01","accounts":[{"id":"usr_002","name":"James Wilson","email":"james.w@gmail.com"},{"id":"usr_003","name":"Jamie Wilson","email":"jamie.w@outlook.com"}],"riskLevel":"high","confidence":96,"evidence":[{"type":"shipping_address","description":"Same normalized shipping address"},{"type":"ip_address","description":"Shared network across 4 sessions"}],"status":"open","createdAt":"2026-11-11T15:00:00.000Z"}],"pagination":{"page":1,"pageSize":10,"total":1,"totalPages":1}}
 ```
+Evidence describes observed associations, not proof of abuse. Never expose raw IP addresses or secret detection thresholds. Search matches account name or email.
 
-All five fields are required strings. Lengths after trimming: `line1` 3–120, `city` 2–80, `region` 2–80, `postalCode` 3–20. `country` is an uppercase ISO 3166-1 alpha-2 code. The current form offers US, CA, and GB. The backend validates supported countries and country-specific formats.
+### PATCH /admin/correlations/:id
+Purpose: dismiss or reopen a link. Request interface `UpdateCorrelationRequest {status:'open'|'dismissed'}`. Body `{"status":"dismissed"}`. 200 Correlation with updated status. 404 `NOT_FOUND` with message `Correlation not found.`; 422 invalid status. This changes investigation status only; it does not alter account status or historical decisions.
 
-All three decisions are successful domain responses with **201**. The UI displays the backend message and decision; it never calculates eligibility. `couponCode` is the requested promotion code and appears for every decision. Only approved responses include `grantedCode` and `expiresAt`; the UI displays `grantedCode`, never the promotion code, as the issued coupon.
-
-Approved (green):
-
+### GET /admin/analytics
+Purpose: lifetime overview KPIs and daily series for the most recent 14 UTC calendar days. No query/body. 200 `Analytics`:
 ```json
-{
-  "id": "rdm_1049",
-  "decision": "approved",
-  "message": "Your coupon request is approved.",
-  "couponCode": "WELCOME20",
-  "grantedCode": "ARGUSS-8c3e21a9-f240-4b9e-85bd-dfa49c125e17",
-  "expiresAt": "2026-11-18T17:03:00.000Z",
-  "createdAt": "2026-11-11T17:03:00.000Z"
-}
+{"totalUsers":12846,"activeUsers":10284,"couponRedemptions":38291,"suspectedAbuse":148,"rejectionRate":4.8,"series":[{"date":"2026-11-11","approved":1240,"rejected":60,"review":25}],"decisions":[{"name":"approved","value":35228},{"name":"rejected","value":1838},{"name":"review","value":1225}]}
 ```
+Series example abbreviated to one day; actual response includes every day, zero-filled. Total users includes suspended users; active users have active status. Suspected abuse counts high-risk accounts; rejection rate = rejected / total redemptions ×100, 0 for no redemptions. Decisions are lifetime counts and sum to couponRedemptions. Analytics reflects successful state changes on subsequent fetch. 401/403/429/500 shared errors.
 
-Rejected (red):
+## Integration notes
 
-```json
-{
-  "id": "rdm_1050",
-  "couponCode": "WELCOME20",
-  "decision": "rejected",
-  "message": "This request is not eligible for a coupon. Contact support if you need help.",
-  "createdAt": "2026-11-11T17:04:00.000Z"
-}
-```
-
-Review required (yellow; wire value is `review`):
-
-```json
-{
-  "id": "rdm_1051",
-  "couponCode": "WELCOME20",
-  "decision": "review",
-  "message": "Your request is saved and pending review. No discount has been applied yet.",
-  "createdAt": "2026-11-11T17:05:00.000Z"
-}
-```
-
-Errors: 401, 403, 422, 429, 500, or 503. A rejected decision does not end the session. A 401 does: the frontend clears the session and returns to login. No redemption request is automatically retried. Input stays in the form on ordinary errors. There is no polling or review-resolution page in this scope. The existing database returns the existing claim for repeated account/promotion requests. Unknown, inactive, or expired promotions are rejected; valid offers initially wait for backend checks or owner review. Approval and coupon generation remain backend responsibilities; no automatic fraud engine is added here.
-
-## Shared errors
-
-Every non-2xx response returns this shape, with an appropriate status and a safe customer-facing message:
-
-```json
-{
-  "error": {
-    "code": "VALIDATION_ERROR",
-    "message": "Check the highlighted fields.",
-    "fields": { "shippingAddress.postalCode": "Enter a valid postal code for this country." },
-    "requestId": "backend-generated-request-id"
-  }
-}
-```
-
-| Status | Code | Example message |
-| --- | --- | --- |
-| 401 | INVALID_CREDENTIALS | Email or password is incorrect. |
-| 401 | UNAUTHENTICATED | Your session has expired. Please sign in. |
-| 403 | FORBIDDEN | This account cannot submit a redemption. |
-| 409 | EMAIL_EXISTS | An account with this email already exists. |
-| 422 | VALIDATION_ERROR | Enter a complete shipping address. |
-| 429 | RATE_LIMITED | Too many requests. Please try again shortly. |
-| 500 | INTERNAL_ERROR | Something went wrong. Please try again. |
-
-The frontend displays `error.message` and any field-message values near the form. Flask includes a `requestId` in errors and the `X-Request-ID` header; 429 includes `Retry-After: 60`. Backend setup failures may return 503 `INTERNAL_ERROR`. It uses HTTP status for session expiration, shows a readable message for network or invalid-JSON failures, and never substitutes a demo response for a failed backend call.
-
-## Mock responses
-
-`VITE_USE_MOCK_API=true` selects `fe/src/services/mockApi.ts`. These fixed fixtures use the same successful response shapes. Any browser-valid auth form opens the fixed Jordan Lee demo session; submitted names and credentials are not validated or retained by the mock. `VITE_MOCK_DECISION=approved|rejected|review` selects a fixed redemption response independently of the address. Demo IDs, dates, tokens, and coupon text are literal sample values. No account database, real authentication, coupon generation, or fraud detection is simulated.
-
-## Same-origin configuration and server observations
-
-Vite development and preview proxy `/api` to Flask at `http://127.0.0.1:5000`, keeping the original Host header. Flask rejects state-changing requests whose Origin host differs from the request host. Production therefore needs an equivalent reverse proxy on the frontend origin; direct cross-origin requests are not enabled by this integration.
-
-The existing backend sets an HttpOnly `arguss_browser` identifier cookie (180 days, path `/`) and records server-observed IP and User-Agent information. This behavior is preserved. The frontend does not collect a browser fingerprint or generate tracking identifiers.
+All API operations are centralized in `fe/src/services/api.ts`. Replace the adapter there with fetch calls, preserve methods and wire types. Mock delays simulate latency; errors use `ApiError` with status and shared body. Demo data is synthetic. Do not deploy demo credentials or fixture decision rules as production behavior. No payment processing, email delivery, fingerprinting, password reset, or backend implementation is included.

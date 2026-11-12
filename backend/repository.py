@@ -113,7 +113,7 @@ def redemption_json(row, admin=False):
     decision = row["decision"]
     messages = {
         "approved": "Your coupon request is approved.",
-        "rejected": "This request is not eligible for a coupon. Contact support if you need help.",
+        "rejected": "This coupon cannot be applied. Please use another code or contact support.",
         "review": "Your request is saved and pending review. No discount has been applied yet.",
     }
     result = {"id": row["id"], "couponCode": row["requested_code"],
