@@ -23,9 +23,10 @@ var (
 	databaseURL string
 )
 
-// connect opens the connection configured in be/.env once per test binary.
-// The test is skipped when no database is configured.
-func connect(t *testing.T) {
+// Connect opens the connection configured in be/.env once per test binary and
+// returns it. Writes made through it are committed: tests using it directly
+// must delete their own records. The test is skipped without a database.
+func Connect(t *testing.T) *gorm.DB {
 	t.Helper()
 
 	connectOnce.Do(func() {
@@ -50,14 +51,15 @@ func connect(t *testing.T) {
 	if connectErr != nil {
 		t.Fatalf("connect to database: %v", connectErr)
 	}
+
+	return database.DB
 }
 
 // Begin returns a transaction that is rolled back when the test ends.
 func Begin(t *testing.T) *gorm.DB {
 	t.Helper()
-	connect(t)
 
-	tx := database.DB.Begin()
+	tx := Connect(t).Begin()
 	if tx.Error != nil {
 		t.Fatalf("begin transaction: %v", tx.Error)
 	}

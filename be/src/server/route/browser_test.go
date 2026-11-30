@@ -47,7 +47,8 @@ func TestBrowserIdentificationRoutes(t *testing.T) {
 		{"init without ids", "/browser/init", false, false, 200},
 		{"api requires session first", "/api/redeem", false, true, 401},
 		{"api requires ids", "/api/redeem", true, false, 400},
-		{"api with session and ids", "/api/redeem", true, true, 501},
+		// Reaches the handler, which rejects the missing JSON body.
+		{"api with session and ids", "/api/redeem", true, true, 415},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {

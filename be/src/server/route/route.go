@@ -44,7 +44,6 @@ func createServiceRoutes(router fiber.Router) {
 	// List the promotions that can currently be redeemed
 	router.Get("/promotions", service.GetActivePromotions)
 
-	router.Post("/redeem", func(c *fiber.Ctx) error {
-		return fiber.NewError(fiber.StatusNotImplemented, "Redemption is not implemented yet")
-	})
+	// Redeem a promotion, assessed by the detection engine
+	router.Post("/redeem", service.Redeem)
 }

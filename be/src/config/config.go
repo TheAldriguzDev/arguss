@@ -16,6 +16,8 @@ var (
 	CORSOrigins    string
 	CookieSecure   bool
 	CookieSameSite string
+	// Return the detection details in redeem responses (honeypage demo only).
+	ExposeDetection bool
 )
 
 func LoadConfig() error {
@@ -65,6 +67,9 @@ func LoadConfig() error {
 	// Authentication cookie configuration.
 	CookieSecure = AppEnv == "production"
 	CookieSameSite = "lax"
+
+	// Detection details help attackers evade detection: never in production.
+	ExposeDetection = AppEnv == "development"
 
 	return nil
 }

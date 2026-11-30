@@ -9,8 +9,17 @@
   <script type="module" src="/js/pages/login.js"></script>
 </head>
 <body>
-  <main class="card">
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/"><span class="brand-mark">A</span>Argus</a>
+      <nav class="nav">
+        <a class="button small" href="/signup">Sign up</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container page narrow">
     <h1>Login</h1>
+    <p class="lead">Welcome back. Sign in to see your promotions.</p>
     <form id="login-form">
       <label>Email
         <input name="email" type="email" autocomplete="email" required>

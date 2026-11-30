@@ -29,3 +29,7 @@ flowchart TD
 - Both IDs (Cookie and Local) match: strong correlation
 - Only one ID matches: possible correlation
 - No match: Cannot say anything
+
+Implemented in `correlation.go`, `scoring.go` and `detector.go`: a linked
+account that already redeemed the same promotion scores 100 (both IDs) or 80
+(one ID); the final score is the maximum per account. See `be/README.md`.

@@ -1,0 +1,240 @@
+{
+  "A": {
+    "run": "202611301841",
+    "ids": {
+      "A": {
+        "device": "b87162ee-8591-43ef-bf5b-a54bfc8033c9",
+        "deviceHttpOnly": true,
+        "local": "c2084a37-f82a-4ce8-bf94-6860cef0d8ba"
+      }
+    },
+    "redeem": {
+      "A": {
+        "message": "Promotion successfully redeemed.",
+        "requests": 1,
+        "response": {
+          "status": 201,
+          "body": "{\"redemptionId\":\"28818ff1-89e1-48f4-8016-32b59b2466a5\",\"code\":\"WELCOME20\",\"status\":\"approved\"}"
+        }
+      }
+    },
+    "page": {
+      "promotions": [
+        "WELCOME20 | 20% discount for new customers | Redeem"
+      ],
+      "status": ""
+    },
+    "ok": true
+  },
+  "B": {
+    "run": "202611301841",
+    "ids": {
+      "A": {
+        "device": "9a35fcf2-1e4d-4787-9bf3-8f1ff1d97e94",
+        "deviceHttpOnly": true,
+        "local": "b9cf2e72-2e1f-4ca5-881a-fb3c9588a860"
+      },
+      "B": {
+        "device": "9a35fcf2-1e4d-4787-9bf3-8f1ff1d97e94",
+        "deviceHttpOnly": true,
+        "local": "b9cf2e72-2e1f-4ca5-881a-fb3c9588a860"
+      },
+      "C": {
+        "device": "9a35fcf2-1e4d-4787-9bf3-8f1ff1d97e94",
+        "deviceHttpOnly": true,
+        "local": "b9cf2e72-2e1f-4ca5-881a-fb3c9588a860"
+      }
+    },
+    "redeem": {
+      "C": {
+        "message": "Promotion successfully redeemed.",
+        "requests": 1,
+        "response": {
+          "status": 201,
+          "body": "{\"redemptionId\":\"4cbd6779-96d9-4f15-ab4b-5fa95396e411\",\"code\":\"WELCOME20\",\"status\":\"approved\"}"
+        }
+      }
+    },
+    "ok": true
+  },
+  "C": {
+    "run": "202611301841",
+    "ids": {
+      "A": {
+        "device": "b61af84b-43a5-4d08-9279-05b977388ebf",
+        "deviceHttpOnly": true,
+        "local": "1d7c2614-20b0-455e-8e30-f01b0f0e8494"
+      },
+      "B": {
+        "device": "b61af84b-43a5-4d08-9279-05b977388ebf",
+        "deviceHttpOnly": true,
+        "local": "1d7c2614-20b0-455e-8e30-f01b0f0e8494"
+      }
+    },
+    "redeem": {
+      "A": {
+        "message": "Promotion successfully redeemed.",
+        "requests": 1,
+        "response": {
+          "status": 201,
+          "body": "{\"redemptionId\":\"602c06d3-0cf5-4721-8298-eebd6b733edc\",\"code\":\"WELCOME20\",\"status\":\"approved\"}"
+        }
+      },
+      "B": {
+        "message": "Your redemption is pending review.",
+        "requests": 1,
+        "response": {
+          "status": 201,
+          "body": "{\"redemptionId\":\"8c054eb3-d9e0-475d-b258-2b438b6f4ca7\",\"code\":\"WELCOME20\",\"status\":\"pending_review\"}"
+        }
+      }
+    },
+    "ok": true
+  },
+  "D": {
+    "run": "202611301841",
+    "ids": {
+      "A": {
+        "device": "ccfe43aa-62dd-48a8-93ba-a18aae764d2a",
+        "deviceHttpOnly": true,
+        "local": "fcfef62f-ee2f-497b-a299-8cf47c69145d"
+      },
+      "B": {
+        "device": "2ff9bb41-d954-47ba-afd0-e61d71ce944b",
+        "deviceHttpOnly": true,
+        "local": "fcfef62f-ee2f-497b-a299-8cf47c69145d"
+      }
+    },
+    "redeem": {
+      "A": {
+        "message": "Promotion successfully redeemed.",
+        "requests": 1,
+        "response": {
+          "status": 201,
+          "body": "{\"redemptionId\":\"a341d915-4d5c-4fc5-9acd-f837e40d1de0\",\"code\":\"WELCOME20\",\"status\":\"approved\"}"
+        }
+      },
+      "B": {
+        "message": "Your redemption is pending review.",
+        "requests": 1,
+        "response": {
+          "status": 201,
+          "body": "{\"redemptionId\":\"8e86a1d8-b82a-4b25-8f8d-014474af27b2\",\"code\":\"WELCOME20\",\"status\":\"pending_review\"}"
+        }
+      }
+    },
+    "afterDeletion": {
+      "device": null,
+      "deviceHttpOnly": null,
+      "local": "fcfef62f-ee2f-497b-a299-8cf47c69145d"
+    },
+    "ok": true
+  },
+  "E": {
+    "run": "202611301841",
+    "ids": {
+      "A": {
+        "device": "4d9728f2-4ed8-4bc8-8221-c3cf0e0f60ba",
+        "deviceHttpOnly": true,
+        "local": "83706054-8401-42cb-97ab-628598ec7ca1"
+      },
+      "B": {
+        "device": "4d9728f2-4ed8-4bc8-8221-c3cf0e0f60ba",
+        "deviceHttpOnly": true,
+        "local": "f6bbd713-56e1-4447-8559-14c665741a6d"
+      }
+    },
+    "redeem": {
+      "A": {
+        "message": "Promotion successfully redeemed.",
+        "requests": 1,
+        "response": {
+          "status": 201,
+          "body": "{\"redemptionId\":\"0a0eb5b5-00fb-4f16-b2ad-1140b01701cb\",\"code\":\"WELCOME20\",\"status\":\"approved\"}"
+        }
+      },
+      "B": {
+        "message": "Your redemption is pending review.",
+        "requests": 1,
+        "response": {
+          "status": 201,
+          "body": "{\"redemptionId\":\"e78cdb38-8d2c-4e5d-94ca-b28d35c1f909\",\"code\":\"WELCOME20\",\"status\":\"pending_review\"}"
+        }
+      }
+    },
+    "afterDeletion": {
+      "device": "4d9728f2-4ed8-4bc8-8221-c3cf0e0f60ba",
+      "deviceHttpOnly": true,
+      "local": null
+    },
+    "ok": true
+  },
+  "F": {
+    "run": "202611301841",
+    "ids": {
+      "A": {
+        "device": "11554911-bd16-4e57-a460-43ac885982df",
+        "deviceHttpOnly": true,
+        "local": "d673b179-ea3c-4224-8292-78504b235288"
+      },
+      "B": {
+        "device": "7ed1b3d5-1d7b-4dd1-90bf-a449e2b25625",
+        "deviceHttpOnly": true,
+        "local": "8785e16f-8fe8-42a9-b5fc-28ae89e96ec5"
+      }
+    },
+    "redeem": {
+      "A": {
+        "message": "Promotion successfully redeemed.",
+        "requests": 1,
+        "response": {
+          "status": 201,
+          "body": "{\"redemptionId\":\"16f07f3f-818b-4c3c-9a9a-635cab337b4b\",\"code\":\"WELCOME20\",\"status\":\"approved\"}"
+        }
+      },
+      "B": {
+        "message": "Promotion successfully redeemed.",
+        "requests": 1,
+        "response": {
+          "status": 201,
+          "body": "{\"redemptionId\":\"7761e822-7660-488c-9909-c135f5440474\",\"code\":\"WELCOME20\",\"status\":\"approved\"}"
+        }
+      }
+    },
+    "afterDeletion": {
+      "device": null,
+      "deviceHttpOnly": null,
+      "local": null
+    },
+    "ok": true
+  },
+  "G": {
+    "run": "202611301841",
+    "ids": {
+      "A": {
+        "device": "335a8bca-1bf2-4310-bc30-577ea41d6987",
+        "deviceHttpOnly": true,
+        "local": "70a31252-33e7-4876-8807-e1f32328ad8b"
+      }
+    },
+    "redeem": {
+      "first": {
+        "message": "Promotion successfully redeemed.",
+        "requests": 1,
+        "response": {
+          "status": 201,
+          "body": "{\"redemptionId\":\"ba56fea7-f980-4a82-9034-6b30e4356827\",\"code\":\"WELCOME20\",\"status\":\"approved\"}"
+        }
+      },
+      "second": {
+        "message": "Promotion redemption denied.",
+        "requests": 1,
+        "response": {
+          "status": 201,
+          "body": "{\"redemptionId\":\"d75a008b-ce1a-4f4d-a23d-ccd95d22fb7e\",\"code\":\"WELCOME20\",\"status\":\"denied\"}"
+        }
+      }
+    },
+    "ok": true
+  }
+}

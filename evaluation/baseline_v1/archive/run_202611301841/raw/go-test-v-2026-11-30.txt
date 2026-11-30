@@ -1,0 +1,298 @@
+=== RUN   TestGetObservationsByAccountID
+--- PASS: TestGetObservationsByAccountID (1.26s)
+=== RUN   TestGetObservationsByAccountIDEmpty
+--- PASS: TestGetObservationsByAccountIDEmpty (0.18s)
+=== RUN   TestGetMatchingObservations
+=== RUN   TestGetMatchingObservations/either_identifier_(OR)
+=== RUN   TestGetMatchingObservations/device_only
+=== RUN   TestGetMatchingObservations/local_only
+=== RUN   TestGetMatchingObservations/no_match
+--- PASS: TestGetMatchingObservations (1.19s)
+    --- PASS: TestGetMatchingObservations/either_identifier_(OR) (0.13s)
+    --- PASS: TestGetMatchingObservations/device_only (0.14s)
+    --- PASS: TestGetMatchingObservations/local_only (0.15s)
+    --- PASS: TestGetMatchingObservations/no_match (0.07s)
+=== RUN   TestGetMatchingObservationsNilIdentifiers
+--- PASS: TestGetMatchingObservationsNilIdentifiers (0.00s)
+PASS
+ok  	argus_be/src/database/DAO/observation	2.845s
+=== RUN   TestGetActivePromotions
+--- PASS: TestGetActivePromotions (1.01s)
+=== RUN   TestGetActivePromotionsEmpty
+--- PASS: TestGetActivePromotionsEmpty (0.25s)
+=== RUN   TestGetPromotionByCode
+--- PASS: TestGetPromotionByCode (0.33s)
+=== RUN   TestGetPromotionByCodeMissing
+--- PASS: TestGetPromotionByCodeMissing (0.18s)
+PASS
+ok  	argus_be/src/database/DAO/promotion	2.126s
+=== RUN   TestCreateRedemptionJSONB
+--- PASS: TestCreateRedemptionJSONB (1.35s)
+=== RUN   TestCreateRedemptionJSONBDefaults
+--- PASS: TestCreateRedemptionJSONBDefaults (0.43s)
+=== RUN   TestHasApprovedRedemption
+=== RUN   TestHasApprovedRedemption/approved
+=== RUN   TestHasApprovedRedemption/only_denied_or_pending
+=== RUN   TestHasApprovedRedemption/different_promotion
+=== RUN   TestHasApprovedRedemption/unknown_account
+--- PASS: TestHasApprovedRedemption (1.05s)
+    --- PASS: TestHasApprovedRedemption/approved (0.13s)
+    --- PASS: TestHasApprovedRedemption/only_denied_or_pending (0.06s)
+    --- PASS: TestHasApprovedRedemption/different_promotion (0.06s)
+    --- PASS: TestHasApprovedRedemption/unknown_account (0.06s)
+=== RUN   TestGetApprovedRedemptionsByAccounts
+--- PASS: TestGetApprovedRedemptionsByAccounts (1.31s)
+=== RUN   TestGetApprovedRedemptionsByAccountsEmptyInput
+--- PASS: TestGetApprovedRedemptionsByAccountsEmptyInput (0.00s)
+PASS
+ok  	argus_be/src/database/DAO/redemption	4.642s
+=== RUN   TestFindLinkedAccounts
+=== RUN   TestFindLinkedAccounts/no_historical_observations
+=== RUN   TestFindLinkedAccounts/no_matching_identifiers
+=== RUN   TestFindLinkedAccounts/cookie_only
+=== RUN   TestFindLinkedAccounts/local_storage_only
+=== RUN   TestFindLinkedAccounts/both_in_the_same_observation
+=== RUN   TestFindLinkedAccounts/both_across_different_observations
+=== RUN   TestFindLinkedAccounts/duplicate_observations_do_not_add_strength
+=== RUN   TestFindLinkedAccounts/current_account_is_excluded
+=== RUN   TestFindLinkedAccounts/missing_identifiers_never_match
+=== RUN   TestFindLinkedAccounts/missing_historical_identifier_does_not_match
+=== RUN   TestFindLinkedAccounts/nil_UUIDs_never_match
+=== RUN   TestFindLinkedAccounts/multiple_accounts_sorted_by_ID
+=== RUN   TestFindLinkedAccounts/identifiers_matching_different_accounts_stay_separate
+--- PASS: TestFindLinkedAccounts (0.00s)
+    --- PASS: TestFindLinkedAccounts/no_historical_observations (0.00s)
+    --- PASS: TestFindLinkedAccounts/no_matching_identifiers (0.00s)
+    --- PASS: TestFindLinkedAccounts/cookie_only (0.00s)
+    --- PASS: TestFindLinkedAccounts/local_storage_only (0.00s)
+    --- PASS: TestFindLinkedAccounts/both_in_the_same_observation (0.00s)
+    --- PASS: TestFindLinkedAccounts/both_across_different_observations (0.00s)
+    --- PASS: TestFindLinkedAccounts/duplicate_observations_do_not_add_strength (0.00s)
+    --- PASS: TestFindLinkedAccounts/current_account_is_excluded (0.00s)
+    --- PASS: TestFindLinkedAccounts/missing_identifiers_never_match (0.00s)
+    --- PASS: TestFindLinkedAccounts/missing_historical_identifier_does_not_match (0.00s)
+    --- PASS: TestFindLinkedAccounts/nil_UUIDs_never_match (0.00s)
+    --- PASS: TestFindLinkedAccounts/multiple_accounts_sorted_by_ID (0.00s)
+    --- PASS: TestFindLinkedAccounts/identifiers_matching_different_accounts_stay_separate (0.00s)
+=== RUN   TestFindLinkedAccountsDeterministic
+--- PASS: TestFindLinkedAccountsDeterministic (0.00s)
+=== RUN   TestLinkedAccountIDs
+--- PASS: TestLinkedAccountIDs (0.00s)
+=== RUN   TestAssessRedemption
+=== RUN   TestAssessRedemption/no_linked_accounts
+=== RUN   TestAssessRedemption/linked_accounts_without_redemptions
+=== RUN   TestAssessRedemption/linked_account_redeemed,_both_signals
+=== RUN   TestAssessRedemption/linked_account_redeemed,_cookie_only
+=== RUN   TestAssessRedemption/linked_account_redeemed,_local_storage_only
+=== RUN   TestAssessRedemption/redemption_of_a_different_promotion
+=== RUN   TestAssessRedemption/pending_and_denied_redemptions
+=== RUN   TestAssessRedemption/redemption_of_a_non-linked_account
+=== RUN   TestAssessRedemption/maximum_of_individual_scores,_never_summed
+=== RUN   TestAssessRedemption/two_single-signal_accounts_stay_at_80
+=== RUN   TestAssessRedemption/duplicate_redemption
+=== RUN   TestAssessRedemption/duplicate_redemption_with_abuse_evidence
+--- PASS: TestAssessRedemption (0.00s)
+    --- PASS: TestAssessRedemption/no_linked_accounts (0.00s)
+    --- PASS: TestAssessRedemption/linked_accounts_without_redemptions (0.00s)
+    --- PASS: TestAssessRedemption/linked_account_redeemed,_both_signals (0.00s)
+    --- PASS: TestAssessRedemption/linked_account_redeemed,_cookie_only (0.00s)
+    --- PASS: TestAssessRedemption/linked_account_redeemed,_local_storage_only (0.00s)
+    --- PASS: TestAssessRedemption/redemption_of_a_different_promotion (0.00s)
+    --- PASS: TestAssessRedemption/pending_and_denied_redemptions (0.00s)
+    --- PASS: TestAssessRedemption/redemption_of_a_non-linked_account (0.00s)
+    --- PASS: TestAssessRedemption/maximum_of_individual_scores,_never_summed (0.00s)
+    --- PASS: TestAssessRedemption/two_single-signal_accounts_stay_at_80 (0.00s)
+    --- PASS: TestAssessRedemption/duplicate_redemption (0.00s)
+    --- PASS: TestAssessRedemption/duplicate_redemption_with_abuse_evidence (0.00s)
+=== RUN   TestSplitIdentifiersDoNotReachFullScore
+--- PASS: TestSplitIdentifiersDoNotReachFullScore (0.00s)
+=== RUN   TestResultJSON
+=== RUN   TestResultJSON/empty_arrays,_never_null
+=== RUN   TestResultJSON/linked_accounts_without_redemptions
+=== RUN   TestResultJSON/linked_account_redeemed
+=== RUN   TestResultJSON/duplicate_reason_omits_account_and_signals
+--- PASS: TestResultJSON (0.00s)
+    --- PASS: TestResultJSON/empty_arrays,_never_null (0.00s)
+    --- PASS: TestResultJSON/linked_accounts_without_redemptions (0.00s)
+    --- PASS: TestResultJSON/linked_account_redeemed (0.00s)
+    --- PASS: TestResultJSON/duplicate_reason_omits_account_and_signals (0.00s)
+PASS
+ok  	argus_be/src/detection	0.609s
+=== RUN   TestNewObservationUsesLocals
+--- PASS: TestNewObservationUsesLocals (0.00s)
+=== RUN   TestNewObservationWithoutLocalsIsNull
+--- PASS: TestNewObservationWithoutLocalsIsNull (0.00s)
+PASS
+ok  	argus_be/src/server/handler/auth	0.949s
+=== RUN   TestParseID
+=== RUN   TestParseID/valid_v4
+=== RUN   TestParseID/empty
+=== RUN   TestParseID/garbage
+=== RUN   TestParseID/nil_uuid
+=== RUN   TestParseID/version_1
+=== RUN   TestParseID/uppercase
+=== RUN   TestParseID/urn_form
+=== RUN   TestParseID/braces
+=== RUN   TestParseID/no_hyphens
+--- PASS: TestParseID (0.00s)
+    --- PASS: TestParseID/valid_v4 (0.00s)
+    --- PASS: TestParseID/empty (0.00s)
+    --- PASS: TestParseID/garbage (0.00s)
+    --- PASS: TestParseID/nil_uuid (0.00s)
+    --- PASS: TestParseID/version_1 (0.00s)
+    --- PASS: TestParseID/uppercase (0.00s)
+    --- PASS: TestParseID/urn_form (0.00s)
+    --- PASS: TestParseID/braces (0.00s)
+    --- PASS: TestParseID/no_hyphens (0.00s)
+=== RUN   TestInitFirstVisitWithoutBody
+--- PASS: TestInitFirstVisitWithoutBody (0.00s)
+=== RUN   TestInitPreservesHeaderAndCookie
+--- PASS: TestInitPreservesHeaderAndCookie (0.00s)
+=== RUN   TestInitReplacesOnlyInvalidIdentifiers
+--- PASS: TestInitReplacesOnlyInvalidIdentifiers (0.00s)
+PASS
+ok  	argus_be/src/server/handler/browser	0.766s
+=== RUN   TestBrowserIdentification
+=== RUN   TestBrowserIdentification/both_valid
+=== RUN   TestBrowserIdentification/only_cookie_valid
+=== RUN   TestBrowserIdentification/only_header_valid
+=== RUN   TestBrowserIdentification/malformed_header
+=== RUN   TestBrowserIdentification/malformed_cookie
+=== RUN   TestBrowserIdentification/both_missing
+=== RUN   TestBrowserIdentification/both_malformed
+--- PASS: TestBrowserIdentification (0.00s)
+    --- PASS: TestBrowserIdentification/both_valid (0.00s)
+    --- PASS: TestBrowserIdentification/only_cookie_valid (0.00s)
+    --- PASS: TestBrowserIdentification/only_header_valid (0.00s)
+    --- PASS: TestBrowserIdentification/malformed_header (0.00s)
+    --- PASS: TestBrowserIdentification/malformed_cookie (0.00s)
+    --- PASS: TestBrowserIdentification/both_missing (0.00s)
+    --- PASS: TestBrowserIdentification/both_malformed (0.00s)
+=== RUN   TestJWTValidationAndRenewal
+=== RUN   TestJWTValidationAndRenewal/valid
+=== RUN   TestJWTValidationAndRenewal/renew
+=== RUN   TestJWTValidationAndRenewal/missing_cookie
+=== RUN   TestJWTValidationAndRenewal/missing_expiry
+=== RUN   TestJWTValidationAndRenewal/expired
+=== RUN   TestJWTValidationAndRenewal/invalid_expiry
+=== RUN   TestJWTValidationAndRenewal/wrong_algorithm
+=== RUN   TestJWTValidationAndRenewal/wrong_secret
+=== RUN   TestJWTValidationAndRenewal/invalid_identity
+=== RUN   TestJWTValidationAndRenewal/wrong_identity_type
+--- PASS: TestJWTValidationAndRenewal (0.00s)
+    --- PASS: TestJWTValidationAndRenewal/valid (0.00s)
+    --- PASS: TestJWTValidationAndRenewal/renew (0.00s)
+    --- PASS: TestJWTValidationAndRenewal/missing_cookie (0.00s)
+    --- PASS: TestJWTValidationAndRenewal/missing_expiry (0.00s)
+    --- PASS: TestJWTValidationAndRenewal/expired (0.00s)
+    --- PASS: TestJWTValidationAndRenewal/invalid_expiry (0.00s)
+    --- PASS: TestJWTValidationAndRenewal/wrong_algorithm (0.00s)
+    --- PASS: TestJWTValidationAndRenewal/wrong_secret (0.00s)
+    --- PASS: TestJWTValidationAndRenewal/invalid_identity (0.00s)
+    --- PASS: TestJWTValidationAndRenewal/wrong_identity_type (0.00s)
+=== RUN   TestHealthCORSRecoveryAndRateLimiting
+--- PASS: TestHealthCORSRecoveryAndRateLimiting (0.00s)
+PASS
+ok  	argus_be/src/server/middleware	1.079s
+=== RUN   TestBrowserIdentificationRoutes
+=== RUN   TestBrowserIdentificationRoutes/signup_requires_ids
+=== RUN   TestBrowserIdentificationRoutes/login_requires_ids
+=== RUN   TestBrowserIdentificationRoutes/logout_without_ids
+=== RUN   TestBrowserIdentificationRoutes/init_without_ids
+=== RUN   TestBrowserIdentificationRoutes/api_requires_session_first
+=== RUN   TestBrowserIdentificationRoutes/api_requires_ids
+=== RUN   TestBrowserIdentificationRoutes/api_with_session_and_ids
+--- PASS: TestBrowserIdentificationRoutes (0.00s)
+    --- PASS: TestBrowserIdentificationRoutes/signup_requires_ids (0.00s)
+    --- PASS: TestBrowserIdentificationRoutes/login_requires_ids (0.00s)
+    --- PASS: TestBrowserIdentificationRoutes/logout_without_ids (0.00s)
+    --- PASS: TestBrowserIdentificationRoutes/init_without_ids (0.00s)
+    --- PASS: TestBrowserIdentificationRoutes/api_requires_session_first (0.00s)
+    --- PASS: TestBrowserIdentificationRoutes/api_requires_ids (0.00s)
+    --- PASS: TestBrowserIdentificationRoutes/api_with_session_and_ids (0.00s)
+=== RUN   TestPromotionsRequiresSessionAndIdentifiers
+=== RUN   TestPromotionsRequiresSessionAndIdentifiers/no_session
+=== RUN   TestPromotionsRequiresSessionAndIdentifiers/no_session_nor_ids
+=== RUN   TestPromotionsRequiresSessionAndIdentifiers/no_ids
+--- PASS: TestPromotionsRequiresSessionAndIdentifiers (0.00s)
+    --- PASS: TestPromotionsRequiresSessionAndIdentifiers/no_session (0.00s)
+    --- PASS: TestPromotionsRequiresSessionAndIdentifiers/no_session_nor_ids (0.00s)
+    --- PASS: TestPromotionsRequiresSessionAndIdentifiers/no_ids (0.00s)
+=== RUN   TestPromotionsReturnsActivePromotions
+--- PASS: TestPromotionsReturnsActivePromotions (0.87s)
+=== RUN   TestPromotionsEmptyArray
+--- PASS: TestPromotionsEmptyArray (0.27s)
+=== RUN   TestRedeemRequiresSessionAndIdentifiers
+=== RUN   TestRedeemRequiresSessionAndIdentifiers/no_session
+=== RUN   TestRedeemRequiresSessionAndIdentifiers/invalid_session
+=== RUN   TestRedeemRequiresSessionAndIdentifiers/no_identifiers
+=== RUN   TestRedeemRequiresSessionAndIdentifiers/invalid_device_cookie
+=== RUN   TestRedeemRequiresSessionAndIdentifiers/invalid_local_storage_ID
+--- PASS: TestRedeemRequiresSessionAndIdentifiers (0.00s)
+    --- PASS: TestRedeemRequiresSessionAndIdentifiers/no_session (0.00s)
+    --- PASS: TestRedeemRequiresSessionAndIdentifiers/invalid_session (0.00s)
+    --- PASS: TestRedeemRequiresSessionAndIdentifiers/no_identifiers (0.00s)
+    --- PASS: TestRedeemRequiresSessionAndIdentifiers/invalid_device_cookie (0.00s)
+    --- PASS: TestRedeemRequiresSessionAndIdentifiers/invalid_local_storage_ID (0.00s)
+=== RUN   TestRedeemRejectsInvalidRequests
+=== RUN   TestRedeemRejectsInvalidRequests/wrong_content_type
+=== RUN   TestRedeemRejectsInvalidRequests/bad_json
+=== RUN   TestRedeemRejectsInvalidRequests/missing_code
+=== RUN   TestRedeemRejectsInvalidRequests/blank_code
+=== RUN   TestRedeemRejectsInvalidRequests/code_too_long
+=== RUN   TestRedeemRejectsInvalidRequests/unknown_code
+=== RUN   TestRedeemRejectsInvalidRequests/inactive_code
+--- PASS: TestRedeemRejectsInvalidRequests (1.16s)
+    --- PASS: TestRedeemRejectsInvalidRequests/wrong_content_type (0.00s)
+    --- PASS: TestRedeemRejectsInvalidRequests/bad_json (0.00s)
+    --- PASS: TestRedeemRejectsInvalidRequests/missing_code (0.00s)
+    --- PASS: TestRedeemRejectsInvalidRequests/blank_code (0.00s)
+    --- PASS: TestRedeemRejectsInvalidRequests/code_too_long (0.00s)
+    --- PASS: TestRedeemRejectsInvalidRequests/unknown_code (0.27s)
+    --- PASS: TestRedeemRejectsInvalidRequests/inactive_code (0.20s)
+=== RUN   TestRedeemPersistsAssessment
+=== RUN   TestRedeemPersistsAssessment/unrelated_browser
+=== RUN   TestRedeemPersistsAssessment/both_identifiers_preserved
+=== RUN   TestRedeemPersistsAssessment/cookie_deleted
+=== RUN   TestRedeemPersistsAssessment/local_storage_deleted
+--- PASS: TestRedeemPersistsAssessment (6.31s)
+    --- PASS: TestRedeemPersistsAssessment/unrelated_browser (2.01s)
+    --- PASS: TestRedeemPersistsAssessment/both_identifiers_preserved (1.48s)
+    --- PASS: TestRedeemPersistsAssessment/cookie_deleted (1.41s)
+    --- PASS: TestRedeemPersistsAssessment/local_storage_deleted (1.41s)
+=== RUN   TestRedeemLinkedAccountsWithoutRedemptions
+--- PASS: TestRedeemLinkedAccountsWithoutRedemptions (1.24s)
+=== RUN   TestRedeemDuplicate
+--- PASS: TestRedeemDuplicate (1.23s)
+=== RUN   TestRedeemRollsBackOnPersistenceFailure
+--- PASS: TestRedeemRollsBackOnPersistenceFailure (0.74s)
+=== RUN   TestRedeemDeletedAccount
+--- PASS: TestRedeemDeletedAccount (0.62s)
+=== RUN   TestRedeemConcurrentSameAccount
+--- PASS: TestRedeemConcurrentSameAccount (3.12s)
+=== RUN   TestRedeemConcurrentSharedIdentifiers
+--- PASS: TestRedeemConcurrentSharedIdentifiers (2.76s)
+=== RUN   TestRoutes
+=== RUN   TestRoutes/login_trims_email
+=== RUN   TestRoutes/preserve_password_spaces
+=== RUN   TestRoutes/bad_json
+=== RUN   TestRoutes/missing_password
+=== RUN   TestRoutes/empty_email
+=== RUN   TestRoutes/wrong_content_type
+=== RUN   TestRoutes/logout
+=== RUN   TestRoutes/protected_redeem
+=== RUN   TestRoutes/redeem_requires_json
+=== RUN   TestRoutes/unknown_route
+--- PASS: TestRoutes (0.43s)
+    --- PASS: TestRoutes/login_trims_email (0.25s)
+    --- PASS: TestRoutes/preserve_password_spaces (0.18s)
+    --- PASS: TestRoutes/bad_json (0.00s)
+    --- PASS: TestRoutes/missing_password (0.00s)
+    --- PASS: TestRoutes/empty_email (0.00s)
+    --- PASS: TestRoutes/wrong_content_type (0.00s)
+    --- PASS: TestRoutes/logout (0.00s)
+    --- PASS: TestRoutes/protected_redeem (0.00s)
+    --- PASS: TestRoutes/redeem_requires_json (0.00s)
+    --- PASS: TestRoutes/unknown_route (0.00s)
+PASS
+ok  	argus_be/src/server/route	20.008s

@@ -61,6 +61,36 @@ All scripts are ES modules (`<script type="module">`), which run deferred and in
 - `POST /auth/login`: `email`, `password`.
 - `POST /auth/logout`: clears the session cookie only.
 - `POST /browser/init`: no body; returns `{ "localStorageId": "<uuid>" }`.
+- `GET /api/promotions`: active promotions, `[{ "code", "description", … }]`.
+- `POST /api/redeem`: `{ "code" }`; returns `{ "redemptionId", "code", "status" }`,
+  plus `detection` when the backend runs in development mode.
+
+`api.js` exports `post(path, body)` and `get(path)`; both wait for browser
+identification before sending.
+
+## Promotions (`/honey`)
+
+All pages share one layout: a site header (brand + navigation) and a content
+column (`style.css`); there are no floating cards.
+
+`js/pages/honey.js` loads the active promotions as a grid of cards (code,
+description, **Redeem**), or shows "No promotions are available right now.".
+While a redemption is in progress every Redeem button is disabled, so double
+clicks send a single request. The result appears below the promotions:
+
+- **Banner** with the outcome: green "No suspicious activity found" (or "No
+  promotion abuse detected" when correlated accounts exist but none redeemed),
+  amber "Possible promotion abuse" (`pending_review`), red "Redemption denied".
+- **Risk score** (0–100) with a bar and the review threshold (80).
+- **Correlated accounts**: email, short ID, matching signals (Device cookie /
+  Local storage) and whether the account already redeemed the promotion.
+- **Promotion abuse reasons**: reason, code, description, matched account and
+  signals.
+
+The detection panels are shown only when the backend returns `detection`
+(development mode); in production the page shows the banner only. Errors use
+`errorMessage()`; a `401` asks the user to log in again. Backend strings are
+rendered with `textContent` only.
 
 ## Browser identifiers
 

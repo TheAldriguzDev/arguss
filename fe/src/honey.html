@@ -3,17 +3,70 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Argus</title>
+  <title>Promotions · Argus</title>
   <link rel="stylesheet" href="/style.css">
   <script type="module" src="/js/shared.js"></script>
   <script type="module" src="/js/pages/honey.js"></script>
 </head>
 <body>
-  <main class="card">
-    <h1>Argus</h1>
-    <p class="muted">You're signed in.</p>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/honey"><span class="brand-mark">A</span>Argus</a>
+      <nav class="nav">
+        <span class="muted">You're signed in</span>
+        <button id="logout" class="secondary small">Logout</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container page">
     <p id="page-error" class="error" role="alert"></p>
-    <button id="logout" class="secondary">Logout</button>
+
+    <section>
+      <div class="section-head">
+        <h1>Promotions</h1>
+        <p class="lead">Redeem a promotion to see how Argus assesses the attempt.</p>
+      </div>
+      <p id="promotions-status" class="muted">Loading promotions…</p>
+      <ul id="promotions" class="promo-grid"></ul>
+    </section>
+
+    <section id="result" class="result" aria-live="polite" hidden>
+      <h2>Redemption result</h2>
+      <div id="redeem-message" class="banner"></div>
+
+      <div id="detection" hidden>
+        <div class="result-grid">
+          <article class="panel">
+            <h3>Risk score</h3>
+            <p id="risk-score" class="score">0<span class="muted">/ 100</span></p>
+            <div class="meter">
+              <div id="risk-bar" class="meter-fill"></div>
+              <div class="meter-threshold"></div>
+            </div>
+            <div class="meter-legend muted">
+              <span>0</span><span class="meter-mark">80</span><span>100</span>
+            </div>
+            <p id="risk-level" class="muted"></p>
+          </article>
+
+          <article class="panel">
+            <h3>Correlated accounts</h3>
+            <p class="muted">Accounts sharing a browser identifier with this one.</p>
+            <div id="linked"></div>
+          </article>
+        </div>
+
+        <article class="panel">
+          <h3>Promotion abuse reasons</h3>
+          <p class="muted">Why the risk score was raised or the redemption denied.</p>
+          <div id="reasons"></div>
+        </article>
+
+        <p class="muted note">Detection details are shown because the backend runs in development
+          mode (honeypage). They are never returned in production.</p>
+      </div>
+    </section>
   </main>
 </body>
 </html>

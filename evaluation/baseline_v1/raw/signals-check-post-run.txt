@@ -1,0 +1,45 @@
+=== Code state ===
+branch: v2  commit: d45c41e
+uncommitted changes under be/src/detection and the redeem handler:
+ M be/src/detection/detection.md
+ M be/src/server/handler/service/redeem.go
+?? be/src/detection/correlation.go
+?? be/src/detection/detector.go
+?? be/src/detection/detector_test.go
+?? be/src/detection/scoring.go
+
+=== Detection engine files (sha256) ===
+ab8f0e8d1906f1238beb7734244595e77bd815c8e9847b49d4f3c01dfff44ae5  be/src/detection/correlation.go
+d1ad31f05cbd1078c9e11b9a9a57a7a5f68b5c88763c47d44eef08e949aeba79  be/src/detection/detector_test.go
+f15b96c7f19fb08241c063f8f84a846b900ee4b2b8e6b730a58a4b033d8fa6b3  be/src/detection/detector.go
+5ea6fc9d8876df5cca23f088186ef5970ae2d1fbef54fdc6577515c1cbe80a3f  be/src/detection/scoring.go
+6d52a0dbeae626ea66462e3b7ea7016644ead19ae291e9edf3c0cb8b16857b2d  be/src/server/handler/service/redeem.go
+
+=== Signals defined by the engine (expected: device_cookie_id, local_storage_id) ===
+be/src/detection/correlation.go:16:	SignalDeviceCookieID Signal = "device_cookie_id"
+be/src/detection/correlation.go:17:	SignalLocalStorageID Signal = "local_storage_id"
+
+=== Identifiers compared by FindLinkedAccounts (expected: DeviceCookieID, LocalStorageID) ===
+40:		if sameID(current.DeviceCookieID, past.DeviceCookieID) {
+43:		if sameID(current.LocalStorageID, past.LocalStorageID) {
+
+=== Scoring constants ===
+8:	SingleSignalScore = 80
+10:	BothSignalsScore = 100
+12:	ReviewThreshold = 80
+
+=== Observation model columns used as signals ===
+17:	DeviceCookieID *uuid.UUID `gorm:"type:uuid;index:observations_device_cookie_id_idx" json:"deviceCookieId"`
+18:	LocalStorageID *uuid.UUID `gorm:"type:uuid;index:observations_local_storage_id_idx" json:"localStorageId"`
+
+=== Frontend signal modules imported (expected: only signals/storage.js) ===
+fe/src/js/api.js:3:import { getLocalId, initIdentifiers } from "./signals/storage.js";
+stub modules (size in bytes, content):
+fe/src/js/signals/collector.js  42 bytes  // Collect and aggregate available signals
+fe/src/js/signals/fingerprint.js  26 bytes  // Integrate fingerprintJS
+
+=== Other fingerprinting / network signals referenced in source (expected: none) ===
+none (comment lines excluded)
+
+=== Backend environment (key only; detection details are exposed only in development) ===
+APP_ENV=development

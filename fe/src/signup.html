@@ -9,8 +9,17 @@
   <script type="module" src="/js/pages/signup.js"></script>
 </head>
 <body>
-  <main class="card">
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/"><span class="brand-mark">A</span>Argus</a>
+      <nav class="nav">
+        <a href="/login">Login</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container page narrow">
     <h1>Create an account</h1>
+    <p class="lead">Sign up to redeem the available promotions.</p>
     <form id="signup-form">
       <label>First name
         <input name="firstName" autocomplete="given-name" maxlength="100" required>

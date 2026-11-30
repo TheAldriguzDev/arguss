@@ -112,3 +112,7 @@ These signals provide behavioral context and help distinguish device reuse from 
 - Avoid counting correlated signals as independent evidence.
 - Collect only necessary information, with defined retention and access controls.
 - Provide explanations for each risk assessment.
+
+
+# TODO IF WE HAVE TIME:
+Supercookies like Favicon cache or ETag 

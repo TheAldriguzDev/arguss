@@ -1,0 +1,94 @@
+=== Observations (identifiers per event) ===
+ label | event_type |           device_cookie_id           |           local_storage_id           
+-------+------------+--------------------------------------+--------------------------------------
+ A/A   | signup     | 222fd0fe-cd7d-4f14-a8e0-ef151845f299 | 0ad590a9-9545-4efd-808f-556a90ecac72
+ A/A   | redeem     | 222fd0fe-cd7d-4f14-a8e0-ef151845f299 | 0ad590a9-9545-4efd-808f-556a90ecac72
+ B/A   | signup     | 021d62d0-a0d1-4fa1-abb9-8683935a97f1 | 74958d6a-f698-4624-912b-2d37201c9761
+ B/B   | signup     | 021d62d0-a0d1-4fa1-abb9-8683935a97f1 | 74958d6a-f698-4624-912b-2d37201c9761
+ B/C   | signup     | 021d62d0-a0d1-4fa1-abb9-8683935a97f1 | 74958d6a-f698-4624-912b-2d37201c9761
+ B/C   | redeem     | 021d62d0-a0d1-4fa1-abb9-8683935a97f1 | 74958d6a-f698-4624-912b-2d37201c9761
+ C/A   | signup     | 25070ced-b16c-4d8f-a717-b39d15e7960b | e785e05d-51f6-4d32-b3b7-3a3575ed75dc
+ C/A   | redeem     | 25070ced-b16c-4d8f-a717-b39d15e7960b | e785e05d-51f6-4d32-b3b7-3a3575ed75dc
+ C/B   | signup     | 25070ced-b16c-4d8f-a717-b39d15e7960b | e785e05d-51f6-4d32-b3b7-3a3575ed75dc
+ C/B   | redeem     | 25070ced-b16c-4d8f-a717-b39d15e7960b | e785e05d-51f6-4d32-b3b7-3a3575ed75dc
+ D/A   | signup     | 2473d5e0-80d2-40d5-9a57-2e7008477413 | 4ccf21d3-2c3f-477e-80bb-7064023c2c5e
+ D/A   | redeem     | 2473d5e0-80d2-40d5-9a57-2e7008477413 | 4ccf21d3-2c3f-477e-80bb-7064023c2c5e
+ D/B   | signup     | 4c2a35c5-4611-4a82-811e-f6c56708b6ad | 4ccf21d3-2c3f-477e-80bb-7064023c2c5e
+ D/B   | redeem     | 4c2a35c5-4611-4a82-811e-f6c56708b6ad | 4ccf21d3-2c3f-477e-80bb-7064023c2c5e
+ E/A   | signup     | 2797d2a0-5765-4895-ac63-63f731f1c22f | 80c56197-3d9d-44eb-8c11-2f80b80085a9
+ E/A   | redeem     | 2797d2a0-5765-4895-ac63-63f731f1c22f | 80c56197-3d9d-44eb-8c11-2f80b80085a9
+ E/B   | signup     | 2797d2a0-5765-4895-ac63-63f731f1c22f | 30a5fb90-ce68-4d32-8320-d63b3c65e4bd
+ E/B   | redeem     | 2797d2a0-5765-4895-ac63-63f731f1c22f | 30a5fb90-ce68-4d32-8320-d63b3c65e4bd
+ F/A   | signup     | 515a3d7c-523c-45cb-b256-147e31041682 | b97d3b26-d382-422b-a5eb-17cf88274b99
+ F/A   | redeem     | 515a3d7c-523c-45cb-b256-147e31041682 | b97d3b26-d382-422b-a5eb-17cf88274b99
+ F/B   | signup     | c993296b-5760-416a-951e-1827074d2eb4 | a7568246-cb14-4256-a8e4-1b16862fe1ca
+ F/B   | redeem     | c993296b-5760-416a-951e-1827074d2eb4 | a7568246-cb14-4256-a8e4-1b16862fe1ca
+ G/A   | signup     | 1a6dff94-3309-4b8a-9f64-be243c185138 | 13909f25-2c69-4833-a3ab-3c504b18df3f
+ G/A   | redeem     | 1a6dff94-3309-4b8a-9f64-be243c185138 | 13909f25-2c69-4833-a3ab-3c504b18df3f
+ G/A   | redeem     | 1a6dff94-3309-4b8a-9f64-be243c185138 | 13909f25-2c69-4833-a3ab-3c504b18df3f
+(25 rows)
+
+=== Redemptions (assessment, linked accounts and reasons resolved to labels) ===
+ label |     status     | risk_score |                                     linked                                     |                                  reasons                                   
+-------+----------------+------------+--------------------------------------------------------------------------------+----------------------------------------------------------------------------
+ A/A   | approved       |          0 | -                                                                              | -
+ B/C   | approved       |          0 | B/A[device_cookie_id+local_storage_id], B/B[device_cookie_id+local_storage_id] | -
+ C/A   | approved       |          0 | -                                                                              | -
+ C/B   | pending_review |        100 | C/A[device_cookie_id+local_storage_id]                                         | linked_account_previous_redemption C/A [device_cookie_id+local_storage_id]
+ D/A   | approved       |          0 | -                                                                              | -
+ D/B   | pending_review |         80 | D/A[local_storage_id]                                                          | linked_account_previous_redemption D/A [local_storage_id]
+ E/A   | approved       |          0 | -                                                                              | -
+ E/B   | pending_review |         80 | E/A[device_cookie_id]                                                          | linked_account_previous_redemption E/A [device_cookie_id]
+ F/A   | approved       |          0 | -                                                                              | -
+ F/B   | approved       |          0 | -                                                                              | -
+ G/A   | approved       |          0 | -                                                                              | -
+ G/A   | denied         |          0 | -                                                                              | duplicate_redemption
+(12 rows)
+
+=== Integrity: every redemption references its own redeem observation of the same account, with matching identifiers ===
+ redemptions | same_account | redeem_event | both_ids_present | shared_observations 
+-------------+--------------+--------------+------------------+---------------------
+          12 |           12 |           12 |               12 |                   0
+(1 row)
+
+=== At most one approved redemption per account and promotion (whole table) ===
+ account_id | promotion_id | count 
+------------+--------------+-------
+(0 rows)
+
+=== Only V1 signals: distinct matchingSignals stored in this run (expected: device_cookie_id, local_storage_id) ===
+      signal      |            src            
+------------------+---------------------------
+ device_cookie_id | potential_linked_accounts
+ device_cookie_id | reasons
+ local_storage_id | potential_linked_accounts
+ local_storage_id | reasons
+(4 rows)
+
+=== Only V1 signals: identifier columns of the observations table (expected: device_cookie_id, local_storage_id) ===
+   column_name    |        data_type         
+------------------+--------------------------
+ id               | uuid
+ account_id       | uuid
+ event_type       | text
+ device_cookie_id | uuid
+ local_storage_id | uuid
+ created_at       | timestamp with time zone
+(6 rows)
+
+=== Distinct reason codes stored in this run ===
+                code                
+------------------------------------
+ duplicate_redemption
+ linked_account_previous_redemption
+(2 rows)
+
+=== Raw JSONB of the flagged attempts (C/B, D/B, E/B pending; G/A second attempt denied) ===
+ label |     status     | risk_score |                                                                                                                            reasons                                                                                                                            |                                              potential_linked_accounts                                               
+-------+----------------+------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+----------------------------------------------------------------------------------------------------------------------
+ C/B   | pending_review |        100 | [{"code": "linked_account_previous_redemption", "description": "A potentially linked account has already redeemed this promotion.", "matchingSignals": ["device_cookie_id", "local_storage_id"], "matchedAccountId": "4fd7b9cb-6da7-46a6-b5db-3ff75193626a"}] | [{"accountId": "4fd7b9cb-6da7-46a6-b5db-3ff75193626a", "matchingSignals": ["device_cookie_id", "local_storage_id"]}]
+ D/B   | pending_review |         80 | [{"code": "linked_account_previous_redemption", "description": "A potentially linked account has already redeemed this promotion.", "matchingSignals": ["local_storage_id"], "matchedAccountId": "0e9f9cfd-a556-4004-a862-7489a56f7209"}]                     | [{"accountId": "0e9f9cfd-a556-4004-a862-7489a56f7209", "matchingSignals": ["local_storage_id"]}]
+ E/B   | pending_review |         80 | [{"code": "linked_account_previous_redemption", "description": "A potentially linked account has already redeemed this promotion.", "matchingSignals": ["device_cookie_id"], "matchedAccountId": "097ceed3-e618-40d4-b566-3149409c284f"}]                     | [{"accountId": "097ceed3-e618-40d4-b566-3149409c284f", "matchingSignals": ["device_cookie_id"]}]
+ G/A   | denied         |          0 | [{"code": "duplicate_redemption", "description": "This account has already redeemed this promotion."}]                                                                                                                                                        | []
+(4 rows)
+

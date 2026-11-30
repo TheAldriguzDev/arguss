@@ -1,0 +1,312 @@
+package detection
+
+import (
+	"encoding/json"
+	"fmt"
+	"reflect"
+	"testing"
+
+	"argus_be/src/database/models"
+
+	"github.com/google/uuid"
+)
+
+// id returns a fixed UUID, so expected orderings are predictable.
+func id(n int) uuid.UUID {
+	return uuid.MustParse(fmt.Sprintf("00000000-0000-4000-8000-%012d", n))
+}
+
+// Fixed accounts and identifiers.
+var (
+	current, accountA, accountB, accountC = id(1), id(2), id(3), id(4)
+	device, local                         = id(100), id(101)
+	otherDevice, otherLocal               = id(200), id(201)
+	promotion, otherPromotion             = id(300), id(301)
+)
+
+// obs builds a historical observation.
+func obs(accountID uuid.UUID, eventType string, deviceID, localID *uuid.UUID) models.Observation {
+	return models.Observation{ID: uuid.New(), AccountID: accountID, EventType: eventType, DeviceCookieID: deviceID, LocalStorageID: localID}
+}
+
+// link builds an expected linked account.
+func link(accountID uuid.UUID, signals ...Signal) LinkedAccount {
+	if signals == nil {
+		signals = []Signal{}
+	}
+	return LinkedAccount{AccountID: accountID, MatchingSignals: signals}
+}
+
+// redemption builds a redemption of a linked account.
+func redemption(accountID, promotionID uuid.UUID, status string) models.Redemption {
+	return models.Redemption{ID: uuid.New(), AccountID: accountID, PromotionID: promotionID, Status: status}
+}
+
+var (
+	both       = []Signal{SignalDeviceCookieID, SignalLocalStorageID}
+	cookieOnly = []Signal{SignalDeviceCookieID}
+	localOnly  = []Signal{SignalLocalStorageID}
+)
+
+func TestFindLinkedAccounts(t *testing.T) {
+	currentObs := obs(current, "redeem", new(device), new(local))
+
+	cases := []struct {
+		name    string
+		current models.Observation
+		history []models.Observation
+		want    []LinkedAccount
+	}{
+		{"no historical observations", currentObs, nil, []LinkedAccount{}},
+		{"no matching identifiers", currentObs, []models.Observation{
+			obs(accountA, "signup", new(otherDevice), new(otherLocal)),
+		}, []LinkedAccount{}},
+		{"cookie only", currentObs, []models.Observation{
+			obs(accountA, "signup", new(device), new(otherLocal)),
+		}, []LinkedAccount{link(accountA, cookieOnly...)}},
+		{"local storage only", currentObs, []models.Observation{
+			obs(accountA, "login", new(otherDevice), new(local)),
+		}, []LinkedAccount{link(accountA, localOnly...)}},
+		{"both in the same observation", currentObs, []models.Observation{
+			obs(accountA, "redeem", new(device), new(local)),
+		}, []LinkedAccount{link(accountA, both...)}},
+		{"both across different observations", currentObs, []models.Observation{
+			obs(accountA, "signup", new(device), new(otherLocal)),
+			obs(accountA, "login", new(otherDevice), new(local)),
+		}, []LinkedAccount{link(accountA, both...)}},
+		{"duplicate observations do not add strength", currentObs, []models.Observation{
+			obs(accountA, "signup", new(device), new(otherLocal)),
+			obs(accountA, "login", new(device), new(otherLocal)),
+			obs(accountA, "redeem", new(device), new(otherLocal)),
+		}, []LinkedAccount{link(accountA, cookieOnly...)}},
+		{"current account is excluded", currentObs, []models.Observation{
+			obs(current, "signup", new(device), new(local)),
+			obs(current, "login", new(device), new(local)),
+		}, []LinkedAccount{}},
+		{"missing identifiers never match", obs(current, "redeem", nil, nil), []models.Observation{
+			obs(accountA, "signup", nil, nil),
+			obs(accountB, "signup", new(device), new(local)),
+		}, []LinkedAccount{}},
+		{"missing historical identifier does not match", currentObs, []models.Observation{
+			obs(accountA, "signup", nil, new(local)),
+		}, []LinkedAccount{link(accountA, localOnly...)}},
+		{"nil UUIDs never match", obs(current, "redeem", new(uuid.Nil), new(uuid.Nil)), []models.Observation{
+			obs(accountA, "signup", new(uuid.Nil), new(uuid.Nil)),
+		}, []LinkedAccount{}},
+		{"multiple accounts sorted by ID", currentObs, []models.Observation{
+			obs(accountC, "signup", new(device), new(otherLocal)),
+			obs(accountA, "signup", new(device), new(local)),
+			obs(accountB, "login", new(otherDevice), new(local)),
+		}, []LinkedAccount{link(accountA, both...), link(accountB, localOnly...), link(accountC, cookieOnly...)}},
+		{"identifiers matching different accounts stay separate", currentObs, []models.Observation{
+			obs(accountA, "signup", new(device), new(otherLocal)),
+			obs(accountB, "signup", new(otherDevice), new(local)),
+		}, []LinkedAccount{link(accountA, cookieOnly...), link(accountB, localOnly...)}},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			got := FindLinkedAccounts(tc.current, tc.history)
+			if !reflect.DeepEqual(got, tc.want) {
+				t.Fatalf("got %+v\nwant %+v", got, tc.want)
+			}
+		})
+	}
+}
+
+// The result must not depend on the order of the historical observations.
+func TestFindLinkedAccountsDeterministic(t *testing.T) {
+	currentObs := obs(current, "redeem", new(device), new(local))
+	history := []models.Observation{
+		obs(accountC, "login", new(otherDevice), new(local)),
+		obs(accountB, "signup", new(device), new(otherLocal)),
+		obs(accountA, "signup", new(device), new(otherLocal)),
+		obs(accountA, "login", new(otherDevice), new(local)),
+	}
+	want := FindLinkedAccounts(currentObs, history)
+
+	for i := range 20 {
+		reversed := make([]models.Observation, 0, len(history))
+		for j := len(history) - 1; j >= 0; j-- {
+			reversed = append(reversed, history[(j+i)%len(history)])
+		}
+		if got := FindLinkedAccounts(currentObs, reversed); !reflect.DeepEqual(got, want) {
+			t.Fatalf("order-dependent result: %+v vs %+v", got, want)
+		}
+	}
+}
+
+func TestLinkedAccountIDs(t *testing.T) {
+	got := LinkedAccountIDs([]LinkedAccount{link(accountA, both...), link(accountB, localOnly...)})
+	if !reflect.DeepEqual(got, []uuid.UUID{accountA, accountB}) {
+		t.Fatalf("got %v", got)
+	}
+	if got := LinkedAccountIDs(nil); got == nil || len(got) != 0 {
+		t.Fatalf("expected empty slice, got %#v", got)
+	}
+}
+
+// reasonSummary is the comparable part of a reason.
+type reasonSummary struct {
+	code    string
+	account uuid.UUID
+	signals int
+}
+
+func summarize(reasons []Reason) []reasonSummary {
+	summary := []reasonSummary{}
+	for _, r := range reasons {
+		s := reasonSummary{code: r.Code, signals: len(r.MatchingSignals)}
+		if r.MatchedAccountID != nil {
+			s.account = *r.MatchedAccountID
+		}
+		summary = append(summary, s)
+	}
+	return summary
+}
+
+func TestAssessRedemption(t *testing.T) {
+	linkedA := link(accountA, both...)
+	linkedB := link(accountB, cookieOnly...)
+	linkedC := link(accountC, localOnly...)
+	duplicate := reasonSummary{code: ReasonDuplicateRedemption}
+	byA := reasonSummary{ReasonLinkedAccountPreviousRedemption, accountA, 2}
+	byB := reasonSummary{ReasonLinkedAccountPreviousRedemption, accountB, 1}
+
+	cases := []struct {
+		name        string
+		attempt     RedemptionAttempt
+		wantScore   int
+		wantStatus  string
+		wantReasons []reasonSummary
+	}{
+		{"no linked accounts", RedemptionAttempt{PromotionID: promotion},
+			0, StatusApproved, []reasonSummary{}},
+		{"linked accounts without redemptions", RedemptionAttempt{PromotionID: promotion,
+			LinkedAccounts: []LinkedAccount{linkedA, linkedB}},
+			0, StatusApproved, []reasonSummary{}},
+		{"linked account redeemed, both signals", RedemptionAttempt{PromotionID: promotion,
+			LinkedAccounts:    []LinkedAccount{linkedA},
+			LinkedRedemptions: []models.Redemption{redemption(accountA, promotion, StatusApproved)}},
+			100, StatusPendingReview, []reasonSummary{byA}},
+		{"linked account redeemed, cookie only", RedemptionAttempt{PromotionID: promotion,
+			LinkedAccounts:    []LinkedAccount{linkedB},
+			LinkedRedemptions: []models.Redemption{redemption(accountB, promotion, StatusApproved)}},
+			80, StatusPendingReview, []reasonSummary{byB}},
+		{"linked account redeemed, local storage only", RedemptionAttempt{PromotionID: promotion,
+			LinkedAccounts:    []LinkedAccount{linkedC},
+			LinkedRedemptions: []models.Redemption{redemption(accountC, promotion, StatusApproved)}},
+			80, StatusPendingReview, []reasonSummary{{ReasonLinkedAccountPreviousRedemption, accountC, 1}}},
+		{"redemption of a different promotion", RedemptionAttempt{PromotionID: promotion,
+			LinkedAccounts:    []LinkedAccount{linkedA},
+			LinkedRedemptions: []models.Redemption{redemption(accountA, otherPromotion, StatusApproved)}},
+			0, StatusApproved, []reasonSummary{}},
+		{"pending and denied redemptions", RedemptionAttempt{PromotionID: promotion,
+			LinkedAccounts: []LinkedAccount{linkedA},
+			LinkedRedemptions: []models.Redemption{
+				redemption(accountA, promotion, StatusPendingReview),
+				redemption(accountA, promotion, StatusDenied),
+			}},
+			0, StatusApproved, []reasonSummary{}},
+		{"redemption of a non-linked account", RedemptionAttempt{PromotionID: promotion,
+			LinkedAccounts:    []LinkedAccount{linkedA},
+			LinkedRedemptions: []models.Redemption{redemption(accountB, promotion, StatusApproved)}},
+			0, StatusApproved, []reasonSummary{}},
+		{"maximum of individual scores, never summed", RedemptionAttempt{PromotionID: promotion,
+			LinkedAccounts: []LinkedAccount{linkedA, linkedB},
+			LinkedRedemptions: []models.Redemption{
+				redemption(accountB, promotion, StatusApproved),
+				redemption(accountA, promotion, StatusApproved),
+			}},
+			100, StatusPendingReview, []reasonSummary{byA, byB}},
+		{"two single-signal accounts stay at 80", RedemptionAttempt{PromotionID: promotion,
+			LinkedAccounts: []LinkedAccount{linkedB, linkedC},
+			LinkedRedemptions: []models.Redemption{
+				redemption(accountB, promotion, StatusApproved),
+				redemption(accountC, promotion, StatusApproved),
+			}},
+			80, StatusPendingReview, []reasonSummary{byB, {ReasonLinkedAccountPreviousRedemption, accountC, 1}}},
+		{"duplicate redemption", RedemptionAttempt{PromotionID: promotion, AlreadyRedeemed: true},
+			0, StatusDenied, []reasonSummary{duplicate}},
+		{"duplicate redemption with abuse evidence", RedemptionAttempt{PromotionID: promotion, AlreadyRedeemed: true,
+			LinkedAccounts:    []LinkedAccount{linkedA, linkedB},
+			LinkedRedemptions: []models.Redemption{redemption(accountA, promotion, StatusApproved)}},
+			100, StatusDenied, []reasonSummary{duplicate, byA}},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			result := AssessRedemption(tc.attempt)
+			if result.RiskScore != tc.wantScore || result.Status != tc.wantStatus {
+				t.Fatalf("score=%d status=%s, want %d %s", result.RiskScore, result.Status, tc.wantScore, tc.wantStatus)
+			}
+			if got := summarize(result.Reasons); !reflect.DeepEqual(got, tc.wantReasons) {
+				t.Fatalf("reasons %+v\nwant %+v", got, tc.wantReasons)
+			}
+			// Linked accounts are always reported, whatever the decision.
+			wantLinked := tc.attempt.LinkedAccounts
+			if wantLinked == nil {
+				wantLinked = []LinkedAccount{}
+			}
+			if !reflect.DeepEqual(result.PotentialLinkedAccounts, wantLinked) {
+				t.Fatalf("linked %+v want %+v", result.PotentialLinkedAccounts, wantLinked)
+			}
+		})
+	}
+}
+
+// Cookie and local storage matching two different accounts that both redeemed
+// the promotion must not be combined into a score of 100.
+func TestSplitIdentifiersDoNotReachFullScore(t *testing.T) {
+	currentObs := obs(current, "redeem", new(device), new(local))
+	linked := FindLinkedAccounts(currentObs, []models.Observation{
+		obs(accountA, "signup", new(device), new(otherLocal)),
+		obs(accountB, "signup", new(otherDevice), new(local)),
+	})
+
+	result := AssessRedemption(RedemptionAttempt{
+		PromotionID:    promotion,
+		LinkedAccounts: linked,
+		LinkedRedemptions: []models.Redemption{
+			redemption(accountA, promotion, StatusApproved),
+			redemption(accountB, promotion, StatusApproved),
+		},
+	})
+	if result.RiskScore != SingleSignalScore || result.Status != StatusPendingReview || len(result.Reasons) != 2 {
+		t.Fatalf("got %+v", result)
+	}
+}
+
+func TestResultJSON(t *testing.T) {
+	cases := []struct {
+		name   string
+		result Result
+		want   string
+	}{
+		{"empty arrays, never null", AssessRedemption(RedemptionAttempt{PromotionID: promotion}),
+			`{"riskScore":0,"status":"approved","reasons":[],"potentialLinkedAccounts":[]}`},
+		{"linked accounts without redemptions", AssessRedemption(RedemptionAttempt{PromotionID: promotion,
+			LinkedAccounts: []LinkedAccount{link(accountA, both...)}}),
+			`{"riskScore":0,"status":"approved","reasons":[],"potentialLinkedAccounts":[` +
+				`{"accountId":"` + accountA.String() + `","matchingSignals":["device_cookie_id","local_storage_id"]}]}`},
+		{"linked account redeemed", AssessRedemption(RedemptionAttempt{PromotionID: promotion,
+			LinkedAccounts:    []LinkedAccount{link(accountA, both...)},
+			LinkedRedemptions: []models.Redemption{redemption(accountA, promotion, StatusApproved)}}),
+			`{"riskScore":100,"status":"pending_review","reasons":[{"code":"linked_account_previous_redemption",` +
+				`"description":"A potentially linked account has already redeemed this promotion.",` +
+				`"matchedAccountId":"` + accountA.String() + `","matchingSignals":["device_cookie_id","local_storage_id"]}],` +
+				`"potentialLinkedAccounts":[{"accountId":"` + accountA.String() + `","matchingSignals":["device_cookie_id","local_storage_id"]}]}`},
+		{"duplicate reason omits account and signals", AssessRedemption(RedemptionAttempt{PromotionID: promotion, AlreadyRedeemed: true}),
+			`{"riskScore":0,"status":"denied","reasons":[{"code":"duplicate_redemption",` +
+				`"description":"This account has already redeemed this promotion."}],"potentialLinkedAccounts":[]}`},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			got, err := json.Marshal(tc.result)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if string(got) != tc.want {
+				t.Fatalf("got  %s\nwant %s", got, tc.want)
+			}
+		})
+	}
+}

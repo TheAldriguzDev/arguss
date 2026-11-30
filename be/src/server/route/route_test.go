@@ -53,7 +53,8 @@ func TestRoutes(t *testing.T) {
 		{"wrong content type", "POST", "/auth/login", "text/plain", `{}`, false, true, false, 415},
 		{"logout", "POST", "/auth/logout", "", "", true, false, false, 200},
 		{"protected redeem", "POST", "/api/redeem", "", "", false, false, false, 401},
-		{"redeem placeholder", "POST", "/api/redeem", "", "", true, false, false, 501},
+		// Reaches the handler, which rejects a non-JSON body before any database access.
+		{"redeem requires json", "POST", "/api/redeem", "", "", true, false, false, 415},
 		{"unknown route", "GET", "/missing", "", "", false, false, false, 404},
 	}
 	for _, tc := range cases {

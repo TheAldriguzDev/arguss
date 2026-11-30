@@ -16,13 +16,13 @@ function headers(body) {
   return result;
 }
 
-// POSTs to the backend, sending and receiving cookies. Does not wait for
-// browser identification, so /browser/init itself can use it.
+// Calls the backend (POST by default), sending and receiving cookies. Does not
+// wait for browser identification, so /browser/init itself can use it.
 // Returns { ok, status, data }; status is 0 when the server is unreachable.
-async function request(path, body) {
+async function request(path, body, method = "POST") {
   try {
     const res = await fetch(API_URL + path, {
-      method: "POST",
+      method,
       credentials: "include",
       headers: headers(body),
       body: body === undefined ? undefined : JSON.stringify(body),
@@ -43,6 +43,12 @@ const ready = initIdentifiers(request);
 export async function post(path, body) {
   await ready;
   return request(path, body);
+}
+
+// GETs from the backend after browser identification has completed.
+export async function get(path) {
+  await ready;
+  return request(path, undefined, "GET");
 }
 
 // Turns a failed response into a message suitable for the user.
