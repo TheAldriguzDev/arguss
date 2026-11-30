@@ -2,6 +2,7 @@ package route
 
 import (
 	"argus_be/src/server/handler/auth"
+	"argus_be/src/server/handler/browser"
 	"argus_be/src/server/middleware"
 
 	"github.com/gofiber/fiber/v2"
@@ -10,6 +11,9 @@ import (
 func SetUpRoutes(app *fiber.App) {
 	// /auth is not "protected" (login)
 	createAuthRoutes(app.Group("/auth"))
+
+	// /browser is public: identifiers are issued before authentication
+	createBrowserRoutes(app.Group("/browser"))
 
 	// /api can be used only by logged users
 	api := app.Group("/api", middleware.EnableJWT())
@@ -25,6 +29,11 @@ func createAuthRoutes(router fiber.Router) {
 
 	// Signup the user
 	router.Post("/signup", auth.Signup)
+}
+
+func createBrowserRoutes(router fiber.Router) {
+	// Validate or issue the persistent browser identifiers
+	router.Post("/init", browser.Init)
 }
 
 func createServiceRoutes(router fiber.Router) {

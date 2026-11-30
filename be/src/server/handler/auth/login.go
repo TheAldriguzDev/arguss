@@ -3,6 +3,7 @@ package auth
 import (
 	"argus_be/src/database"
 	accountDAO "argus_be/src/database/DAO/account"
+	observationDAO "argus_be/src/database/DAO/observation"
 	"context"
 	"fmt"
 	"strings"
@@ -16,6 +17,9 @@ import (
 type LoginData struct {
 	Email    string `json:"email" validate:"required,email"`
 	Password string `json:"password" validate:"required"`
+
+	// Browser signal, validated separately: an invalid value never fails the login.
+	LocalStorageID any `json:"localStorageId"`
 }
 
 var loginValidator = validator.New(validator.WithRequiredStructEnabled())
@@ -100,6 +104,16 @@ func Login(c *fiber.Ctx) error {
 		)
 	}
 
-	// 7. Create the JWT session and return the account information.
+	// 7. Record the browser identifiers. On failure no session is created,
+	// so every successful login is guaranteed to have an observation.
+	err = observationDAO.CreateObservation(
+		database.DB.WithContext(ctx),
+		newObservation(c, account.ID, "login", payload.LocalStorageID),
+	)
+	if err != nil {
+		return fmt.Errorf("record login observation: %w", err)
+	}
+
+	// 8. Create the JWT session and return the account information.
 	return createSession(c, account, fiber.StatusOK)
 }

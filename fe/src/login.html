@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Login · Argus</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/js/shared.js"></script>
+  <script type="module" src="/js/pages/login.js"></script>
+</head>
+<body>
+  <main class="card">
+    <h1>Login</h1>
+    <form id="login-form">
+      <label>Email
+        <input name="email" type="email" autocomplete="email" required>
+      </label>
+      <label>Password
+        <input name="password" type="password" autocomplete="current-password" required>
+      </label>
+      <p id="form-error" class="error" role="alert"></p>
+      <button type="submit">Login</button>
+    </form>
+    <p class="muted">Don't have an account? <a href="/signup">Sign up</a></p>
+  </main>
+</body>
+</html>

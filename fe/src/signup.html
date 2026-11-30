@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign up · Argus</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/js/shared.js"></script>
+  <script type="module" src="/js/pages/signup.js"></script>
+</head>
+<body>
+  <main class="card">
+    <h1>Create an account</h1>
+    <form id="signup-form">
+      <label>First name
+        <input name="firstName" autocomplete="given-name" maxlength="100" required>
+      </label>
+      <label>Middle names <span class="muted">(optional)</span>
+        <input name="middleNames" autocomplete="additional-name" maxlength="100">
+      </label>
+      <label>Last name
+        <input name="lastName" autocomplete="family-name" maxlength="100" required>
+      </label>
+      <label>Email
+        <input name="email" type="email" autocomplete="email" maxlength="254" required>
+      </label>
+      <label>Phone number <span class="muted">(optional)</span>
+        <input name="phoneNumber" type="tel" autocomplete="tel" placeholder="+15551234567"
+               pattern="\+?[1-9][0-9]{7,14}"
+               title="International format, digits only, e.g. +15551234567">
+      </label>
+      <label>Password
+        <input name="password" type="password" autocomplete="new-password" minlength="8" required>
+      </label>
+      <p id="form-error" class="error" role="alert"></p>
+      <button type="submit">Sign up</button>
+    </form>
+    <p class="muted">Already have an account? <a href="/login">Login</a></p>
+  </main>
+</body>
+</html>

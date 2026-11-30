@@ -1,0 +1,88 @@
+# Argus Frontend
+
+Plain HTML, CSS and vanilla JavaScript. No frameworks, no build step, no dependencies.
+
+## Run locally
+
+1. Start the backend (listens on `http://localhost:3000`):
+
+   ```sh
+   cd be && go run main.go
+   ```
+
+2. Start the frontend (requires Python 3):
+
+   ```sh
+   python3 fe/server.py
+   ```
+
+3. Open **http://localhost:5173**. Use `localhost`, not `127.0.0.1`: the backend's
+   CORS allow-list and the session cookie are bound to `localhost`.
+
+## Pages
+
+| URL       | File          | Script               |
+|-----------|---------------|----------------------|
+| `/`       | `index.html`  | –                    |
+| `/login`  | `login.html`  | `js/pages/login.js`  |
+| `/signup` | `signup.html` | `js/pages/signup.js` |
+| `/honey`  | `honey.html`  | `js/pages/honey.js`  |
+
+`server.py` serves `src/` and maps clean URLs (`/login`) to `login.html`.
+
+## Structure
+
+```
+fe/
+├── server.py            dev server (port 5173)
+└── src/
+    ├── *.html           one file per page
+    ├── style.css        shared styles
+    └── js/
+        ├── shared.js    runs on every page
+        ├── api.js       backend helper (fetch + cookies, error messages)
+        ├── pages/       page-specific logic
+        └── signals/     browser signal collection (storage.js: persistent identifiers)
+```
+
+## Custom JavaScript
+
+All scripts are ES modules (`<script type="module">`), which run deferred and in order.
+
+- **On every page:** import the file from `js/shared.js` (`import "./my-script.js";`).
+  Every page already loads `shared.js`, so no HTML changes are needed.
+- **On one page:** add `<script type="module" src="/js/..."></script>` to that page's
+  `<head>`, or import it from the page's script in `js/pages/`.
+
+## Backend integration
+
+- `POST /auth/signup`: `firstName`, `lastName`, `email`, `password` (min 8 chars) are
+  required; `middleNames` and `phoneNumber` (E.164, e.g. `+15551234567`) are optional.
+- `POST /auth/login`: `email`, `password`.
+- `POST /auth/logout`: clears the session cookie only.
+- `POST /browser/init`: `{ "localStorageId": <id or null> }`, returns
+  `{ "localStorageId": "<uuid>" }`.
+
+## Browser identifiers
+
+`js/signals/storage.js` runs on every page (imported by `shared.js`) and calls
+`/browser/init`. The backend generates and validates both identifiers:
+
+- `argus-device-id`: HttpOnly cookie, managed entirely by the backend.
+- `argus-local-id`: local storage key, sent to and returned by the backend.
+
+Signup and login wait for initialization (`ready`) and send `localStorageId` in
+their payload; the cookie is sent automatically. If local storage is unavailable,
+`localStorageId` is `null` and authentication still works.
+
+Requests use `credentials: "include"` so the browser stores and sends the HttpOnly
+`argus-id` JWT cookie. The frontend never reads the token.
+
+Known backend limitations, visible in the UI:
+
+- Validation failures return only `"Invalid payload"`. The forms validate fields in
+  the browser using the same rules, so users see specific messages first.
+- A duplicate email at signup returns a generic 500, so the user sees
+  "Something went wrong".
+- There is no session-check endpoint, so `/honey` can't tell whether the visitor is
+  signed in and doesn't redirect anonymous visitors.

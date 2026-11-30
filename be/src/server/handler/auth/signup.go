@@ -3,6 +3,7 @@ package auth
 import (
 	"argus_be/src/database"
 	accountDAO "argus_be/src/database/DAO/account"
+	observationDAO "argus_be/src/database/DAO/observation"
 	"argus_be/src/database/models"
 	"context"
 	"errors"
@@ -13,6 +14,7 @@ import (
 	"github.com/go-playground/validator/v10"
 	"github.com/gofiber/fiber/v2"
 	"golang.org/x/crypto/bcrypt"
+	"gorm.io/gorm"
 )
 
 /*
@@ -35,6 +37,9 @@ type SignupData struct {
 	Email       string `json:"email" validate:"required,email,max=254"`
 	PhoneNumber string `json:"phoneNumber" validate:"omitempty,e164"`
 	Password    string `json:"password" validate:"required,min=8"`
+
+	// Browser signal, validated separately: an invalid value never fails the signup.
+	LocalStorageID any `json:"localStorageId"`
 }
 
 var signupValidator = validator.New(validator.WithRequiredStructEnabled())
@@ -117,17 +122,25 @@ func Signup(c *fiber.Ctx) error {
 		Status:       "active",
 	}
 
-	// 6. Save the account to Supabase using GORM.
+	// 6. Save the account and its signup observation to Supabase using GORM.
+	// A single transaction ensures that no account exists without the
+	// browser identifiers observed when it was created.
 	ctx, cancel := context.WithTimeout(
 		c.UserContext(),
 		5*time.Second,
 	)
 	defer cancel()
 
-	err = accountDAO.CreateAccount(
-		database.DB.WithContext(ctx),
-		&account,
-	)
+	err = database.DB.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		if err := accountDAO.CreateAccount(tx, &account); err != nil {
+			return err
+		}
+
+		return observationDAO.CreateObservation(
+			tx,
+			newObservation(c, account.ID, "signup", payload.LocalStorageID),
+		)
+	})
 
 	if err != nil {
 		return fmt.Errorf("An error occured while creating the account: %w", err)
