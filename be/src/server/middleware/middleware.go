@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"argus_be/src/config"
+	"argus_be/src/server/handler/browser"
 
 	"github.com/gofiber/fiber/v2"
 	"github.com/gofiber/fiber/v2/middleware/cors"
@@ -50,6 +51,7 @@ func SetupDefaultMiddlewares(app *fiber.App, ping func(context.Context) error) {
 
 	app.Use(cors.New(cors.Config{
 		AllowOrigins:     config.CORSOrigins,
+		AllowHeaders:     "Content-Type, " + browser.LocalIDHeader,
 		AllowCredentials: true,
 	}))
 

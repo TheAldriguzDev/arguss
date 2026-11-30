@@ -60,20 +60,22 @@ All scripts are ES modules (`<script type="module">`), which run deferred and in
   required; `middleNames` and `phoneNumber` (E.164, e.g. `+15551234567`) are optional.
 - `POST /auth/login`: `email`, `password`.
 - `POST /auth/logout`: clears the session cookie only.
-- `POST /browser/init`: `{ "localStorageId": <id or null> }`, returns
-  `{ "localStorageId": "<uuid>" }`.
+- `POST /browser/init`: no body; returns `{ "localStorageId": "<uuid>" }`.
 
 ## Browser identifiers
 
-`js/signals/storage.js` runs on every page (imported by `shared.js`) and calls
-`/browser/init`. The backend generates and validates both identifiers:
+The backend generates and validates both identifiers:
 
 - `argus-device-id`: HttpOnly cookie, managed entirely by the backend.
-- `argus-local-id`: local storage key, sent to and returned by the backend.
+- `argus-local-id`: local storage key (`js/signals/storage.js`).
 
-Signup and login wait for initialization (`ready`) and send `localStorageId` in
-their payload; the cookie is sent automatically. If local storage is unavailable,
-`localStorageId` is `null` and authentication still works.
+Importing `api.js` (done by `shared.js` on every page) calls `/browser/init` once.
+Every other `post()` waits for it to complete and sends the local identifier in
+the `X-Argus-Local-ID` header; the cookie is sent automatically. Request bodies
+never contain identifiers.
+
+Signup, login and `/api/*` reject requests (400) unless both identifiers are
+valid, so they need cookies and local storage enabled. Logout does not.
 
 Requests use `credentials: "include"` so the browser stores and sends the HttpOnly
 `argus-id` JWT cookie. The frontend never reads the token.

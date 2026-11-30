@@ -1,34 +1,33 @@
 package auth
 
 import (
-	"net/http"
 	"net/http/httptest"
 	"testing"
 
 	"argus_be/src/database/models"
-	"argus_be/src/server/handler/browser"
+	"argus_be/src/server/middleware"
 
 	"github.com/gofiber/fiber/v2"
 	"github.com/google/uuid"
 )
 
-// observe builds an observation for a request carrying the given device cookie.
-func observe(t *testing.T, deviceID string, localStorageID any) *models.Observation {
+// observe builds an observation for a request whose locals were set by
+// EnableBrowserIdentification (or left empty when setLocals is false).
+func observe(t *testing.T, deviceID, localID *uuid.UUID, setLocals bool) *models.Observation {
 	t.Helper()
 	accountID := uuid.New()
 	var observation *models.Observation
 
 	app := fiber.New()
-	app.Post("/", func(c *fiber.Ctx) error {
-		observation = newObservation(c, accountID, "login", localStorageID)
+	app.Get("/", func(c *fiber.Ctx) error {
+		if setLocals {
+			c.Locals(middleware.DeviceIDLocal, deviceID)
+			c.Locals(middleware.LocalIDLocal, localID)
+		}
+		observation = newObservation(c, accountID, "login")
 		return nil
 	})
-
-	req := httptest.NewRequest("POST", "/", nil)
-	if deviceID != "" {
-		req.AddCookie(&http.Cookie{Name: browser.DeviceCookieName, Value: deviceID})
-	}
-	if _, err := app.Test(req); err != nil {
+	if _, err := app.Test(httptest.NewRequest("GET", "/", nil)); err != nil {
 		t.Fatal(err)
 	}
 
@@ -38,24 +37,19 @@ func observe(t *testing.T, deviceID string, localStorageID any) *models.Observat
 	return observation
 }
 
-func TestNewObservationValidIdentifiers(t *testing.T) {
-	deviceID, localID := uuid.NewString(), uuid.NewString()
-	o := observe(t, deviceID, localID)
-	if o.DeviceCookieID == nil || o.DeviceCookieID.String() != deviceID {
+func TestNewObservationUsesLocals(t *testing.T) {
+	deviceID, localID := uuid.New(), uuid.New()
+	o := observe(t, &deviceID, &localID, true)
+	if o.DeviceCookieID == nil || *o.DeviceCookieID != deviceID {
 		t.Fatalf("device ID=%v want %s", o.DeviceCookieID, deviceID)
 	}
-	if o.LocalStorageID == nil || o.LocalStorageID.String() != localID {
+	if o.LocalStorageID == nil || *o.LocalStorageID != localID {
 		t.Fatalf("local ID=%v want %s", o.LocalStorageID, localID)
 	}
 }
 
-func TestNewObservationInvalidIdentifiersAreNull(t *testing.T) {
-	for _, tc := range []struct {
-		device string
-		local  any
-	}{{"", nil}, {"bad", "bad"}, {uuid.Nil.String(), 42}} {
-		if o := observe(t, tc.device, tc.local); o.DeviceCookieID != nil || o.LocalStorageID != nil {
-			t.Fatalf("%v: expected NULL identifiers, got %+v", tc, o)
-		}
+func TestNewObservationWithoutLocalsIsNull(t *testing.T) {
+	if o := observe(t, nil, nil, false); o.DeviceCookieID != nil || o.LocalStorageID != nil {
+		t.Fatalf("expected NULL identifiers, got %+v", o)
 	}
 }

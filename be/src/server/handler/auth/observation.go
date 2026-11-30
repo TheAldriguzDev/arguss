@@ -2,20 +2,24 @@ package auth
 
 import (
 	"argus_be/src/database/models"
-	"argus_be/src/server/handler/browser"
+	"argus_be/src/server/middleware"
 
 	"github.com/gofiber/fiber/v2"
 	"github.com/google/uuid"
 )
 
 // newObservation records the browser identifiers seen during a successful
-// signup or login. The account ID always comes from the backend; missing or
-// invalid identifiers are stored as NULL.
-func newObservation(c *fiber.Ctx, accountID uuid.UUID, eventType string, localStorageID any) *models.Observation {
+// signup or login. The account ID always comes from the backend; the
+// identifiers were already validated by EnableBrowserIdentification.
+func newObservation(c *fiber.Ctx, accountID uuid.UUID, eventType string) *models.Observation {
+	// A missing local (route without the middleware) is stored as NULL.
+	deviceID, _ := c.Locals(middleware.DeviceIDLocal).(*uuid.UUID) // From Cookie
+	localID, _ := c.Locals(middleware.LocalIDLocal).(*uuid.UUID)   // From Local storage
+
 	return &models.Observation{
 		AccountID:      accountID,
 		EventType:      eventType,
-		DeviceCookieID: browser.DeviceID(c),
-		LocalStorageID: browser.ParseID(localStorageID),
+		DeviceCookieID: deviceID,
+		LocalStorageID: localID,
 	}
 }

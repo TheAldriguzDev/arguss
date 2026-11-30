@@ -37,9 +37,6 @@ type SignupData struct {
 	Email       string `json:"email" validate:"required,email,max=254"`
 	PhoneNumber string `json:"phoneNumber" validate:"omitempty,e164"`
 	Password    string `json:"password" validate:"required,min=8"`
-
-	// Browser signal, validated separately: an invalid value never fails the signup.
-	LocalStorageID any `json:"localStorageId"`
 }
 
 var signupValidator = validator.New(validator.WithRequiredStructEnabled())
@@ -138,7 +135,7 @@ func Signup(c *fiber.Ctx) error {
 
 		return observationDAO.CreateObservation(
 			tx,
-			newObservation(c, account.ID, "signup", payload.LocalStorageID),
+			newObservation(c, account.ID, "signup"),
 		)
 	})
 

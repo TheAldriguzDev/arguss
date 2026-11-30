@@ -2,9 +2,10 @@
 //
 // Both identifiers are generated and validated by the backend (/browser/init):
 // - argus-device-id: HttpOnly cookie, set by the backend, never read here.
-// - argus-local-id: kept in local storage and sent back to the backend.
-
-import { post } from "../api.js";
+// - argus-local-id: kept in local storage, sent in the X-Argus-Local-ID header.
+//
+// This module has no imports: api.js depends on it, so importing api.js here
+// would create a circular dependency.
 
 const KEY = "argus-local-id";
 
@@ -26,15 +27,13 @@ function setLocalId(id) {
   }
 }
 
-// Sends the current local identifier and stores the one the backend keeps or
-// issues. Never throws: a failure only means the identifiers are not refreshed.
-async function init() {
-  const res = await post("/browser/init", { localStorageId: getLocalId() });
+// Asks the backend to validate or issue both identifiers and stores the local
+// one. `request` is the raw API call provided by api.js. Never throws: a
+// failure only means the identifiers are not refreshed.
+export async function initIdentifiers(request) {
+  const res = await request("/browser/init");
 
   if (res.ok && res.data.localStorageId) {
     setLocalId(res.data.localStorageId);
   }
 }
-
-// Runs once per page load. Signup and login await it before submitting.
-export const ready = init();

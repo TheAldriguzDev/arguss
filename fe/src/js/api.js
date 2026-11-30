@@ -1,22 +1,48 @@
 // Small helper for calling the Argus backend.
 
+import { getLocalId, initIdentifiers } from "./signals/storage.js";
+
 export const API_URL = "http://localhost:3000";
 
-// POSTs JSON to the backend, sending and receiving the session cookie.
+// Builds the request headers. The local storage identifier travels in a header,
+// independent of the JSON payload; the device cookie is sent by the browser.
+function headers(body) {
+  const result = {};
+  const localId = getLocalId();
+
+  if (body !== undefined) result["Content-Type"] = "application/json";
+  if (localId) result["X-Argus-Local-ID"] = localId;
+
+  return result;
+}
+
+// POSTs to the backend, sending and receiving cookies. Does not wait for
+// browser identification, so /browser/init itself can use it.
 // Returns { ok, status, data }; status is 0 when the server is unreachable.
-export async function post(path, body = {}) {
+async function request(path, body) {
   try {
     const res = await fetch(API_URL + path, {
       method: "POST",
       credentials: "include",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
+      headers: headers(body),
+      body: body === undefined ? undefined : JSON.stringify(body),
     });
     const data = await res.json().catch(() => ({}));
     return { ok: res.ok, status: res.status, data };
   } catch {
     return { ok: false, status: 0, data: {} };
   }
+}
+
+// Browser identification starts once per page load, as soon as this module is
+// imported. It never rejects, so waiting for it cannot block other requests.
+const ready = initIdentifiers(request);
+
+// POSTs to the backend after browser identification has completed, so every
+// request carries up-to-date identifiers.
+export async function post(path, body) {
+  await ready;
+  return request(path, body);
 }
 
 // Turns a failed response into a message suitable for the user.

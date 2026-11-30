@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"argus_be/src/config"
+	"argus_be/src/server/handler/browser"
 	"argus_be/src/server/middleware"
 
 	"github.com/gofiber/fiber/v2"
@@ -59,6 +60,9 @@ func TestRoutes(t *testing.T) {
 			}
 			if tc.cookie {
 				req.AddCookie(&http.Cookie{Name: "argus-id", Value: signed})
+				// /api also requires valid browser identifiers.
+				req.AddCookie(&http.Cookie{Name: browser.DeviceCookieName, Value: uuid.NewString()})
+				req.Header.Set(browser.LocalIDHeader, uuid.NewString())
 			}
 			resp, err := app.Test(req)
 			if err != nil {

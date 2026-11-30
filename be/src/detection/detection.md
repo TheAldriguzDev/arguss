@@ -1,0 +1,28 @@
+# Argus detection engine
+The argus detection pipeline is the following:
+
+```mermaid
+flowchart TD
+    A["<b>Honeypage</b><br/>User clicks Redeem"]
+    B["<b>EnableJWT()</b><br/>Retrieve account ID"]
+    C["<b>EnableBrowserIdentification()</b><br/>Retrieve cookie ID and local storage ID"]
+    D["<b>Redemption handler</b><br/>Retrieve promotion and relevant historical data"]
+    E["<b>Detection Engine</b><br/>1. Find potentially related accounts<br/>2. Check previous successful redemptions<br/>3. Compute risk score<br/>4. Generate explanations"]
+    F["<b>Save redemption in Supabase</b><br/>Observation + score + reasons + decision"]
+    G["Approved"]
+    H["Manual review"]
+
+    A -->|POST /api/redeem| B
+    B --> C
+    C --> D
+    D --> E
+    E --> F
+    F --> G
+    F --> H
+
+    style E stroke:#8b5cf6,stroke-width:2px
+    style G fill:#14281d,stroke:#22c55e,color:#ffffff
+    style H fill:#302211,stroke:#f59e0b,color:#ffffff
+```
+
+## Version 1 - Persistent cookie / local storage values

@@ -17,9 +17,6 @@ import (
 type LoginData struct {
 	Email    string `json:"email" validate:"required,email"`
 	Password string `json:"password" validate:"required"`
-
-	// Browser signal, validated separately: an invalid value never fails the login.
-	LocalStorageID any `json:"localStorageId"`
 }
 
 var loginValidator = validator.New(validator.WithRequiredStructEnabled())
@@ -108,7 +105,7 @@ func Login(c *fiber.Ctx) error {
 	// so every successful login is guaranteed to have an observation.
 	err = observationDAO.CreateObservation(
 		database.DB.WithContext(ctx),
-		newObservation(c, account.ID, "login", payload.LocalStorageID),
+		newObservation(c, account.ID, "login"),
 	)
 	if err != nil {
 		return fmt.Errorf("record login observation: %w", err)

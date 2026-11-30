@@ -54,7 +54,7 @@ func createSession(c *fiber.Ctx, account *models.Account, status int) error {
 	// Store the token in the authentication cookie.
 	middleware.SetSessionCookie(c, signedToken, expiry)
 
-	path := "/redeem"
+	path := "/honey"
 	if account.Role == "admin" {
 		path = "/admin"
 	}

@@ -1,5 +1,4 @@
 import { post, errorMessage } from "../api.js";
-import { ready, getLocalId } from "../signals/storage.js";
 
 const form = document.querySelector("#signup-form");
 const error = document.querySelector("#form-error");
@@ -17,9 +16,6 @@ form.addEventListener("submit", async (event) => {
 
   button.disabled = true;
 
-  // Make sure both browser identifiers are initialized before signing up.
-  await ready;
-
   const res = await post("/auth/signup", {
     firstName: form.firstName.value.trim(),
     middleNames: form.middleNames.value.trim(),
@@ -27,7 +23,6 @@ form.addEventListener("submit", async (event) => {
     email: form.email.value.trim(),
     phoneNumber: form.phoneNumber.value.trim(),
     password: form.password.value,
-    localStorageId: getLocalId(),
   });
 
   if (res.ok) {

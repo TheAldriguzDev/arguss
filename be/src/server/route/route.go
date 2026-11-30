@@ -15,20 +15,23 @@ func SetUpRoutes(app *fiber.App) {
 	// /browser is public: identifiers are issued before authentication
 	createBrowserRoutes(app.Group("/browser"))
 
-	// /api can be used only by logged users
-	api := app.Group("/api", middleware.EnableJWT())
+	// /api can be used only by logged users with valid browser identifiers
+	api := app.Group("/api", middleware.EnableJWT(), middleware.EnableBrowserIdentification())
 	createServiceRoutes(api)
 }
 
 func createAuthRoutes(router fiber.Router) {
-	// Login
-	router.Post("/login", auth.Login)
+	// Signup and login require valid browser identifiers
+	browserID := middleware.EnableBrowserIdentification()
 
-	// Logout the user
+	// Login
+	router.Post("/login", browserID, auth.Login)
+
+	// Logout the user (always accessible, even without browser identifiers)
 	router.Post("/logout", auth.Logout)
 
 	// Signup the user
-	router.Post("/signup", auth.Signup)
+	router.Post("/signup", browserID, auth.Signup)
 }
 
 func createBrowserRoutes(router fiber.Router) {
