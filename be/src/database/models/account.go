@@ -6,6 +6,7 @@ import (
 	"github.com/google/uuid"
 )
 
+// Model that represents the account of an user
 type Account struct {
 	ID              uuid.UUID  `gorm:"type:uuid;primaryKey;default:gen_random_uuid()" json:"id"`
 	FirstName       string     `json:"firstName"`

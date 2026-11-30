@@ -36,31 +36,40 @@ func TestRoutes(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// cookie: session + browser IDs; ids: browser IDs only;
+	// db: the request reaches the database (skipped without one).
 	cases := []struct {
 		name, method, path, contentType, body string
-		cookie                                bool
+		cookie, ids, db                       bool
 		want                                  int
 	}{
-		{"login placeholder", "POST", "/auth/login", "application/json", `{"email":" user@example.com ","password":"secret"}`, false, 501},
-		{"preserve password spaces", "POST", "/auth/login", "application/json", `{"email":"user@example.com","password":" "}`, false, 501},
-		{"bad json", "POST", "/auth/login", "application/json", `{`, false, 400},
-		{"missing password", "POST", "/auth/login", "application/json", `{"email":"user@example.com"}`, false, 400},
-		{"empty email", "POST", "/auth/login", "application/json", `{"email":" ","password":"secret"}`, false, 400},
-		{"wrong content type", "POST", "/auth/login", "text/plain", `{}`, false, 415},
-		{"logout", "POST", "/auth/logout", "", "", true, 200},
-		{"protected redeem", "POST", "/api/redeem", "", "", false, 401},
-		{"redeem placeholder", "POST", "/api/redeem", "", "", true, 501},
-		{"unknown route", "GET", "/missing", "", "", false, 404},
+		// A trimmed email passes validation; an unknown account is rejected.
+		{"login trims email", "POST", "/auth/login", "application/json", `{"email":" missing@argus.test ","password":"secret"}`, false, true, true, 401},
+		// A blank password is not trimmed into a missing one.
+		{"preserve password spaces", "POST", "/auth/login", "application/json", `{"email":"missing@argus.test","password":" "}`, false, true, true, 401},
+		{"bad json", "POST", "/auth/login", "application/json", `{`, false, true, false, 400},
+		{"missing password", "POST", "/auth/login", "application/json", `{"email":"user@example.com"}`, false, true, false, 400},
+		{"empty email", "POST", "/auth/login", "application/json", `{"email":" ","password":"secret"}`, false, true, false, 400},
+		{"wrong content type", "POST", "/auth/login", "text/plain", `{}`, false, true, false, 415},
+		{"logout", "POST", "/auth/logout", "", "", true, false, false, 200},
+		{"protected redeem", "POST", "/api/redeem", "", "", false, false, false, 401},
+		{"redeem placeholder", "POST", "/api/redeem", "", "", true, false, false, 501},
+		{"unknown route", "GET", "/missing", "", "", false, false, false, 404},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
+			if tc.db {
+				useTransaction(t)
+			}
 			req := httptest.NewRequest(tc.method, tc.path, bytes.NewBufferString(tc.body))
 			if tc.contentType != "" {
 				req.Header.Set("Content-Type", tc.contentType)
 			}
 			if tc.cookie {
 				req.AddCookie(&http.Cookie{Name: "argus-id", Value: signed})
-				// /api also requires valid browser identifiers.
+			}
+			// /auth/login and /api require valid browser identifiers.
+			if tc.cookie || tc.ids {
 				req.AddCookie(&http.Cookie{Name: browser.DeviceCookieName, Value: uuid.NewString()})
 				req.Header.Set(browser.LocalIDHeader, uuid.NewString())
 			}

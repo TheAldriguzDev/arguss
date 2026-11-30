@@ -3,6 +3,7 @@ package route
 import (
 	"argus_be/src/server/handler/auth"
 	"argus_be/src/server/handler/browser"
+	"argus_be/src/server/handler/service"
 	"argus_be/src/server/middleware"
 
 	"github.com/gofiber/fiber/v2"
@@ -40,6 +41,9 @@ func createBrowserRoutes(router fiber.Router) {
 }
 
 func createServiceRoutes(router fiber.Router) {
+	// List the promotions that can currently be redeemed
+	router.Get("/promotions", service.GetActivePromotions)
+
 	router.Post("/redeem", func(c *fiber.Ctx) error {
 		return fiber.NewError(fiber.StatusNotImplemented, "Redemption is not implemented yet")
 	})

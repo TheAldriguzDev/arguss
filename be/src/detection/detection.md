@@ -26,3 +26,6 @@ flowchart TD
 ```
 
 ## Version 1 - Persistent cookie / local storage values
+- Both IDs (Cookie and Local) match: strong correlation
+- Only one ID matches: possible correlation
+- No match: Cannot say anything
