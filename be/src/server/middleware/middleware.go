@@ -51,7 +51,7 @@ func SetupDefaultMiddlewares(app *fiber.App, ping func(context.Context) error) {
 
 	app.Use(cors.New(cors.Config{
 		AllowOrigins:     config.CORSOrigins,
-		AllowHeaders:     "Content-Type, " + browser.LocalIDHeader,
+		AllowHeaders:     "Content-Type, " + browser.LocalIDHeader + ", " + browser.FingerprintHeader,
 		AllowCredentials: true,
 	}))
 

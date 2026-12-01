@@ -1,17 +1,23 @@
 // Small helper for calling the Argus backend.
 
 import { getLocalId, initIdentifiers } from "./signals/storage.js";
+import { getFingerprint } from "./signals/fingerprint.js";
 
 export const API_URL = "http://localhost:3000";
 
-// Builds the request headers. The local storage identifier travels in a header,
-// independent of the JSON payload; the device cookie is sent by the browser.
+// FingerprintJS result, null until collected or when unavailable.
+let fingerprint = null;
+
+// Builds the request headers. The local storage identifier and the fingerprint
+// travel in headers, independent of the JSON payload; the device cookie is
+// sent by the browser.
 function headers(body) {
   const result = {};
   const localId = getLocalId();
 
   if (body !== undefined) result["Content-Type"] = "application/json";
   if (localId) result["X-Argus-Local-ID"] = localId;
+  if (fingerprint) result["X-Argus-Fingerprint"] = fingerprint;
 
   return result;
 }
@@ -34,18 +40,22 @@ async function request(path, body, method = "POST") {
   }
 }
 
-// Browser identification starts once per page load, as soon as this module is
-// imported. It never rejects, so waiting for it cannot block other requests.
-const ready = initIdentifiers(request);
+// Browser identification and fingerprinting start once per page load, as soon
+// as this module is imported, and run in parallel. Neither rejects, so waiting
+// for them cannot block other requests.
+const ready = Promise.all([
+  initIdentifiers(request),
+  getFingerprint().then((value) => { fingerprint = value; }),
+]);
 
-// POSTs to the backend after browser identification has completed, so every
-// request carries up-to-date identifiers.
+// POSTs to the backend after browser identification and fingerprinting have
+// completed, so every request carries up-to-date signals.
 export async function post(path, body) {
   await ready;
   return request(path, body);
 }
 
-// GETs from the backend after browser identification has completed.
+// GETs from the backend after browser identification and fingerprinting have completed.
 export async function get(path) {
   await ready;
   return request(path, undefined, "GET");

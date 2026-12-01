@@ -33,11 +33,27 @@ const REVIEW_THRESHOLD = 80;
 const SIGNALS = {
   device_cookie_id: "Device cookie",
   local_storage_id: "Local storage",
+  fingerprint_id: "Browser fingerprint",
+  device_hash: "Device profile",
+  shipping_address: "Shipping address",
+  ip_address: "IP address",
+  http_headers: "User agent and language",
 };
 const REASONS = {
   linked_account_previous_redemption: "Linked account already redeemed",
   duplicate_redemption: "Duplicate redemption",
 };
+
+// Returns the shipping address, or undefined when the form is empty. An
+// incomplete address is sent anyway, and rejected by the backend.
+function shippingAddress() {
+  const fields = Object.fromEntries(new FormData(document.querySelector("#address")));
+  if (Object.values(fields).every((v) => v.trim() === "")) return undefined;
+  return { ...fields, country: fields.country.trim().toUpperCase() };
+}
+
+// The address form has no submit button: pressing Enter must not reload the page.
+document.querySelector("#address").addEventListener("submit", (event) => event.preventDefault());
 
 // True while a redemption request is in progress.
 let redeeming = false;
@@ -248,7 +264,7 @@ async function redeem(code) {
   showBanner("", "Redeeming…", `Checking ${code}.`);
   details.hidden = true;
 
-  const res = await post("/api/redeem", { code });
+  const res = await post("/api/redeem", { code, address: shippingAddress() });
 
   if (res.ok) renderOutcome(res.data);
   else showBanner("bad", "Redemption failed", failureMessage(res));

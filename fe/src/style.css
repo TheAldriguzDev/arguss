@@ -124,6 +124,9 @@ button:disabled { opacity: 0.6; cursor: default; }
 
 /* Promotions */
 
+.address { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); margin: 0 0 20px; }
+.address h3 { grid-column: 1 / -1; margin: 0; }
+
 .promo-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));

@@ -33,3 +33,10 @@ flowchart TD
 Implemented in `correlation.go`, `scoring.go` and `detector.go`: a linked
 account that already redeemed the same promotion scores 100 (both IDs) or 80
 (one ID); the final score is the maximum per account. See `be/README.md`.
+
+## Version 2 - Weighted signals
+Adds FingerprintJS (visitor ID and device profile), network signals (IP,
+User-Agent and Accept-Language) and the shipping address. A linked account that
+already redeemed the same promotion scores the sum of the weights of the
+signals it shares, capped at 100; IP and headers only strengthen accounts
+linked by another signal. Weights and examples in `be/README.md`.

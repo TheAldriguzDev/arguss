@@ -72,7 +72,7 @@ func TestGetMatchingObservations(t *testing.T) {
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			observations, err := GetMatchingObservations(tx, tc.device, tc.local)
+			observations, err := GetMatchingObservations(tx, models.Observation{DeviceCookieID: &tc.device, LocalStorageID: &tc.local})
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -94,7 +94,7 @@ func TestGetMatchingObservations(t *testing.T) {
 
 // Nil identifiers are never evidence: no query is run (a nil tx would panic).
 func TestGetMatchingObservationsNilIdentifiers(t *testing.T) {
-	observations, err := GetMatchingObservations(nil, uuid.Nil, uuid.Nil)
+	observations, err := GetMatchingObservations(nil, models.Observation{DeviceCookieID: new(uuid.Nil), LocalStorageID: new(uuid.Nil)})
 	if err != nil || observations == nil || len(observations) != 0 {
 		t.Fatalf("got %#v err=%v, want empty slice", observations, err)
 	}

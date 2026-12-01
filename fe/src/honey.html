@@ -27,6 +27,15 @@
         <h1>Promotions</h1>
         <p class="lead">Redeem a promotion to see how Argus assesses the attempt.</p>
       </div>
+      <form id="address" class="panel address">
+        <h3>Shipping address <span class="muted">(optional)</span></h3>
+        <label>Street <input name="street" autocomplete="address-line1" maxlength="200"></label>
+        <label>Number <input name="number" maxlength="20"></label>
+        <label>Postal code <input name="postalCode" autocomplete="postal-code" maxlength="20"></label>
+        <label>City <input name="city" autocomplete="address-level2" maxlength="100"></label>
+        <label>Country <input name="country" autocomplete="country" placeholder="IT"
+               pattern="[A-Za-z]{2}" title="Two-letter country code, e.g. IT"></label>
+      </form>
       <p id="promotions-status" class="muted">Loading promotions…</p>
       <ul id="promotions" class="promo-grid"></ul>
     </section>
@@ -52,7 +61,7 @@
 
           <article class="panel">
             <h3>Correlated accounts</h3>
-            <p class="muted">Accounts sharing a browser identifier with this one.</p>
+            <p class="muted">Accounts sharing a signal with this one.</p>
             <div id="linked"></div>
           </article>
         </div>

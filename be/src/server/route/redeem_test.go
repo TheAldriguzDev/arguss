@@ -217,6 +217,8 @@ func TestRedeemRejectsInvalidRequests(t *testing.T) {
 		{"missing code", "application/json", `{}`, 400},
 		{"blank code", "application/json", `{"code":"   "}`, 400},
 		{"code too long", "application/json", `{"code":"` + strings.Repeat("A", 65) + `"}`, 400},
+		{"incomplete address", "application/json", `{"code":"WELCOME20","address":{"street":"Via Roma"}}`, 400},
+		{"invalid country", "application/json", `{"code":"WELCOME20","address":{"street":"Via Roma","number":"1","postalCode":"20133","city":"Milano","country":"Italy"}}`, 400},
 		{"unknown code", "application/json", `{"code":"MISSING-` + uuid.NewString() + `"}`, 404},
 		{"inactive code", "application/json", `{"code":"` + inactive.Code + `"}`, 404},
 	}
@@ -242,11 +244,13 @@ func TestRedeemRejectsInvalidRequests(t *testing.T) {
 }
 
 // Account A redeems first; account B then redeems from a browser sharing
-// some of A's identifiers.
+// some of A's identifiers. Test requests all come from the same IP address,
+// which strengthens a link (+15) but never creates one.
 func TestRedeemPersistsAssessment(t *testing.T) {
 	app := newApp(t)
 	device, local := uuid.New(), uuid.New()
-	both := []detection.Signal{detection.SignalDeviceCookieID, detection.SignalLocalStorageID}
+	ip := detection.SignalIPAddress
+	both := []detection.Signal{detection.SignalDeviceCookieID, detection.SignalLocalStorageID, ip}
 
 	cases := []struct {
 		name          string
@@ -257,8 +261,8 @@ func TestRedeemPersistsAssessment(t *testing.T) {
 	}{
 		{"unrelated browser", uuid.New(), uuid.New(), 0, "approved", nil},
 		{"both identifiers preserved", device, local, 100, "pending_review", both},
-		{"cookie deleted", uuid.New(), local, 80, "pending_review", []detection.Signal{detection.SignalLocalStorageID}},
-		{"local storage deleted", device, uuid.New(), 80, "pending_review", []detection.Signal{detection.SignalDeviceCookieID}},
+		{"cookie deleted", uuid.New(), local, 95, "pending_review", []detection.Signal{detection.SignalLocalStorageID, ip}},
+		{"local storage deleted", device, uuid.New(), 95, "pending_review", []detection.Signal{detection.SignalDeviceCookieID, ip}},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -495,7 +499,7 @@ func TestRedeemDetectionVisibility(t *testing.T) {
 				t.Fatalf("detection %s", body)
 			}
 			l := d.PotentialLinkedAccounts[0]
-			if l.AccountID != a.ID || l.Email != a.Email || len(l.MatchingSignals) != 2 ||
+			if l.AccountID != a.ID || l.Email != a.Email || len(l.MatchingSignals) != 3 ||
 				d.Reasons[0].MatchedAccountID == nil || *d.Reasons[0].MatchedAccountID != a.ID {
 				t.Fatalf("detection %s", body)
 			}

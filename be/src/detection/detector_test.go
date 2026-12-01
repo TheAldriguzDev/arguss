@@ -270,7 +270,7 @@ func TestSplitIdentifiersDoNotReachFullScore(t *testing.T) {
 			redemption(accountB, promotion, StatusApproved),
 		},
 	})
-	if result.RiskScore != SingleSignalScore || result.Status != StatusPendingReview || len(result.Reasons) != 2 {
+	if result.RiskScore != 80 || result.Status != StatusPendingReview || len(result.Reasons) != 2 {
 		t.Fatalf("got %+v", result)
 	}
 }
@@ -308,5 +308,53 @@ func TestResultJSON(t *testing.T) {
 				t.Fatalf("got  %s\nwant %s", got, tc.want)
 			}
 		})
+	}
+}
+
+// Supporting signals strengthen a link but never create one.
+func TestFindLinkedAccountsSignals(t *testing.T) {
+	str := func(s string) *string { return &s }
+	address := NormalizeAddress(models.Address{Street: "Via Roma", Number: "12", PostalCode: "20133", City: "Milano", Country: "IT"})
+	typo := NormalizeAddress(models.Address{Street: "V. Rome", Number: "12", PostalCode: "20 133", City: "Milan", Country: "it"})
+	network := func(o models.Observation) models.Observation {
+		o.IPAddress, o.UserAgent, o.AcceptLanguage = str("1.2.3.4"), str("Chrome"), str("it-IT")
+		return o
+	}
+	currentObs := network(models.Observation{AccountID: current, FingerprintID: str("fp"), DeviceHash: str("dev"), NormalizedAddress: &address})
+
+	got := FindLinkedAccounts(currentObs, []models.Observation{
+		network(models.Observation{AccountID: accountA, FingerprintID: str("fp"), DeviceHash: str("dev")}),
+		models.Observation{AccountID: accountB, DeviceHash: str("dev"), NormalizedAddress: &typo},
+		network(models.Observation{AccountID: accountC}),
+	})
+	want := []LinkedAccount{
+		link(accountA, SignalFingerprintID, SignalDeviceHash, SignalIPAddress, SignalHTTPHeaders),
+		link(accountB, SignalDeviceHash, SignalShippingAddress),
+	}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("got %+v\nwant %+v", got, want)
+	}
+}
+
+func TestAccountScore(t *testing.T) {
+	cases := []struct {
+		signals []Signal
+		want    int
+	}{
+		{nil, 0},
+		{cookieOnly, 80},
+		{both, MaxScore},
+		{[]Signal{SignalFingerprintID}, 50},
+		// Storage deleted, same browser: caught.
+		{[]Signal{SignalFingerprintID, SignalDeviceHash, SignalIPAddress, SignalHTTPHeaders}, MaxScore},
+		// Another browser on the same device and network: not enough alone...
+		{[]Signal{SignalDeviceHash, SignalIPAddress}, 45},
+		// ...but caught with the same shipping address.
+		{[]Signal{SignalDeviceHash, SignalShippingAddress, SignalIPAddress}, 85},
+	}
+	for _, tc := range cases {
+		if got := accountScore(link(accountA, tc.signals...)); got != tc.want {
+			t.Errorf("%v: got %d want %d", tc.signals, got, tc.want)
+		}
 	}
 }

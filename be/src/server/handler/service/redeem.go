@@ -9,6 +9,7 @@ import (
 	redemptionDAO "argus_be/src/database/DAO/redemption"
 	"argus_be/src/database/models"
 	"argus_be/src/detection"
+	"argus_be/src/server/handler/browser"
 	"argus_be/src/server/middleware"
 	"context"
 	"encoding/json"
@@ -24,9 +25,20 @@ import (
 	"gorm.io/gorm/clause"
 )
 
-// RedeemData contains the promotion code submitted by the customer.
+// RedeemData contains the promotion code submitted by the customer and,
+// optionally, the shipping address, used as a correlation signal.
 type RedeemData struct {
-	Code string `json:"code" validate:"required,max=64"`
+	Code    string       `json:"code" validate:"required,max=64"`
+	Address *AddressData `json:"address"`
+}
+
+// AddressData is a shipping address; Country is an ISO 3166-1 alpha-2 code.
+type AddressData struct {
+	Street     string `json:"street" validate:"required,max=200"`
+	Number     string `json:"number" validate:"required,max=20"`
+	PostalCode string `json:"postalCode" validate:"required,max=20"`
+	City       string `json:"city" validate:"required,max=100"`
+	Country    string `json:"country" validate:"required,iso3166_1_alpha2"`
 }
 
 // RedeemResponse is the outcome of a redemption. Detection details are
@@ -64,15 +76,16 @@ var errInvalidPromotion = fiber.NewError(fiber.StatusNotFound, "Invalid or inact
 // Redeem API's handler: evaluates a redemption attempt with the detection
 // engine and stores the attempt, its observation and its assessment.
 func Redeem(c *fiber.Ctx) error {
-	// 1. Parse and validate the promotion code.
-	code, err := parseRedeemData(c)
+	// 1. Parse and validate the promotion code and the shipping address.
+	payload, err := parseRedeemData(c)
 	if err != nil {
 		return err
 	}
+	code := payload.Code
 
 	// 2. Build the redeem observation from the validated session and browser
 	// identifiers stored by EnableJWT and EnableBrowserIdentification.
-	observation, err := newRedeemObservation(c)
+	observation, err := newRedeemObservation(c, payload.Address)
 	if err != nil {
 		return err
 	}
@@ -112,28 +125,29 @@ func Redeem(c *fiber.Ctx) error {
 	})
 }
 
-// parseRedeemData returns the trimmed, validated promotion code.
-func parseRedeemData(c *fiber.Ctx) (string, error) {
+// parseRedeemData returns the validated payload, with the code trimmed.
+func parseRedeemData(c *fiber.Ctx) (RedeemData, error) {
+	var payload RedeemData
 	if !c.Is("json") {
-		return "", fiber.NewError(fiber.StatusUnsupportedMediaType, "Content-Type must be application/json")
+		return payload, fiber.NewError(fiber.StatusUnsupportedMediaType, "Content-Type must be application/json")
 	}
 
-	var payload RedeemData
 	if err := c.BodyParser(&payload); err != nil {
-		return "", fiber.NewError(fiber.StatusBadRequest, "Invalid JSON data")
+		return payload, fiber.NewError(fiber.StatusBadRequest, "Invalid JSON data")
 	}
 
 	payload.Code = strings.TrimSpace(payload.Code)
 	if err := redeemValidator.Struct(payload); err != nil {
-		return "", fiber.NewError(fiber.StatusBadRequest, "Invalid payload")
+		return payload, fiber.NewError(fiber.StatusBadRequest, "Invalid payload")
 	}
 
-	return payload.Code, nil
+	return payload, nil
 }
 
 // newRedeemObservation builds the observation of the current attempt. The
-// account and identifiers come from the middleware, never from the body.
-func newRedeemObservation(c *fiber.Ctx) (*models.Observation, error) {
+// account and identifiers come from the middleware, never from the body; the
+// address is stored both as submitted and normalized.
+func newRedeemObservation(c *fiber.Ctx, address *AddressData) (*models.Observation, error) {
 	accountID, ok := c.Locals("uuid").(uuid.UUID)
 	deviceID, okDevice := c.Locals(middleware.DeviceIDLocal).(*uuid.UUID)
 	localID, okLocal := c.Locals(middleware.LocalIDLocal).(*uuid.UUID)
@@ -142,12 +156,21 @@ func newRedeemObservation(c *fiber.Ctx) (*models.Observation, error) {
 		return nil, errors.New("redeem requires EnableJWT and EnableBrowserIdentification")
 	}
 
-	return &models.Observation{
+	observation := &models.Observation{
 		AccountID:      accountID,
 		EventType:      "redeem",
 		DeviceCookieID: deviceID,
 		LocalStorageID: localID,
-	}, nil
+	}
+	browser.AddSignals(c, observation)
+
+	if address != nil {
+		original := models.Address(*address)
+		normalized := detection.NormalizeAddress(original)
+		observation.Address, observation.NormalizedAddress = &original, &normalized
+	}
+
+	return observation, nil
 }
 
 // redeem runs the redemption workflow inside the transaction tx and returns
@@ -189,7 +212,7 @@ func redeem(tx *gorm.DB, code string, observation *models.Observation) (*models.
 // assess retrieves the historical data needed by the detection engine and
 // runs account correlation followed by the risk assessment.
 func assess(tx *gorm.DB, promotionID uuid.UUID, observation *models.Observation) (detection.Result, error) {
-	history, err := observationDAO.GetMatchingObservations(tx, *observation.DeviceCookieID, *observation.LocalStorageID)
+	history, err := observationDAO.GetMatchingObservations(tx, *observation)
 	if err != nil {
 		return detection.Result{}, err
 	}

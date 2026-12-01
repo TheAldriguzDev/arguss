@@ -3,11 +3,23 @@ package detection
 // Heuristic risk indicators (0-100), not calibrated probabilities of abuse.
 // They apply only to linked accounts that already obtained an approved
 // redemption of the same promotion.
+
+// weights is the risk added by each signal shared with a linked account.
+// Either persistent identifier alone reaches the review threshold; fingerprint,
+// address and network signals must corroborate each other.
+var weights = map[Signal]int{
+	SignalDeviceCookieID:  80,
+	SignalLocalStorageID:  80,
+	SignalFingerprintID:   50,
+	SignalDeviceHash:      30,
+	SignalShippingAddress: 40,
+	SignalIPAddress:       15,
+	SignalHTTPHeaders:     10,
+}
+
 const (
-	// One identifier (device cookie or local storage) matches the account.
-	SingleSignalScore = 80
-	// Both identifiers match the same account.
-	BothSignalsScore = 100
+	// Upper bound of every score.
+	MaxScore = 100
 	// Scores from this value on are sent to manual review.
 	ReviewThreshold = 80
 )
@@ -20,16 +32,14 @@ const (
 )
 
 // accountScore returns the risk contributed by a single linked account that
-// already redeemed the promotion, based on how many identifiers it shares.
+// already redeemed the promotion: the sum of the weights of the signals it
+// shares, capped at MaxScore.
 func accountScore(account LinkedAccount) int {
-	switch len(account.MatchingSignals) {
-	case 0:
-		return 0
-	case 1:
-		return SingleSignalScore
-	default:
-		return BothSignalsScore
+	score := 0
+	for _, signal := range account.MatchingSignals {
+		score += weights[signal]
 	}
+	return min(score, MaxScore)
 }
 
 // decide returns the redemption status. A duplicate redemption by the same

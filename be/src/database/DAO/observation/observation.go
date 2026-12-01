@@ -25,31 +25,44 @@ func GetObservationsByAccountID(tx *gorm.DB, accountID uuid.UUID) ([]models.Obse
 	return observations, nil
 }
 
-// GetMatchingObservations returns the observations (of any event type) whose
-// device cookie ID OR local storage ID matches the given identifiers.
-// Nil identifiers are ignored, so they never count as a match; when both are
-// nil no query is executed and an empty slice is returned.
-func GetMatchingObservations(tx *gorm.DB, deviceCookieID uuid.UUID, localStorageID uuid.UUID) ([]models.Observation, error) {
+// GetMatchingObservations returns the observations (of any event type) that
+// share a linking signal with o: a browser identifier, the fingerprint, the
+// device hash or the postal code of the shipping address. Supporting signals
+// (IP address, HTTP headers) are not searched: they only strengthen the
+// accounts found here. Missing signals are ignored; when all are missing no
+// query is executed and an empty slice is returned.
+func GetMatchingObservations(tx *gorm.DB, o models.Observation) ([]models.Observation, error) {
 	observations := []models.Observation{}
 
 	var conditions []string
 	var args []any
-
-	if deviceCookieID != uuid.Nil {
-		conditions = append(conditions, "device_cookie_id = ?")
-		args = append(args, deviceCookieID)
+	add := func(condition string, values ...any) {
+		conditions = append(conditions, condition)
+		args = append(args, values...)
 	}
 
-	if localStorageID != uuid.Nil {
-		conditions = append(conditions, "local_storage_id = ?")
-		args = append(args, localStorageID)
+	if o.DeviceCookieID != nil && *o.DeviceCookieID != uuid.Nil {
+		add("device_cookie_id = ?", *o.DeviceCookieID)
+	}
+	if o.LocalStorageID != nil && *o.LocalStorageID != uuid.Nil {
+		add("local_storage_id = ?", *o.LocalStorageID)
+	}
+	if o.FingerprintID != nil {
+		add("fingerprint_id = ?", *o.FingerprintID)
+	}
+	if o.DeviceHash != nil {
+		add("device_hash = ?", *o.DeviceHash)
+	}
+	if a := o.NormalizedAddress; a != nil && a.PostalCode != "" {
+		add("normalized_address->>'country' = ? AND normalized_address->>'postalCode' = ?", a.Country, a.PostalCode)
 	}
 
 	if len(conditions) == 0 {
 		return observations, nil
 	}
 
-	err := tx.Where(strings.Join(conditions, " OR "), args...).Order("created_at").Find(&observations).Error
+	where := "(" + strings.Join(conditions, ") OR (") + ")"
+	err := tx.Where(where, args...).Order("created_at").Find(&observations).Error
 	if err != nil {
 		return nil, err
 	}

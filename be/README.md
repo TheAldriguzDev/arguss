@@ -8,46 +8,70 @@ The argus backend is responsible for:
 - Request an evaluation to the detection engine
 - Save the result and handle the redemption
 
-## Detection engine (V1: persistent browser identifiers)
+## Detection engine (V2: weighted signals)
 
 `src/detection` is pure Go: no GORM, Fiber, database queries or HTTP. The
 redemption handler retrieves the data, the engine returns a deterministic result.
 
 | File             | Responsibility                                              |
 |------------------|-------------------------------------------------------------|
-| `correlation.go` | Account correlation: `FindLinkedAccounts`, `LinkedAccountIDs` |
-| `scoring.go`     | Score constants, per-account score, redemption decision     |
+| `correlation.go` | Signals and matchers: `FindLinkedAccounts`, `LinkedAccountIDs` |
+| `address.go`     | `NormalizeAddress` and fuzzy address matching               |
+| `scoring.go`     | Signal weights, per-account score, redemption decision      |
 | `detector.go`    | Risk assessment: `AssessRedemption`, result types           |
 
 ```go
 FindLinkedAccounts(current models.Observation, history []models.Observation) []LinkedAccount
 LinkedAccountIDs(linked []LinkedAccount) []uuid.UUID
+NormalizeAddress(a models.Address) models.Address
 AssessRedemption(attempt RedemptionAttempt) Result
 ```
 
+**Signals.** Every observation (signup, login, redeem) records:
+
+| Signal             | Source                                                          | Weight |
+|--------------------|-----------------------------------------------------------------|-------:|
+| `device_cookie_id` | HttpOnly cookie `argus-device-id`                               |     80 |
+| `local_storage_id` | `X-Argus-Local-ID` header                                       |     80 |
+| `fingerprint_id`   | FingerprintJS visitor ID (`X-Argus-Fingerprint` header)         |     50 |
+| `device_hash`      | SHA-256 of the device components (screen, CPU cores, timezone…) |     30 |
+| `shipping_address` | Redeem body; same country, postal code, number, similar street  |     40 |
+| `ip_address`       | `c.IP()` (supporting)                                           |     15 |
+| `http_headers`     | Same `User-Agent` and `Accept-Language` (supporting)            |     10 |
+
+The fingerprint and address are optional: a missing or invalid one is not
+recorded. The address is stored as submitted (`address`) and normalized
+(`normalized_address`: lowercase, no accents or punctuation, abbreviations
+expanded, so "P.zza" and "piazza" match); streets match when their
+Levenshtein similarity is at least 0.85. `device_hash` survives a change of
+browser on the same machine, while the visitor ID survives deleting cookies and
+local storage, incognito and new profiles of the same browser.
+
 **Account correlation.** An account is *potentially linked* when any of its
-observations (signup, login or redeem) shares the device cookie ID **or** the
-local storage ID with the current observation. The current account is
-excluded, missing and nil UUIDs never match, and signals are aggregated per
-account: repeated observations never add strength, and both signals may come
-from different observations of the same account. Only direct matches are
-considered (no transitive links). Linked accounts are sorted by account ID;
-signals are always `device_cookie_id`, then `local_storage_id`.
+observations shares a **linking** signal (all but IP and headers) with the
+current observation. Supporting signals are common among unrelated users
+(shared networks, popular browsers): they add weight to a linked account but
+never link one alone. The current account is excluded, missing values never
+match, and signals are aggregated per account: repeated observations never add
+strength. Only direct matches are considered (no transitive links). Linked
+accounts are sorted by account ID; signals follow the order of the table.
 
 **Promotion abuse.** Being linked is not abuse. A linked account adds risk only
 if it already has an **approved** redemption of the **same** promotion
-(pending, denied and other promotions are ignored):
+(pending, denied and other promotions are ignored). Its score is the **sum of
+the weights** of the signals it shares, capped at 100. Examples:
 
-| Signals shared with that account | Score |
-|----------------------------------|------:|
-| none                             |     0 |
-| device cookie only               |    80 |
-| local storage only               |    80 |
-| both                             |   100 |
+| Shared with an account that redeemed                   | Score | Decision |
+|--------------------------------------------------------|------:|----------|
+| one persistent identifier                              |    80 | review   |
+| fingerprint + device + IP + headers (storage deleted)  |   100 | review   |
+| fingerprint + device + headers (also changed network)  |    90 | review   |
+| device + IP (another browser, same machine)            |    45 | approve  |
+| device + address + IP                                  |    85 | review   |
 
-The final score is the **maximum** individual score (never a sum): a cookie
-matching one account and a local storage ID matching another stay at 80.
-Scores are heuristic indicators, not probabilities. Constants live in `scoring.go`.
+The final score is the **maximum** over linked accounts (never summed across
+accounts). Scores are heuristic indicators, not probabilities. Weights live in
+`scoring.go`.
 
 **Decision.** `denied` if the current account already has an approved
 redemption of the promotion (policy violation, takes precedence); otherwise
@@ -87,13 +111,15 @@ header). Errors are `{"error": "…"}`.
 `[{"id", "code", "description", "active", "createdAt"}]`.
 
 ### `POST /api/redeem`
-Body `{"code": "WELCOME20"}`. The account and identifiers come from the
+Body `{"code": "WELCOME20", "address": {"street", "number", "postalCode", "city", "country"}}`.
+The address is optional; when present every field is required and `country`
+is an ISO 3166-1 alpha-2 code. The account and identifiers come from the
 middleware, never from the body.
 
 | Status | Meaning                                                        |
 |--------|----------------------------------------------------------------|
 | `201`  | `{"redemptionId", "code", "status"}`, status is `approved`, `pending_review` or `denied`; plus `detection` in development (below) |
-| `400`  | Invalid JSON, missing/blank code (max 64 chars), or missing/invalid browser identifiers |
+| `400`  | Invalid JSON, missing/blank code (max 64 chars), invalid address, or missing/invalid browser identifiers |
 | `401`  | Missing/invalid session, or the session's account no longer exists |
 | `404`  | Unknown or inactive promotion code (nothing is stored)          |
 | `415`  | Content-Type is not JSON                                       |
@@ -125,7 +151,7 @@ accounts' emails are personal data.
 The handler (`src/server/handler/service/redeem.go`) runs in one transaction:
 
 1. `SELECT … FOR UPDATE` the promotion by code (reject unknown/inactive).
-2. Load observations matching either identifier → `FindLinkedAccounts`.
+2. Load observations sharing a linking signal → `FindLinkedAccounts`.
 3. `HasApprovedRedemption` for the current account.
 4. `GetApprovedRedemptionsByAccounts` for the linked accounts.
 5. `AssessRedemption`, then insert the observation and the redemption.
@@ -150,13 +176,21 @@ cd be && go test ./...
   tests commit real transactions on a temporary promotion and delete their own
   records afterwards.
 
-## Known limitations (V1)
-- Only the two persistent identifiers are used: deleting both (or using another
-  browser/profile/incognito window) defeats detection.
-- Identifiers are client-controlled and can be forged or shared.
+## Schema
+The schema is managed on Supabase, not migrated by the code.
+`migrations/signals.sql` adds the V2 signal columns to `observations`
+(additive and nullable).
+
+## Known limitations
+- Another browser on the same machine shares only the device profile and the
+  network: without other evidence it stays below the review threshold.
+- Identical machines (same model, OS and browser) may share the visitor ID and
+  the device profile; on a shared network they reach the threshold.
+- Identifiers and the fingerprint are client-controlled and can be forged or
+  shared; `c.IP()` is the proxy's address unless Fiber's `ProxyHeader` is set.
 - No transitive correlation (A–B and B–C does not link A–C).
 - The promotion lock serializes all redemptions of a promotion; fine for a
   prototype, a bottleneck at high volume.
-- `GetMatchingObservations` is unbounded: a widely shared identifier returns
-  many rows.
+- `GetMatchingObservations` is unbounded: a widely shared signal (a common
+  device profile or postal code) returns many rows.
 - Scores are hand-set heuristics, not calibrated.
