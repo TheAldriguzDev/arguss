@@ -67,16 +67,22 @@ func in(id *uuid.UUID, ids []uuid.UUID) bool {
 // a step with the given signals.
 func indirect(parent LinkedAccount, accountID uuid.UUID, signals ...Signal) LinkedAccount {
 	evidence := parent.PathEvidence
-	if parent.CorrelationType == CorrelationDirect {
-		evidence = []PathStep{{current, parent.AccountID, parent.MatchingSignals}}
+	if parent.CorrelationType != CorrelationIndirect {
+		first := parent.MatchingSignals
+		if parent.CorrelationType == CorrelationEmail {
+			first = []Signal{SignalCanonicalEmail}
+		}
+		evidence = []PathStep{newStep(current, parent.AccountID, first)}
 	}
+	evidence = append(slices.Clone(evidence), newStep(parent.AccountID, accountID, signals))
 	return LinkedAccount{
 		AccountID:       accountID,
 		CorrelationType: CorrelationIndirect,
 		Depth:           parent.Depth + 1,
 		MatchingSignals: []Signal{},
 		Path:            append(slices.Clone(parent.Path), accountID),
-		PathEvidence:    append(slices.Clone(evidence), PathStep{parent.AccountID, accountID, signals}),
+		PathEvidence:    evidence,
+		PathScore:       roundScore(pathScore(evidence)),
 	}
 }
 
@@ -222,7 +228,7 @@ func TestExploreLinkedAccounts(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			s := &store{observations: tc.observations}
 			history := s.matching(tc.current)
-			got, stats, err := explore(tc.current, history, s.lookup(), tc.limits)
+			got, stats, err := explore(tc.current, history, EmailSeed{}, s.lookup(), tc.limits)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -252,8 +258,9 @@ func checkDirectUnchanged(t *testing.T, got, direct []LinkedAccount) {
 
 // checkPaths verifies every path: it starts at the current account, ends at
 // the linked account, has one step per depth level, each step chains to the
-// next and is supported by at least one signal. Indirect accounts claim no
-// signal shared with the current account.
+// next, is supported by at least one signal and has the score of its signals.
+// Indirect accounts claim no signal shared with the current account; canonical
+// email accounts of the first level get their signals from the merge.
 func checkPaths(t *testing.T, linked []LinkedAccount) {
 	t.Helper()
 	seen := map[uuid.UUID]bool{}
@@ -271,11 +278,18 @@ func checkPaths(t *testing.T, linked []LinkedAccount) {
 			}
 			continue
 		}
+		if a.CorrelationType == CorrelationEmail {
+			if a.Depth != 1 || a.PathEvidence != nil || len(a.MatchingSignals) != 0 {
+				t.Fatalf("bad canonical email account %+v", a)
+			}
+			continue
+		}
 		if a.CorrelationType != CorrelationIndirect || len(a.MatchingSignals) != 0 || len(a.PathEvidence) != a.Depth {
 			t.Fatalf("bad indirect account %+v", a)
 		}
 		for i, step := range a.PathEvidence {
-			if step.FromAccountID != a.Path[i] || step.ToAccountID != a.Path[i+1] || len(step.MatchingSignals) == 0 {
+			if step.FromAccountID != a.Path[i] || step.ToAccountID != a.Path[i+1] || len(step.MatchingSignals) == 0 ||
+				step.Score != edgeScore(step.MatchingSignals) {
 				t.Fatalf("bad step %d of %+v", i, a)
 			}
 		}
@@ -292,7 +306,7 @@ func TestExploreLinkedAccountsDeterministic(t *testing.T) {
 	)
 	run := func(observations []models.Observation) []LinkedAccount {
 		s := &store{observations: observations}
-		got, _, err := ExploreLinkedAccounts(currentObs, s.matching(currentObs), s.lookup())
+		got, _, err := ExploreLinkedAccounts(currentObs, s.matching(currentObs), EmailSeed{}, s.lookup())
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -313,14 +327,16 @@ func TestExploreLinkedAccountsDeterministic(t *testing.T) {
 func TestExploreLinkedAccountsLookupError(t *testing.T) {
 	currentObs := obs(current, "redeem", new(c2), new(l2))
 	s := &store{observations: chain(), err: errors.New("database down")}
-	linked, _, err := ExploreLinkedAccounts(currentObs, s.matching(currentObs), s.lookup())
+	linked, _, err := ExploreLinkedAccounts(currentObs, s.matching(currentObs), EmailSeed{}, s.lookup())
 	if err == nil || linked != nil {
 		t.Fatalf("got %+v err=%v, want error", linked, err)
 	}
 }
 
 func TestExplorationLimits(t *testing.T) {
-	if MaxCorrelationDepth != 2 || MaxLinkedAccounts != 100 || MaxGraphQueries != 2 || MaxIdentifierLookups != 100 {
+	// MaxGraphQueries was 2 (browser family only); canonical email edges add
+	// two batch queries per level.
+	if MaxCorrelationDepth != 2 || MaxLinkedAccounts != 100 || MaxGraphQueries != 4 || MaxIdentifierLookups != 100 {
 		t.Fatalf("unexpected limits %d %d %d %d", MaxCorrelationDepth, MaxLinkedAccounts, MaxGraphQueries, MaxIdentifierLookups)
 	}
 	// A wide graph within the default limits: 1 direct account, 150
@@ -332,7 +348,7 @@ func TestExplorationLimits(t *testing.T) {
 		observations = append(observations, obs(accountA, "login", new(cookie), nil), obs(id(2000+n), "signup", new(cookie), nil))
 	}
 	s := &store{observations: observations}
-	linked, stats, err := ExploreLinkedAccounts(currentObs, s.matching(currentObs), s.lookup())
+	linked, stats, err := ExploreLinkedAccounts(currentObs, s.matching(currentObs), EmailSeed{}, s.lookup())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -353,7 +369,7 @@ func TestGraphCorrelationScoring(t *testing.T) {
 		obs(accountB, "signup", new(c1), new(l1)),
 		obs(accountB, "redeem", new(c1), new(l1)),
 	}}
-	linked, _, err := ExploreLinkedAccounts(currentObs, s.matching(currentObs), s.lookup())
+	linked, _, err := ExploreLinkedAccounts(currentObs, s.matching(currentObs), EmailSeed{}, s.lookup())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -384,8 +400,11 @@ func TestGraphCorrelationScoring(t *testing.T) {
 			if got := summarize(result.Reasons); !reflect.DeepEqual(got, tc.wantReasons) {
 				t.Fatalf("reasons %+v", got)
 			}
-			if !reflect.DeepEqual(result.PotentialLinkedAccounts, linked) {
+			if !reflect.DeepEqual(withoutScores(result.PotentialLinkedAccounts), linked) {
 				t.Fatalf("linked accounts not reported: %+v", result.PotentialLinkedAccounts)
+			}
+			if scores := correlationScores(result.PotentialLinkedAccounts); !reflect.DeepEqual(scores, []int{BothSignalsScore, IndirectLinkScore}) {
+				t.Fatalf("correlation scores %v", scores)
 			}
 		})
 	}

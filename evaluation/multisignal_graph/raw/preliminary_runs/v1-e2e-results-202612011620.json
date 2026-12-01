@@ -1,0 +1,598 @@
+{
+  "A": {
+    "run": "202612011620",
+    "browser": "Chrome/158.0.8127.37",
+    "viewport": {
+      "width": 1280,
+      "height": 900,
+      "deviceScaleFactor": 2
+    },
+    "startedAt": "2026-12-01T16:20:14.669Z",
+    "deleted": {
+      "deviceCookie": false,
+      "localStorage": false
+    },
+    "ids": {
+      "A": {
+        "device": "2edf1218-98bf-4f27-a255-4e260982e0e0",
+        "deviceHttpOnly": true,
+        "local": "127c6bd3-a57e-4ddb-8237-df3b434711f6"
+      }
+    },
+    "redeem": {
+      "A#1": {
+        "ui": {
+          "bannerKind": "ok",
+          "bannerTitle": "No suspicious activity found",
+          "bannerText": "Promotion successfully redeemed.",
+          "detectionShown": true,
+          "riskScore": 0,
+          "riskLevel": "Low risk: below the review threshold (80).",
+          "linkedEmpty": "No correlated accounts found.",
+          "linked": [],
+          "reasonsEmpty": "No promotion abuse detected.",
+          "reasons": [],
+          "screenshot": {
+            "file": "screenshots/A-A-1.png",
+            "resultHeight": 1001,
+            "clipped": true
+          }
+        },
+        "requests": 1,
+        "response": {
+          "status": 201,
+          "body": "{\"redemptionId\":\"d7313eaa-6fb4-422e-abfc-d9f3b93047fa\",\"code\":\"WELCOME20\",\"status\":\"approved\",\"detection\":{\"riskScore\":0,\"reasons\":[],\"potentialLinkedAccounts\":[],\"exploration\":{\"queries\":0,\"identifierLookups\":0,\"canonicalEmailLookups\":0,\"truncated\":false,\"elapsedMs\":0.016},\"email\":{\"features\":{\"isDisposable\":false,\"canonicalEmail\":\"e2e-a-a-202612011620@argus.test\",\"domain\":\"argus.test\",\"handle\":\"e2e-a-a-202612011620\",\"normalizedHandle\":\"e2eaa202612011620\",\"alphabeticStem\":\"eeaa\",\"alphabeticTokens\":[\"e\",\"e\",\"a\",\"a\"],\"numericTokens\":[\"2\",\"202612011620\"],\"tokenKey\":\"a|a|e|e\"},\"retrieval\":{\"featuresMissing\":false,\"candidates\":6,\"linked\":0,\"truncated\":false,\"limit\":50,\"elapsedMs\":131.836}}}}"
+        }
+      }
+    },
+    "ok": true
+  },
+  "B": {
+    "run": "202612011620",
+    "browser": "Chrome/158.0.8127.37",
+    "viewport": {
+      "width": 1280,
+      "height": 900,
+      "deviceScaleFactor": 2
+    },
+    "startedAt": "2026-12-01T16:20:18.042Z",
+    "deleted": {
+      "deviceCookie": false,
+      "localStorage": false
+    },
+    "ids": {
+      "A": {
+        "device": "831ce3a7-23d5-4360-8db6-6004478a13e6",
+        "deviceHttpOnly": true,
+        "local": "4da2bb84-8f04-45a4-848e-b89a38ed5df4"
+      },
+      "B": {
+        "device": "831ce3a7-23d5-4360-8db6-6004478a13e6",
+        "deviceHttpOnly": true,
+        "local": "4da2bb84-8f04-45a4-848e-b89a38ed5df4"
+      },
+      "C": {
+        "device": "831ce3a7-23d5-4360-8db6-6004478a13e6",
+        "deviceHttpOnly": true,
+        "local": "4da2bb84-8f04-45a4-848e-b89a38ed5df4"
+      }
+    },
+    "redeem": {
+      "C#1": {
+        "ui": {
+          "bannerKind": "ok",
+          "bannerTitle": "No promotion abuse detected",
+          "bannerText": "Promotion successfully redeemed. Correlated accounts were found, but none of them has an approved or pending redemption of this promotion.",
+          "detectionShown": true,
+          "riskScore": 0,
+          "riskLevel": "Low risk: below the review threshold (80).",
+          "linkedEmpty": null,
+          "linked": [
+            {
+              "email": "e2e-b-a-202612011620@argus.test",
+              "id": "6985912b-2074-46af-b491-adaa66cea058",
+              "signals": [
+                "Device cookie",
+                "Local storage"
+              ],
+              "promotion": "No previous redemption"
+            },
+            {
+              "email": "e2e-b-b-202612011620@argus.test",
+              "id": "b519c345-394e-469f-a884-a166b670288b",
+              "signals": [
+                "Device cookie",
+                "Local storage"
+              ],
+              "promotion": "No previous redemption"
+            }
+          ],
+          "reasonsEmpty": "No promotion abuse detected.",
+          "reasons": [],
+          "screenshot": {
+            "file": "screenshots/B-C-1.png",
+            "resultHeight": 1356,
+            "clipped": true
+          }
+        },
+        "requests": 1,
+        "response": {
+          "status": 201,
+          "body": "{\"redemptionId\":\"7989a2be-268f-49b1-b9f3-a16ce6014ffa\",\"code\":\"WELCOME20\",\"status\":\"approved\",\"detection\":{\"riskScore\":0,\"reasons\":[],\"potentialLinkedAccounts\":[{\"accountId\":\"6985912b-2074-46af-b491-adaa66cea058\",\"correlationType\":\"direct\",\"depth\":1,\"matchingSignals\":[\"device_cookie_id\",\"local_storage_id\"],\"path\":[\"d0826ce4-6b15-4d23-b035-aca5167bd92c\",\"6985912b-2074-46af-b491-adaa66cea058\"],\"correlationScore\":100,\"previousRedemptionStatus\":\"none\",\"statusWeight\":0,\"riskContribution\":0,\"email\":\"e2e-b-a-202612011620@argus.test\"},{\"accountId\":\"b519c345-394e-469f-a884-a166b670288b\",\"correlationType\":\"direct\",\"depth\":1,\"matchingSignals\":[\"device_cookie_id\",\"local_storage_id\"],\"path\":[\"d0826ce4-6b15-4d23-b035-aca5167bd92c\",\"b519c345-394e-469f-a884-a166b670288b\"],\"correlationScore\":100,\"previousRedemptionStatus\":\"none\",\"statusWeight\":0,\"riskContribution\":0,\"email\":\"e2e-b-b-202612011620@argus.test\"}],\"exploration\":{\"queries\":3,\"identifierLookups\":2,\"canonicalEmailLookups\":2,\"truncated\":false,\"elapsedMs\":489.497},\"email\":{\"features\":{\"isDisposable\":false,\"canonicalEmail\":\"e2e-b-c-202612011620@argus.test\",\"domain\":\"argus.test\",\"handle\":\"e2e-b-c-202612011620\",\"normalizedHandle\":\"e2ebc202612011620\",\"alphabeticStem\":\"eebc\",\"alphabeticTokens\":[\"e\",\"e\",\"b\",\"c\"],\"numericTokens\":[\"2\",\"202612011620\"],\"tokenKey\":\"b|c|e|e\"},\"retrieval\":{\"featuresMissing\":false,\"candidates\":13,\"linked\":0,\"truncated\":false,\"limit\":50,\"elapsedMs\":150.079}}}}"
+        }
+      }
+    },
+    "ok": true
+  },
+  "C": {
+    "run": "202612011620",
+    "browser": "Chrome/158.0.8127.37",
+    "viewport": {
+      "width": 1280,
+      "height": 900,
+      "deviceScaleFactor": 2
+    },
+    "startedAt": "2026-12-01T16:20:23.538Z",
+    "deleted": {
+      "deviceCookie": false,
+      "localStorage": false
+    },
+    "ids": {
+      "A": {
+        "device": "21e7ab8a-d919-4201-8919-b22a48b46d6b",
+        "deviceHttpOnly": true,
+        "local": "e03a961e-cb4d-489f-98a1-060e468c2c77"
+      },
+      "B": {
+        "device": "21e7ab8a-d919-4201-8919-b22a48b46d6b",
+        "deviceHttpOnly": true,
+        "local": "e03a961e-cb4d-489f-98a1-060e468c2c77"
+      }
+    },
+    "redeem": {
+      "A#1": {
+        "ui": {
+          "bannerKind": "ok",
+          "bannerTitle": "No suspicious activity found",
+          "bannerText": "Promotion successfully redeemed.",
+          "detectionShown": true,
+          "riskScore": 0,
+          "riskLevel": "Low risk: below the review threshold (80).",
+          "linkedEmpty": "No correlated accounts found.",
+          "linked": [],
+          "reasonsEmpty": "No promotion abuse detected.",
+          "reasons": [],
+          "screenshot": {
+            "file": "screenshots/C-A-1.png",
+            "resultHeight": 1001,
+            "clipped": true
+          }
+        },
+        "requests": 1,
+        "response": {
+          "status": 201,
+          "body": "{\"redemptionId\":\"3e71e6e2-a1a1-48fe-a42e-f62a69fd8fa3\",\"code\":\"WELCOME20\",\"status\":\"approved\",\"detection\":{\"riskScore\":0,\"reasons\":[],\"potentialLinkedAccounts\":[],\"exploration\":{\"queries\":0,\"identifierLookups\":0,\"canonicalEmailLookups\":0,\"truncated\":false,\"elapsedMs\":0.018},\"email\":{\"features\":{\"isDisposable\":false,\"canonicalEmail\":\"e2e-c-a-202612011620@argus.test\",\"domain\":\"argus.test\",\"handle\":\"e2e-c-a-202612011620\",\"normalizedHandle\":\"e2eca202612011620\",\"alphabeticStem\":\"eeca\",\"alphabeticTokens\":[\"e\",\"e\",\"c\",\"a\"],\"numericTokens\":[\"2\",\"202612011620\"],\"tokenKey\":\"a|c|e|e\"},\"retrieval\":{\"featuresMissing\":false,\"candidates\":9,\"linked\":0,\"truncated\":false,\"limit\":50,\"elapsedMs\":141.709}}}}"
+        }
+      },
+      "B#1": {
+        "ui": {
+          "bannerKind": "warn",
+          "bannerTitle": "Possible promotion abuse",
+          "bannerText": "Your redemption is pending review.",
+          "detectionShown": true,
+          "riskScore": 100,
+          "riskLevel": "High risk: at or above the review threshold (80).",
+          "linkedEmpty": null,
+          "linked": [
+            {
+              "email": "e2e-c-a-202612011620@argus.test",
+              "id": "9a550cf1-c768-48d3-874f-6896d53f275c",
+              "signals": [
+                "Device cookie",
+                "Local storage"
+              ],
+              "promotion": "Previously redeemed (approved)"
+            }
+          ],
+          "reasonsEmpty": null,
+          "reasons": [
+            {
+              "label": "Linked account already redeemed",
+              "code": "linked_account_previous_redemption",
+              "description": "A potentially linked account has already redeemed this promotion.",
+              "matched": {
+                "email": "e2e-c-a-202612011620@argus.test",
+                "id": "9a550cf1-c768-48d3-874f-6896d53f275c"
+              },
+              "signals": [
+                "Device cookie",
+                "Local storage"
+              ]
+            }
+          ],
+          "screenshot": {
+            "file": "screenshots/C-B-1.png",
+            "resultHeight": 1427,
+            "clipped": true
+          }
+        },
+        "requests": 1,
+        "response": {
+          "status": 201,
+          "body": "{\"redemptionId\":\"63124d7f-e73e-4791-8982-ff6969b51485\",\"code\":\"WELCOME20\",\"status\":\"pending_review\",\"detection\":{\"riskScore\":100,\"reasons\":[{\"code\":\"linked_account_previous_redemption\",\"description\":\"A potentially linked account has already redeemed this promotion.\",\"matchedAccountId\":\"9a550cf1-c768-48d3-874f-6896d53f275c\",\"matchingSignals\":[\"device_cookie_id\",\"local_storage_id\"],\"score\":100,\"previousRedemptionStatus\":\"approved\",\"statusWeight\":1,\"riskContribution\":100}],\"potentialLinkedAccounts\":[{\"accountId\":\"9a550cf1-c768-48d3-874f-6896d53f275c\",\"correlationType\":\"direct\",\"depth\":1,\"matchingSignals\":[\"device_cookie_id\",\"local_storage_id\"],\"path\":[\"6e46eb4a-6165-4376-af91-28e14ed409ff\",\"9a550cf1-c768-48d3-874f-6896d53f275c\"],\"correlationScore\":100,\"previousRedemptionStatus\":\"approved\",\"statusWeight\":1,\"riskContribution\":100,\"email\":\"e2e-c-a-202612011620@argus.test\"}],\"exploration\":{\"queries\":3,\"identifierLookups\":1,\"canonicalEmailLookups\":1,\"truncated\":false,\"elapsedMs\":194.234},\"email\":{\"features\":{\"isDisposable\":false,\"canonicalEmail\":\"e2e-c-b-202612011620@argus.test\",\"domain\":\"argus.test\",\"handle\":\"e2e-c-b-202612011620\",\"normalizedHandle\":\"e2ecb202612011620\",\"alphabeticStem\":\"eecb\",\"alphabeticTokens\":[\"e\",\"e\",\"c\",\"b\"],\"numericTokens\":[\"2\",\"202612011620\"],\"tokenKey\":\"b|c|e|e\"},\"retrieval\":{\"featuresMissing\":false,\"candidates\":15,\"linked\":0,\"truncated\":false,\"limit\":50,\"elapsedMs\":134.769}}}}"
+        }
+      }
+    },
+    "ok": true
+  },
+  "D": {
+    "run": "202612011620",
+    "browser": "Chrome/158.0.8127.37",
+    "viewport": {
+      "width": 1280,
+      "height": 900,
+      "deviceScaleFactor": 2
+    },
+    "startedAt": "2026-12-01T16:20:29.745Z",
+    "deleted": {
+      "deviceCookie": true,
+      "localStorage": false
+    },
+    "ids": {
+      "A": {
+        "device": "09b2a08b-9292-4885-82f3-1ccbf5dae44a",
+        "deviceHttpOnly": true,
+        "local": "5768a902-2af9-4619-8a10-4318ceb0d171"
+      },
+      "B": {
+        "device": "a82a4dc5-4940-45d5-a649-e6d44b11da1f",
+        "deviceHttpOnly": true,
+        "local": "5768a902-2af9-4619-8a10-4318ceb0d171"
+      }
+    },
+    "redeem": {
+      "A#1": {
+        "ui": {
+          "bannerKind": "ok",
+          "bannerTitle": "No suspicious activity found",
+          "bannerText": "Promotion successfully redeemed.",
+          "detectionShown": true,
+          "riskScore": 0,
+          "riskLevel": "Low risk: below the review threshold (80).",
+          "linkedEmpty": "No correlated accounts found.",
+          "linked": [],
+          "reasonsEmpty": "No promotion abuse detected.",
+          "reasons": [],
+          "screenshot": {
+            "file": "screenshots/D-A-1.png",
+            "resultHeight": 1001,
+            "clipped": true
+          }
+        },
+        "requests": 1,
+        "response": {
+          "status": 201,
+          "body": "{\"redemptionId\":\"890d9782-8131-440c-ab56-beae58356d04\",\"code\":\"WELCOME20\",\"status\":\"approved\",\"detection\":{\"riskScore\":0,\"reasons\":[],\"potentialLinkedAccounts\":[],\"exploration\":{\"queries\":0,\"identifierLookups\":0,\"canonicalEmailLookups\":0,\"truncated\":false,\"elapsedMs\":0.021},\"email\":{\"features\":{\"isDisposable\":false,\"canonicalEmail\":\"e2e-d-a-202612011620@argus.test\",\"domain\":\"argus.test\",\"handle\":\"e2e-d-a-202612011620\",\"normalizedHandle\":\"e2eda202612011620\",\"alphabeticStem\":\"eeda\",\"alphabeticTokens\":[\"e\",\"e\",\"d\",\"a\"],\"numericTokens\":[\"2\",\"202612011620\"],\"tokenKey\":\"a|d|e|e\"},\"retrieval\":{\"featuresMissing\":false,\"candidates\":11,\"linked\":0,\"truncated\":false,\"limit\":50,\"elapsedMs\":137.186}}}}"
+        }
+      },
+      "B#1": {
+        "ui": {
+          "bannerKind": "warn",
+          "bannerTitle": "Possible promotion abuse",
+          "bannerText": "Your redemption is pending review.",
+          "detectionShown": true,
+          "riskScore": 80,
+          "riskLevel": "High risk: at or above the review threshold (80).",
+          "linkedEmpty": null,
+          "linked": [
+            {
+              "email": "e2e-d-a-202612011620@argus.test",
+              "id": "acac42c5-5068-459d-bf34-adbfb468f920",
+              "signals": [
+                "Local storage"
+              ],
+              "promotion": "Previously redeemed (approved)"
+            }
+          ],
+          "reasonsEmpty": null,
+          "reasons": [
+            {
+              "label": "Linked account already redeemed",
+              "code": "linked_account_previous_redemption",
+              "description": "A potentially linked account has already redeemed this promotion.",
+              "matched": {
+                "email": "e2e-d-a-202612011620@argus.test",
+                "id": "acac42c5-5068-459d-bf34-adbfb468f920"
+              },
+              "signals": [
+                "Local storage"
+              ]
+            }
+          ],
+          "screenshot": {
+            "file": "screenshots/D-B-1.png",
+            "resultHeight": 1427,
+            "clipped": true
+          }
+        },
+        "requests": 1,
+        "response": {
+          "status": 201,
+          "body": "{\"redemptionId\":\"925af5b4-5be0-40ce-9663-4d1c7fc5490d\",\"code\":\"WELCOME20\",\"status\":\"pending_review\",\"detection\":{\"riskScore\":80,\"reasons\":[{\"code\":\"linked_account_previous_redemption\",\"description\":\"A potentially linked account has already redeemed this promotion.\",\"matchedAccountId\":\"acac42c5-5068-459d-bf34-adbfb468f920\",\"matchingSignals\":[\"local_storage_id\"],\"score\":80,\"previousRedemptionStatus\":\"approved\",\"statusWeight\":1,\"riskContribution\":80}],\"potentialLinkedAccounts\":[{\"accountId\":\"acac42c5-5068-459d-bf34-adbfb468f920\",\"correlationType\":\"direct\",\"depth\":1,\"matchingSignals\":[\"local_storage_id\"],\"path\":[\"b0f2ec9a-5c80-498b-bb07-68869c6f87bc\",\"acac42c5-5068-459d-bf34-adbfb468f920\"],\"correlationScore\":80,\"previousRedemptionStatus\":\"approved\",\"statusWeight\":1,\"riskContribution\":80,\"email\":\"e2e-d-a-202612011620@argus.test\"}],\"exploration\":{\"queries\":4,\"identifierLookups\":2,\"canonicalEmailLookups\":1,\"truncated\":false,\"elapsedMs\":360.97},\"email\":{\"features\":{\"isDisposable\":false,\"canonicalEmail\":\"e2e-d-b-202612011620@argus.test\",\"domain\":\"argus.test\",\"handle\":\"e2e-d-b-202612011620\",\"normalizedHandle\":\"e2edb202612011620\",\"alphabeticStem\":\"eedb\",\"alphabeticTokens\":[\"e\",\"e\",\"d\",\"b\"],\"numericTokens\":[\"2\",\"202612011620\"],\"tokenKey\":\"b|d|e|e\"},\"retrieval\":{\"featuresMissing\":false,\"candidates\":12,\"linked\":0,\"truncated\":false,\"limit\":50,\"elapsedMs\":138.776}}}}"
+        }
+      }
+    },
+    "afterDeletion": {
+      "device": null,
+      "deviceHttpOnly": null,
+      "local": "5768a902-2af9-4619-8a10-4318ceb0d171"
+    },
+    "ok": true
+  },
+  "E": {
+    "run": "202612011620",
+    "browser": "Chrome/158.0.8127.37",
+    "viewport": {
+      "width": 1280,
+      "height": 900,
+      "deviceScaleFactor": 2
+    },
+    "startedAt": "2026-12-01T16:20:36.187Z",
+    "deleted": {
+      "deviceCookie": false,
+      "localStorage": true
+    },
+    "ids": {
+      "A": {
+        "device": "7dcb9069-1d3a-4a65-bb89-42111bea6223",
+        "deviceHttpOnly": true,
+        "local": "eb04dab8-1d87-4634-a853-5b081e4879b3"
+      },
+      "B": {
+        "device": "7dcb9069-1d3a-4a65-bb89-42111bea6223",
+        "deviceHttpOnly": true,
+        "local": "206d3a8e-559d-4477-a664-d513550c8027"
+      }
+    },
+    "redeem": {
+      "A#1": {
+        "ui": {
+          "bannerKind": "ok",
+          "bannerTitle": "No suspicious activity found",
+          "bannerText": "Promotion successfully redeemed.",
+          "detectionShown": true,
+          "riskScore": 0,
+          "riskLevel": "Low risk: below the review threshold (80).",
+          "linkedEmpty": "No correlated accounts found.",
+          "linked": [],
+          "reasonsEmpty": "No promotion abuse detected.",
+          "reasons": [],
+          "screenshot": {
+            "file": "screenshots/E-A-1.png",
+            "resultHeight": 1001,
+            "clipped": true
+          }
+        },
+        "requests": 1,
+        "response": {
+          "status": 201,
+          "body": "{\"redemptionId\":\"c8b32fe8-001a-451b-8fd4-de1e5c89a0a4\",\"code\":\"WELCOME20\",\"status\":\"approved\",\"detection\":{\"riskScore\":0,\"reasons\":[],\"potentialLinkedAccounts\":[],\"exploration\":{\"queries\":0,\"identifierLookups\":0,\"canonicalEmailLookups\":0,\"truncated\":false,\"elapsedMs\":0.021},\"email\":{\"features\":{\"isDisposable\":false,\"canonicalEmail\":\"e2e-e-a-202612011620@argus.test\",\"domain\":\"argus.test\",\"handle\":\"e2e-e-a-202612011620\",\"normalizedHandle\":\"e2eea202612011620\",\"alphabeticStem\":\"eeea\",\"alphabeticTokens\":[\"e\",\"e\",\"e\",\"a\"],\"numericTokens\":[\"2\",\"202612011620\"],\"tokenKey\":\"a|e|e|e\"},\"retrieval\":{\"featuresMissing\":false,\"candidates\":13,\"linked\":0,\"truncated\":false,\"limit\":50,\"elapsedMs\":163.891}}}}"
+        }
+      },
+      "B#1": {
+        "ui": {
+          "bannerKind": "warn",
+          "bannerTitle": "Possible promotion abuse",
+          "bannerText": "Your redemption is pending review.",
+          "detectionShown": true,
+          "riskScore": 80,
+          "riskLevel": "High risk: at or above the review threshold (80).",
+          "linkedEmpty": null,
+          "linked": [
+            {
+              "email": "e2e-e-a-202612011620@argus.test",
+              "id": "463e335c-7d54-4e85-9652-1dd2a958cc6e",
+              "signals": [
+                "Device cookie"
+              ],
+              "promotion": "Previously redeemed (approved)"
+            }
+          ],
+          "reasonsEmpty": null,
+          "reasons": [
+            {
+              "label": "Linked account already redeemed",
+              "code": "linked_account_previous_redemption",
+              "description": "A potentially linked account has already redeemed this promotion.",
+              "matched": {
+                "email": "e2e-e-a-202612011620@argus.test",
+                "id": "463e335c-7d54-4e85-9652-1dd2a958cc6e"
+              },
+              "signals": [
+                "Device cookie"
+              ]
+            }
+          ],
+          "screenshot": {
+            "file": "screenshots/E-B-1.png",
+            "resultHeight": 1427,
+            "clipped": true
+          }
+        },
+        "requests": 1,
+        "response": {
+          "status": 201,
+          "body": "{\"redemptionId\":\"5fa6b487-9b79-4b54-b408-64be9d1d4ff9\",\"code\":\"WELCOME20\",\"status\":\"pending_review\",\"detection\":{\"riskScore\":80,\"reasons\":[{\"code\":\"linked_account_previous_redemption\",\"description\":\"A potentially linked account has already redeemed this promotion.\",\"matchedAccountId\":\"463e335c-7d54-4e85-9652-1dd2a958cc6e\",\"matchingSignals\":[\"device_cookie_id\"],\"score\":80,\"previousRedemptionStatus\":\"approved\",\"statusWeight\":1,\"riskContribution\":80}],\"potentialLinkedAccounts\":[{\"accountId\":\"463e335c-7d54-4e85-9652-1dd2a958cc6e\",\"correlationType\":\"direct\",\"depth\":1,\"matchingSignals\":[\"device_cookie_id\"],\"path\":[\"c42e14cf-0ced-41b0-b255-ee1e64c84de6\",\"463e335c-7d54-4e85-9652-1dd2a958cc6e\"],\"correlationScore\":80,\"previousRedemptionStatus\":\"approved\",\"statusWeight\":1,\"riskContribution\":80,\"email\":\"e2e-e-a-202612011620@argus.test\"}],\"exploration\":{\"queries\":4,\"identifierLookups\":2,\"canonicalEmailLookups\":1,\"truncated\":false,\"elapsedMs\":351.743},\"email\":{\"features\":{\"isDisposable\":false,\"canonicalEmail\":\"e2e-e-b-202612011620@argus.test\",\"domain\":\"argus.test\",\"handle\":\"e2e-e-b-202612011620\",\"normalizedHandle\":\"e2eeb202612011620\",\"alphabeticStem\":\"eeeb\",\"alphabeticTokens\":[\"e\",\"e\",\"e\",\"b\"],\"numericTokens\":[\"2\",\"202612011620\"],\"tokenKey\":\"b|e|e|e\"},\"retrieval\":{\"featuresMissing\":false,\"candidates\":14,\"linked\":0,\"truncated\":false,\"limit\":50,\"elapsedMs\":139.462}}}}"
+        }
+      }
+    },
+    "afterDeletion": {
+      "device": "7dcb9069-1d3a-4a65-bb89-42111bea6223",
+      "deviceHttpOnly": true,
+      "local": null
+    },
+    "ok": true
+  },
+  "F": {
+    "run": "202612011620",
+    "browser": "Chrome/158.0.8127.37",
+    "viewport": {
+      "width": 1280,
+      "height": 900,
+      "deviceScaleFactor": 2
+    },
+    "startedAt": "2026-12-01T16:20:42.771Z",
+    "deleted": {
+      "deviceCookie": true,
+      "localStorage": true
+    },
+    "ids": {
+      "A": {
+        "device": "416f1a0a-4c80-4341-bb28-1c54eb92d865",
+        "deviceHttpOnly": true,
+        "local": "f1180a8e-7dbc-40b0-8698-5359da97782f"
+      },
+      "B": {
+        "device": "5df70aa5-e513-4129-8312-cf1f396c2b83",
+        "deviceHttpOnly": true,
+        "local": "31989d70-89c9-4aac-8ec5-c29c07c85c7c"
+      }
+    },
+    "redeem": {
+      "A#1": {
+        "ui": {
+          "bannerKind": "ok",
+          "bannerTitle": "No suspicious activity found",
+          "bannerText": "Promotion successfully redeemed.",
+          "detectionShown": true,
+          "riskScore": 0,
+          "riskLevel": "Low risk: below the review threshold (80).",
+          "linkedEmpty": "No correlated accounts found.",
+          "linked": [],
+          "reasonsEmpty": "No promotion abuse detected.",
+          "reasons": [],
+          "screenshot": {
+            "file": "screenshots/F-A-1.png",
+            "resultHeight": 1001,
+            "clipped": true
+          }
+        },
+        "requests": 1,
+        "response": {
+          "status": 201,
+          "body": "{\"redemptionId\":\"a3093fbc-af76-4f17-948e-265e9fd34d8e\",\"code\":\"WELCOME20\",\"status\":\"approved\",\"detection\":{\"riskScore\":0,\"reasons\":[],\"potentialLinkedAccounts\":[],\"exploration\":{\"queries\":0,\"identifierLookups\":0,\"canonicalEmailLookups\":0,\"truncated\":false,\"elapsedMs\":0.02},\"email\":{\"features\":{\"isDisposable\":false,\"canonicalEmail\":\"e2e-f-a-202612011620@argus.test\",\"domain\":\"argus.test\",\"handle\":\"e2e-f-a-202612011620\",\"normalizedHandle\":\"e2efa202612011620\",\"alphabeticStem\":\"eefa\",\"alphabeticTokens\":[\"e\",\"e\",\"f\",\"a\"],\"numericTokens\":[\"2\",\"202612011620\"],\"tokenKey\":\"a|e|e|f\"},\"retrieval\":{\"featuresMissing\":false,\"candidates\":16,\"linked\":0,\"truncated\":false,\"limit\":50,\"elapsedMs\":132.194}}}}"
+        }
+      },
+      "B#1": {
+        "ui": {
+          "bannerKind": "ok",
+          "bannerTitle": "No suspicious activity found",
+          "bannerText": "Promotion successfully redeemed.",
+          "detectionShown": true,
+          "riskScore": 0,
+          "riskLevel": "Low risk: below the review threshold (80).",
+          "linkedEmpty": "No correlated accounts found.",
+          "linked": [],
+          "reasonsEmpty": "No promotion abuse detected.",
+          "reasons": [],
+          "screenshot": {
+            "file": "screenshots/F-B-1.png",
+            "resultHeight": 1001,
+            "clipped": true
+          }
+        },
+        "requests": 1,
+        "response": {
+          "status": 201,
+          "body": "{\"redemptionId\":\"d28fb5ff-2222-4756-8ec3-0baf0a765d69\",\"code\":\"WELCOME20\",\"status\":\"approved\",\"detection\":{\"riskScore\":0,\"reasons\":[],\"potentialLinkedAccounts\":[],\"exploration\":{\"queries\":0,\"identifierLookups\":0,\"canonicalEmailLookups\":0,\"truncated\":false,\"elapsedMs\":0.005},\"email\":{\"features\":{\"isDisposable\":false,\"canonicalEmail\":\"e2e-f-b-202612011620@argus.test\",\"domain\":\"argus.test\",\"handle\":\"e2e-f-b-202612011620\",\"normalizedHandle\":\"e2efb202612011620\",\"alphabeticStem\":\"eefb\",\"alphabeticTokens\":[\"e\",\"e\",\"f\",\"b\"],\"numericTokens\":[\"2\",\"202612011620\"],\"tokenKey\":\"b|e|e|f\"},\"retrieval\":{\"featuresMissing\":false,\"candidates\":17,\"linked\":0,\"truncated\":false,\"limit\":50,\"elapsedMs\":143.482}}}}"
+        }
+      }
+    },
+    "afterDeletion": {
+      "device": null,
+      "deviceHttpOnly": null,
+      "local": null
+    },
+    "ok": true
+  },
+  "G": {
+    "run": "202612011620",
+    "browser": "Chrome/158.0.8127.37",
+    "viewport": {
+      "width": 1280,
+      "height": 900,
+      "deviceScaleFactor": 2
+    },
+    "startedAt": "2026-12-01T16:20:48.689Z",
+    "deleted": {
+      "deviceCookie": false,
+      "localStorage": false
+    },
+    "ids": {
+      "A": {
+        "device": "35dc31ca-7b46-45af-b146-1e42c164b89b",
+        "deviceHttpOnly": true,
+        "local": "4045563e-b969-404d-be9f-b22096ff484b"
+      }
+    },
+    "redeem": {
+      "A#1": {
+        "ui": {
+          "bannerKind": "ok",
+          "bannerTitle": "No suspicious activity found",
+          "bannerText": "Promotion successfully redeemed.",
+          "detectionShown": true,
+          "riskScore": 0,
+          "riskLevel": "Low risk: below the review threshold (80).",
+          "linkedEmpty": "No correlated accounts found.",
+          "linked": [],
+          "reasonsEmpty": "No promotion abuse detected.",
+          "reasons": [],
+          "screenshot": {
+            "file": "screenshots/G-A-1.png",
+            "resultHeight": 1001,
+            "clipped": true
+          }
+        },
+        "requests": 1,
+        "response": {
+          "status": 201,
+          "body": "{\"redemptionId\":\"dc428487-3d14-4216-9da6-b75c6c8a5faf\",\"code\":\"WELCOME20\",\"status\":\"approved\",\"detection\":{\"riskScore\":0,\"reasons\":[],\"potentialLinkedAccounts\":[],\"exploration\":{\"queries\":0,\"identifierLookups\":0,\"canonicalEmailLookups\":0,\"truncated\":false,\"elapsedMs\":0.015},\"email\":{\"features\":{\"isDisposable\":false,\"canonicalEmail\":\"e2e-g-a-202612011620@argus.test\",\"domain\":\"argus.test\",\"handle\":\"e2e-g-a-202612011620\",\"normalizedHandle\":\"e2ega202612011620\",\"alphabeticStem\":\"eega\",\"alphabeticTokens\":[\"e\",\"e\",\"g\",\"a\"],\"numericTokens\":[\"2\",\"202612011620\"],\"tokenKey\":\"a|e|e|g\"},\"retrieval\":{\"featuresMissing\":false,\"candidates\":17,\"linked\":0,\"truncated\":false,\"limit\":50,\"elapsedMs\":138.098}}}}"
+        }
+      },
+      "A#2": {
+        "ui": {
+          "bannerKind": "bad",
+          "bannerTitle": "Redemption denied",
+          "bannerText": "Promotion redemption denied.",
+          "detectionShown": true,
+          "riskScore": 0,
+          "riskLevel": "Low risk: below the review threshold (80). The redemption was denied by the one-per-account rule, which does not depend on the score.",
+          "linkedEmpty": "No correlated accounts found.",
+          "linked": [],
+          "reasonsEmpty": null,
+          "reasons": [
+            {
+              "label": "Duplicate redemption",
+              "code": "duplicate_redemption",
+              "description": "This account has already redeemed this promotion.",
+              "matched": null,
+              "signals": []
+            }
+          ],
+          "screenshot": {
+            "file": "screenshots/G-A-2.png",
+            "resultHeight": 1060,
+            "clipped": true
+          }
+        },
+        "requests": 1,
+        "response": {
+          "status": 201,
+          "body": "{\"redemptionId\":\"af93440f-e0a6-441e-9356-a79d5ba457e3\",\"code\":\"WELCOME20\",\"status\":\"denied\",\"detection\":{\"riskScore\":0,\"reasons\":[{\"code\":\"duplicate_redemption\",\"description\":\"This account has already redeemed this promotion.\"}],\"potentialLinkedAccounts\":[],\"exploration\":{\"queries\":0,\"identifierLookups\":0,\"canonicalEmailLookups\":0,\"truncated\":false,\"elapsedMs\":0.016},\"email\":{\"features\":{\"isDisposable\":false,\"canonicalEmail\":\"e2e-g-a-202612011620@argus.test\",\"domain\":\"argus.test\",\"handle\":\"e2e-g-a-202612011620\",\"normalizedHandle\":\"e2ega202612011620\",\"alphabeticStem\":\"eega\",\"alphabeticTokens\":[\"e\",\"e\",\"g\",\"a\"],\"numericTokens\":[\"2\",\"202612011620\"],\"tokenKey\":\"a|e|e|g\"},\"retrieval\":{\"featuresMissing\":false,\"candidates\":17,\"linked\":0,\"truncated\":false,\"limit\":50,\"elapsedMs\":141.243}}}}"
+        }
+      }
+    },
+    "ok": true
+  }
+}

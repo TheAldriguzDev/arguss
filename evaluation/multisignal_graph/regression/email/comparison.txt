@@ -1,0 +1,11 @@
+DIFF A|B|1 graph_queries: "0" -> "3"
+DIFF B|B|1 graph_queries: "0" -> "3"
+DIFF C|B|1 graph_queries: "0" -> "3"
+DIFF D|B|1 graph_queries: "0" -> "3"
+DIFF L|B|1 graph_queries: "0" -> "3"
+DIFF M|B|1 graph_queries: "1" -> "2"
+DIFF N|C|1 graph_queries: "1" -> "3"
+DIFF O|B|1 graph_queries: "1" -> "3"
+DIFF O|C|1 graph_queries: "2" -> "4"
+rows: original 33, rerun 33; compared columns: expected_status observed_status expected_risk_score observed_risk_score expected_email_evidence observed_linked observed_reasons is_disposable email_linked email_truncated graph_queries http_status requests_sent api_matches_db ui_matches_db functional_result
+differences: 9

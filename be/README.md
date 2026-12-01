@@ -8,7 +8,7 @@ The argus backend is responsible for:
 - Request an evaluation to the detection engine
 - Save the result and handle the redemption
 
-## Detection engine (persistent browser identifiers + graph correlation)
+## Detection engine (browser identifiers + multi-signal graph + email correlation)
 
 `src/detection` is pure Go: no GORM, Fiber, database queries or HTTP. The
 redemption handler retrieves the data, the engine returns a deterministic result.
@@ -16,20 +16,30 @@ redemption handler retrieves the data, the engine returns a deterministic result
 | File             | Responsibility                                              |
 |------------------|-------------------------------------------------------------|
 | `correlation.go` | Direct correlation: `FindLinkedAccounts`, `LinkedAccountIDs`, linked account types |
-| `graph.go`       | Indirect correlation: bounded BFS `ExploreLinkedAccounts`, limits |
-| `scoring.go`     | Score constants, per-account score, redemption decision     |
+| `graph.go`       | Indirect correlation: bounded BFS `ExploreLinkedAccounts` over browser identifiers and exact canonical emails, limits |
+| `email.go`       | Email correlation: `FindEmailLinkedAccounts`, `MergeLinkedAccounts`, email signals |
+| `scoring.go`     | Score constants (browser, email, mixed paths), previous redemption status weights, redemption decision |
 | `detector.go`    | Risk assessment: `AssessRedemption`, result and reason types |
 
 ```go
 FindLinkedAccounts(current models.Observation, history []models.Observation) []LinkedAccount
-ExploreLinkedAccounts(current models.Observation, history []models.Observation, lookup GraphLookup) ([]LinkedAccount, Exploration, error)
+ExploreLinkedAccounts(current models.Observation, history []models.Observation, email EmailSeed, lookup GraphLookup) ([]LinkedAccount, Exploration, error)
+FindEmailLinkedAccounts(currentID uuid.UUID, current email.Features, candidates []EmailCandidate) []LinkedAccount
+MergeLinkedAccounts(browser, byEmail []LinkedAccount) []LinkedAccount
 LinkedAccountIDs(linked []LinkedAccount) []uuid.UUID
 AssessRedemption(attempt RedemptionAttempt) Result
 ```
 
-`GraphLookup` is a pair of functions (observations by account IDs, observations
-by identifiers) supplied by the redemption handler through the observation DAO,
-so the engine never touches the database.
+Email analysis lives in `src/signals/email` (pure: no Fiber, GORM or
+database), described under [Email correlation](#email-correlation).
+
+`GraphLookup` is a set of batch functions supplied by the redemption handler
+through the DAOs, so the engine never touches the database: observations by
+account IDs and by identifiers (observation DAO), canonical emails by account
+IDs and accounts by canonical emails (email DAO). The two email functions are
+optional: without them only browser identifiers are graph edges. `EmailSeed`
+carries the current account's canonical email and the output of
+`FindEmailLinkedAccounts`.
 
 **Account correlation.** An account is *potentially linked* when any of its
 observations (signup, login or redeem) shares the device cookie ID **or** the
@@ -39,70 +49,249 @@ account: repeated observations never add strength, and both signals may come
 from different observations of the same account. Signals are always
 `device_cookie_id`, then `local_storage_id`.
 
-**Graph correlation.** Observations implicitly form an account graph: two
-accounts are adjacent when they used the same identifier. `ExploreLinkedAccounts`
-runs a bounded breadth-first search from the **current redemption's**
-identifiers (not all historical identifiers of the account):
+**Graph correlation.** Accounts form a graph with two edge families: two
+accounts are adjacent when they used the same persistent identifier (device
+cookie or local storage ID) **or** have the same exact canonical email. Weaker
+email evidence (normalized handle, stem, tokens, numbers, fuzzy similarity,
+disposable provider) is never an edge: it stays direct pairwise evidence.
+`ExploreLinkedAccounts` runs a bounded breadth-first search starting from the
+**current redemption's** browser identifiers (not all historical identifiers
+of the account) and the current account's canonical email:
 
-1. Depth 1 (direct): `FindLinkedAccounts` on the observations matching the
-   current identifiers, unchanged.
-2. Depth 2 (indirect): load every observation of the depth-1 accounts (one
-   batch query), take their identifiers not looked up yet, load every
-   observation using them (one batch query), and link each unvisited account
-   found through an intermediate account.
+1. Depth 1: `FindLinkedAccounts` on the observations matching the current
+   identifiers (direct browser accounts, unchanged), plus the exact canonical
+   email matches found by the email retrieval (`correlationType: "email"`,
+   `depth: 1`, `path: [current, account]`). An account matching both stays a
+   direct browser account; its first edge carries both families.
+2. Depth 2: for the depth-1 accounts, load every observation (one batch query)
+   and look up their identifiers not looked up yet (one batch query); load
+   their canonical emails (one batch query) and look up the new ones (one
+   batch query). Each unvisited account found is linked through an
+   intermediate account. Paths may mix families in both directions:
+   `C -email-> B -browser-> A` and `C -browser-> B -email-> A`.
 
 Visited accounts (the current one included) and looked-up identifiers are sets;
-identifiers are keyed by kind, so a UUID used as a cookie never matches the same
-UUID used as a local storage ID. Missing and nil UUIDs are never evidence.
-An account reachable both directly and indirectly stays direct, with all its
-direct signals. Each account appears once, at its shortest depth; with several
-parents at that depth, the one with the smallest account ID is kept, so the path
-is deterministic. Output order: depth, then account ID.
+identifiers are typed (cookie, local storage, canonical email), so a UUID used
+as a cookie never matches the same UUID used as a local storage ID, and the
+current account's canonical email is never looked up again. Missing and nil
+UUIDs and empty emails are never evidence. An account reachable at depth 1
+stays at depth 1 with its direct evidence. Each account appears once, at its
+shortest depth; with several parents at that depth, the parent giving the
+**strongest path score** is kept, ties going to the smallest account ID, so the
+path is deterministic. Output order: depth, then account ID.
 
 | Limit (constant in `graph.go`) | Value | When reached |
 |---|---:|---|
 | `MaxCorrelationDepth` | 2 | Deeper accounts are not explored (by design, not truncation) |
-| `MaxLinkedAccounts` | 100 | No more indirect accounts are added; direct accounts are always all kept |
-| `MaxIdentifierLookups` | 100 | Identifiers beyond the current two; the first 100 in a fixed order (cookies, then local IDs, by UUID) are looked up |
-| `MaxGraphQueries` | 2 | 2 batch queries per level beyond depth 1 |
+| `MaxLinkedAccounts` | 100 | No more indirect accounts are added; depth-1 accounts (browser and canonical email) are always all kept |
+| `MaxIdentifierLookups` | 100 | Typed identifiers beyond the current ones (cookies, local IDs, canonical emails); browser identifiers are taken first, in a fixed order |
+| `MaxGraphQueries` | 4 | At most 2 batch queries per family and level beyond depth 1 (was 2 with the browser family only) |
 
 When a limit truncates the exploration, `Exploration.Truncated`/`TruncatedBy`
 are set, the handler logs a warning stating that the linked accounts are not
-exhaustive, and the honeypage shows a note.
+exhaustive, and the honeypage shows a note. `Exploration` also reports
+`canonicalEmailLookups`.
+
+```json
+{ "accountId": "B", "correlationType": "email", "depth": 1,
+  "matchingSignals": ["canonical_email_match", "email_handle_match", "email_stem_match"],
+  "path": ["C", "B"], "emailEvidence": { "score": 95, "…": "…" }, "correlationScore": 95,
+  "previousRedemptionStatus": "pending_review", "statusWeight": 0.9, "riskContribution": 86 }
+{ "accountId": "A", "correlationType": "indirect", "depth": 2, "matchingSignals": [],
+  "path": ["C", "B", "A"],
+  "pathEvidence": [
+    { "fromAccountId": "C", "toAccountId": "B", "matchingSignals": ["canonical_email_match"], "score": 95 },
+    { "fromAccountId": "B", "toAccountId": "A", "matchingSignals": ["device_cookie_id", "local_storage_id"], "score": 100 } ],
+  "pathScore": 86, "correlationScore": 86,
+  "previousRedemptionStatus": "approved", "statusWeight": 1, "riskContribution": 86 }
+```
+
+`matchingSignals` are only the signals shared with the **current** account,
+so they are always empty for indirect accounts (or hold only their pairwise
+email signals, if any): the evidence of each edge, with its strength, is in
+`pathEvidence`. Graph connectivity is not proof that accounts belong to the
+same person (shared computers, households, shared mailboxes), nor of abuse.
+
+### Email correlation
+
+Email correlation links accounts independently of their browsers (other
+devices, other profiles). It is a separate source of **direct pairwise**
+evidence. Only an exact canonical email match is also a graph edge (see
+[Graph correlation](#detection-engine-browser-identifiers--multi-signal-graph--email-correlation));
+weaker email matches are never expanded.
+
+**Package `src/signals/email`** (`normalization.go`, `extraction.go`,
+`disposable.go`, `similarity.go`):
+
+```go
+Normalize(address string) string                 // trim, lowercase, Unicode NFC
+Split(address string) (local, domain string, err error)
+CanonicalEmail(address string) (string, error)
+Extract(address string) (Features, error)        // fails only without local part or domain
+IsDisposableEmail(address string) bool
+IsDisposableDomain(domain string) bool
+Compare(a, b Features) Comparison                 // signals + similarity values
+Similarity(a, b string) *float64                  // normalized Levenshtein, nil if either is empty
+Levenshtein(a, b string) int                      // Unicode characters
+NumericCompatible(a, b []string) bool
+```
+
+**Canonical email** (matching key only; authentication always uses the
+original address, and equal canonical emails never block a signup). Rules apply
+to these exact domains only, each documented by its provider:
+
+| Domain | Rule | Source |
+|---|---|---|
+| `gmail.com` | remove dots, remove `+suffix` | support.google.com/mail/answer/7436150, /mail/answer/12096 |
+| `googlemail.com` | Gmail rules, domain becomes `gmail.com` | support.google.com/accounts/answer/16521710 |
+| `outlook.com` | remove `+suffix` | support.microsoft.com/office/ccba89cb-141c-4a36-8c56-6d16a8556d2e |
+| `proton.me`, `protonmail.com` | remove `+suffix` | proton.me/support/addresses-and-aliases |
+| `fastmail.com` | remove `+suffix` | fastmail.help/hc/en-us/articles/360060591053 |
+| any other domain | unchanged (lowercase, trimmed) | – |
+
+`hotmail.com`, `live.com`, Yahoo, iCloud and custom domains keep dots and plus
+suffixes; `proton.me` and `protonmail.com` stay distinct. A leading `+` or a
+local part made only of dots is kept, so the canonical local part is never empty.
+
+**Features** (`email.Features`, stored in `account_email_features`), e.g.
+`marco.rossi1969+shop@gmail.com`:
+
+| Feature | Value | Definition |
+|---|---|---|
+| `canonicalEmail` | `marcorossi1969@gmail.com` | provider aliases removed |
+| `domain` | `gmail.com` | canonical domain |
+| `handle` | `marco.rossi1969` | local part without the provider's plus suffix, separators kept |
+| `normalizedHandle` | `marcorossi1969` | letters and digits only (Unicode-aware) |
+| `alphabeticStem` | `marcorossi` | letters only |
+| `alphabeticTokens` | `[marco rossi]` | runs of letters, in order (combining marks stay in their token) |
+| `numericTokens` | `[1969]` | runs of decimal digits, in order, leading zeros kept |
+| `tokenKey` | `marco\|rossi` | sorted tokens joined by `\|` (order-independent) |
+| `isDisposable` | `false` | domain or a parent domain in the disposable list |
+
+Empty features are stored as NULL (`normalized_handle`, `alphabetic_stem`,
+`token_key`) or `{}` (arrays) and are never matching evidence.
+
+**Disposable domains.** `disposable_domains.txt` is an embedded snapshot of
+[disposable-email-domains](https://github.com/disposable-email-domains/disposable-email-domains)
+(CC0 1.0), commit `41ba78282d3e9a0b4f27d5d5f2c1d1d59ea82518` (2026-11-30),
+10,487 domains, loaded once into a set; no network access. The list contains
+registrable domains only and expects subdomains to match them, so the domain
+and each parent domain are looked up (`a.mailinator.com` matches
+`mailinator.com`; top-level domains never). Disposable use is an account-level
+flag: stored and shown, it never links accounts and adds no risk.
+
+**Candidate retrieval** (`emailDAO.GetEmailCandidates`, inside the redemption
+transaction). One parameterized query: every account with the same
+`canonical_email` (never limited), `UNION ALL` at most
+`detection.MaxEmailCandidates` = 50 weaker candidates sharing the
+normalized handle, stem or token key, or trigram-similar (`OPERATOR(extensions.%)`
+on the GIN-indexed `normalized_handle` and `alphabetic_stem`), ordered by
+exact match, `extensions.similarity`, account ID. The threshold (0.5,
+`emailDAO.CandidateSimilarityThreshold`) is set with
+`set_config('pg_trgm.similarity_threshold', '0.5', true)`: transaction-local,
+it never leaks to other pooled connections. Truncation is logged and returned
+in the details. The current account and NULL features never match.
+`pg_trgm` is installed in the `extensions` schema, hence the qualified operator.
+
+**Pairwise evaluation** (`email.Compare`, application side). Being a candidate
+is not a link:
+
+| Signal | Condition |
+|---|---|
+| `canonical_email_match` | equal canonical emails (never suppressed by length) |
+| `email_handle_match` | equal normalized handles |
+| `email_stem_match` | equal alphabetic stems |
+| `email_token_match` | equal token keys with at least 2 tokens |
+| `email_numeric_match` | compatible numbers (identical, or `1969`/`69`; tokens ≥ 2 digits), **only** alongside another handle/stem/token/fuzzy signal |
+| `email_handle_similarity` | normalized Levenshtein of the handles ≥ 0.8 and < 1 |
+| `email_stem_similarity` | same on the stems |
+
+Every signal except the canonical one requires both addresses to be
+distinctive: an alphabetic stem of at least 6 letters (`MinDistinctiveLength`)
+and neither stem nor handle in the generic list (`admin`, `info`, `contact`,
+`support`, `sales`, `noreply`, …). So `marco@…`, `jd1985@…`, `info2024@…` and
+numeric-only handles never produce weak evidence.
+
+**Email score** (the strongest evidence, never a sum; `scoring.go`):
+
+| Email evidence | Score |
+|---|---:|
+| canonical email | 95 |
+| normalized handle | 65 |
+| stem + compatible numbers | 60 |
+| token key | 50 |
+| stem | 45 |
+| fuzzy handle/stem similarity s ∈ [0.8, 1) | 30 + round((s − 0.8) / 0.2 × 20) → 30–50 |
+| numbers alone, same domain alone, disposable alone | 0 |
+
+Accounts below `EmailCorrelationThreshold` (30) are not linked.
+
+**Merge.** `MergeLinkedAccounts` keeps each account once. An account found by
+browser and email keeps its correlation type, depth, path and path evidence;
+the email signals are appended to `matchingSignals` (browser signals first) and
+`emailEvidence` is attached. Email-only accounts get `correlationType: "email"`:
+exact canonical matches are graph nodes (`depth: 1`, `path: [current,
+account]`, in the graph order), weaker matches keep `depth: 0` and an empty
+`path` (no invented relationship) and follow the graph accounts, sorted by ID.
 
 ```json
 { "accountId": "A", "correlationType": "direct", "depth": 1,
-  "matchingSignals": ["device_cookie_id", "local_storage_id"], "path": ["C", "A"] }
-{ "accountId": "B", "correlationType": "indirect", "depth": 2, "matchingSignals": [],
-  "path": ["C", "A", "B"],
-  "pathEvidence": [
-    { "fromAccountId": "C", "toAccountId": "A", "matchingSignals": ["device_cookie_id", "local_storage_id"] },
-    { "fromAccountId": "A", "toAccountId": "B", "matchingSignals": ["device_cookie_id", "local_storage_id"] } ] }
+  "matchingSignals": ["device_cookie_id", "canonical_email_match", "email_handle_match"],
+  "path": ["C", "A"],
+  "emailEvidence": { "signals": ["canonical_email_match", "email_handle_match"],
+                     "handleSimilarity": 1, "stemSimilarity": 1, "score": 95,
+                     "explanation": "Same canonical email address once the provider's aliases (Gmail dots, plus suffixes) are removed." },
+  "correlationScore": 95 }
 ```
 
-`matchingSignals` are only the identifiers shared with the **current** account,
-so they are always empty for indirect accounts: the evidence of each step is in
-`pathEvidence`. Graph connectivity is not proof that accounts belong to the same
-person (shared computers, households).
+**Promotion abuse.** Being linked is not abuse. Each linked account first gets
+a **correlation score** (strongest applicable evidence, never a sum):
 
-**Promotion abuse.** Being linked is not abuse. A linked account adds risk only
-if it already has an **approved** redemption of the **same** promotion
-(pending, denied and other promotions are ignored):
-
-| Evidence for that account         | Score |
+| Evidence for that account         | Correlation score |
 |-----------------------------------|------:|
 | none                              |     0 |
-| indirect correlation (any path)   |    50 |
+| indirect, browser-only path       |    50 |
+| indirect, mixed-signal path (≥ 1 canonical email edge) | 0.9 × weakest edge |
 | direct: device cookie only        |    80 |
 | direct: local storage only        |    80 |
 | direct: both                      |   100 |
+| email (table above; canonical 95) | 30–95 |
 
-The final score is the **maximum** individual score (never a sum across
-accounts, observations, paths or edges): a cookie matching one account and a
-local storage ID matching another stay at 80, and an indirect account stays at
-50 whatever the signals along its path. An indirect link alone is therefore
-below the review threshold and approved, but its reason is still stored.
-Scores are heuristic indicators, not probabilities. Constants live in `scoring.go`.
+Edge scores: both identifiers 100, single identifier 80, canonical email 95
+(an edge with several families takes its strongest). Mixed paths: canonical
+email + both identifiers (either order) → 0.9 × 95 = 85.5 → **86**; canonical
+email + single identifier → 0.9 × 80 = **72**. The hop penalty generalizes as
+0.9^(hops − 1) for deeper test configurations. Browser-only indirect paths
+keep their fixed 50.
+
+A linked account adds **promotion abuse risk** only through a previous
+redemption of the **same** promotion:
+
+    riskContribution = correlationScore × statusWeight
+
+| Previous redemption of the promotion | Status weight |
+|---|---:|
+| approved | 1.0 |
+| pending_review | 0.9 |
+| denied | 0 |
+| none | 0 |
+
+Per account, approved takes precedence over pending_review (then denied);
+several pending attempts count once. Other promotions are ignored. The
+current attempt is not stored yet, so it is never part of its own assessment.
+A pending review is a **previous suspicious attempt, not proof of abuse**:
+only its status is used, never its stored risk score or reasons, so
+pending reviews cannot propagate or amplify earlier scores (a chain of
+accounts each sent to review stays at 0.9 × its own correlation).
+
+The final risk score is the **maximum** single contribution, kept in full
+precision and rounded only at the end (never a sum across accounts,
+observations, paths, edges or evidence families). Examples: 100 approved → 100;
+100 pending → 90; 95 approved → 95; 95 pending → 86; 80 pending → 72;
+65 pending → 59; 95 denied or none → 0. A cookie matching one account and a
+local storage ID matching another stay at 80, and a browser-only indirect
+account stays at 50. Scores are heuristic indicators, not calibrated
+probabilities. Constants live in `scoring.go`.
 
 **Decision.** `denied` if the current account already has an approved
 redemption of the promotion (policy violation, takes precedence); otherwise
@@ -114,26 +303,45 @@ Arrays are never `null`:
 
 ```json
 {
-  "riskScore": 100,
+  "riskScore": 86,
   "status": "pending_review",
   "reasons": [{
-    "code": "linked_account_previous_redemption",
-    "description": "A potentially linked account has already redeemed this promotion.",
-    "matchedAccountId": "…",
-    "matchingSignals": ["device_cookie_id", "local_storage_id"]
+    "code": "email_linked_account_previous_pending_review",
+    "description": "An account with a matching or similar email address has a previous attempt to redeem this promotion pending review (a suspicious attempt, not confirmed abuse).",
+    "matchedAccountId": "B", "matchingSignals": ["canonical_email_match", "…"], "score": 95,
+    "emailEvidence": { "…": "…" },
+    "previousRedemptionStatus": "pending_review", "statusWeight": 0.9, "riskContribution": 86
   }, {
-    "code": "indirectly_linked_account_previous_redemption",
-    "description": "An indirectly linked account has already redeemed this promotion.",
-    "matchedAccountId": "…", "depth": 2, "path": ["…", "…", "…"]
+    "code": "mixed_signal_linked_account_previous_redemption",
+    "description": "An account linked through a mixed-signal path (canonical email and browser identifiers) has already redeemed this promotion.",
+    "matchedAccountId": "A", "depth": 2, "path": ["C", "B", "A"],
+    "pathEvidence": [ /* as above, with edge scores */ ], "pathScore": 86, "score": 86,
+    "previousRedemptionStatus": "approved", "statusWeight": 1, "riskContribution": 86
   }],
-  "potentialLinkedAccounts": [ /* direct and indirect entries, as above */ ]
+  "potentialLinkedAccounts": [ /* as above */ ]
 }
 ```
 
 Reason codes: `duplicate_redemption` (no account or signals), then, in linked
-account order, `linked_account_previous_redemption` (direct: account and
-signals) or `indirectly_linked_account_previous_redemption` (indirect: account,
-depth and path, no signals) per linked account that already redeemed.
+account order, one reason per linked account with an approved or pending
+previous redemption. The code names the evidence family giving the
+correlation score and the previous status:
+
+| Family | Approved | Pending review |
+|---|---|---|
+| direct browser (account, signals) | `linked_account_previous_redemption` | `linked_account_previous_pending_review` |
+| indirect, browser-only path (depth, path, path evidence) | `indirectly_linked_account_previous_redemption` | `indirectly_linked_account_previous_pending_review` |
+| indirect, mixed-signal path (depth, path, path evidence) | `mixed_signal_linked_account_previous_redemption` | `mixed_signal_linked_account_previous_pending_review` |
+| email score above the graph score (signals, email evidence) | `email_linked_account_previous_redemption` | `email_linked_account_previous_pending_review` |
+
+Linked-account reasons carry the correlation `score`, the
+`previousRedemptionStatus`, `statusWeight` and `riskContribution`, and when the
+emails match, the `emailEvidence`; an indirect account keeps its depth, path,
+path evidence and path score in any case and claims no direct signal. Every
+linked account carries its `correlationScore`, `previousRedemptionStatus`
+(`approved`, `pending_review`, `denied` or `none`), `statusWeight` and
+`riskContribution`. No schema change: everything is in the existing JSONB
+columns.
 
 ## API
 
@@ -173,12 +381,22 @@ for the honeypage, with the email of each linked account:
                 "matchedAccountId": "…", "matchingSignals": ["device_cookie_id", "local_storage_id"] }],
   "potentialLinkedAccounts": [{ "accountId": "…", "email": "a@example.com", "correlationType": "direct",
                                 "depth": 1, "matchingSignals": ["device_cookie_id", "local_storage_id"], "path": ["…", "…"] }],
-  "exploration": { "queries": 2, "identifierLookups": 2, "truncated": false, "elapsedMs": 121.3 }
+  "exploration": { "queries": 3, "identifierLookups": 2, "canonicalEmailLookups": 0, "truncated": false, "elapsedMs": 193.3 },
+  "email": {
+    "features": { "isDisposable": false, "canonicalEmail": "…", "domain": "gmail.com", "handle": "…",
+                  "normalizedHandle": "…", "alphabeticStem": "…", "alphabeticTokens": ["…"],
+                  "numericTokens": [], "tokenKey": "…" },
+    "retrieval": { "featuresMissing": false, "candidates": 1, "linked": 1, "truncated": false,
+                   "limit": 50, "elapsedMs": 140.2 }
+  }
 }
 ```
 
-`exploration` is the cost of the graph exploration (development only, not
-stored); it is also logged for every redemption.
+`exploration` is the cost of the graph exploration and `email` the current
+account's email features (with the disposable flag) and the cost of the email
+candidate retrieval (development only, not stored; both are logged for every
+redemption). An account without stored features (`featuresMissing`) is assessed
+with browser evidence only and a warning is logged.
 
 With `APP_ENV=production` the field is omitted: telling a user which
 identifiers linked their accounts would show an abuser what to delete, and other
@@ -188,12 +406,26 @@ accounts' emails are personal data.
 The handler (`src/server/handler/service/redeem.go`) runs in one transaction:
 
 1. `SELECT … FOR UPDATE` the promotion by code (reject unknown/inactive).
-2. Load observations matching either identifier → `ExploreLinkedAccounts`
-   (direct accounts, then at most 2 batch queries for depth 2:
-   `GetObservationsByAccountIDs`, `GetObservationsByIdentifiers`).
-3. `HasApprovedRedemption` for the current account.
-4. `GetApprovedRedemptionsByAccounts` for the direct and indirect linked accounts.
-5. `AssessRedemption`, then insert the observation and the redemption.
+2. `GetEmailFeaturesByAccountID` for the current account.
+3. `GetEmailCandidates` (`set_config` + one query) → `FindEmailLinkedAccounts`
+   (its canonical matches seed the graph).
+4. Load observations matching either identifier → `ExploreLinkedAccounts`
+   (depth 1, then at most 4 batch queries for depth 2:
+   `GetObservationsByAccountIDs`, `GetObservationsByIdentifiers`,
+   `emailDAO.GetCanonicalEmailsByAccountIDs`,
+   `emailDAO.GetAccountsByCanonicalEmails`; a query is skipped when there is
+   nothing new to look up) → `MergeLinkedAccounts`.
+5. `HasApprovedRedemption` for the current account.
+6. `GetRedemptionStatusesByAccounts` for the merged linked accounts: one
+   batch query returning the distinct (account, status) pairs of the
+   promotion (approved, pending_review, denied), replacing
+   `GetApprovedRedemptionsByAccounts`.
+7. `AssessRedemption`, then insert the observation and the redemption.
+
+Compared with the email correlation version, a redemption issues at most 2
+more queries (both at depth 2, inside the lock). Measured against Supabase
+(`evaluation/multisignal_graph/`): each batch query costs ≈ 60–70 ms; a
+canonical-only first level now costs 3 graph queries (≈ 200 ms) instead of 0.
 
 The row lock serializes attempts on the same promotion; under PostgreSQL's
 default READ COMMITTED, every query after the lock sees the redemptions
@@ -203,20 +435,76 @@ committed by earlier attempts. Concurrent requests by one account yield one
 unique index remains the last line of defense. The transaction has a 10 s
 timeout (attempts may wait for the lock); any error rolls everything back.
 
+## Signup and backfill
+
+`POST /auth/signup` validates the payload, extracts the email features, then
+creates the account, its `account_email_features` row and its signup
+observation in **one transaction** (`persistSignup`): any failure rolls back
+all three. The authentication email is stored unchanged; disposable and
+shared canonical emails are accepted.
+
+Accounts created before email correlation are backfilled with the same
+`email.Extract`:
+
+```sh
+cd be && go run ./cmd/backfill-email-features -dry-run   # report only
+cd be && go run ./cmd/backfill-email-features            # upsert, batches of 100 (-batch N)
+```
+
+It pages through `accounts` by ID, upserts each batch (`ON CONFLICT
+(account_id) DO UPDATE`), reports `processed/upserted/batches/failures`, lists
+accounts whose email cannot be analyzed, and is idempotent. It never modifies
+`accounts`. `accounts.canonical_email` is no longer used by detection
+(`account_email_features.canonical_email` is the source of truth); the column is
+kept until it is dropped separately.
+
 ## Tests
 
 ```sh
 cd be && go test ./...
 ```
 
-- `src/detection`: pure unit tests (no database or network); `graph_test.go`
-  drives the graph exploration with an in-memory `GraphLookup` that counts queries.
+- `src/signals/email` and `src/detection`: pure unit tests (no database or
+  network): normalization, disposable lookup, extraction, similarity, email
+  scoring, merging; `graph_test.go` drives the graph exploration with an
+  in-memory `GraphLookup` that counts queries; `multisignal_test.go` adds the
+  canonical email edges (both directions, path selection, fuzzy links not
+  traversed, cycles, limits, lookup errors, determinism), mixed path scores,
+  status weights and precedence, non-amplification of pending reviews, and the
+  three-account scenario.
+- `src/database/DAO/email`: persistence, text arrays, upsert, exact and trigram
+  candidate retrieval, limit, NULL features, transaction-local threshold.
+- `src/server/handler/auth`: signup persistence and rollback (features or
+  observation failure). `cmd/backfill-email-features`: idempotency, failures,
+  dry run. `src/server/route/redeem_email_test.go`: email evidence persisted
+  end to end. `src/server/route/redeem_multisignal_test.go`: mixed-signal
+  scenarios over HTTP and Supabase (both directions, pending only, repeated
+  attempts, fuzzy intermediary, unrelated), with persisted reasons and path
+  evidence. `DAO/redemption` and `DAO/email`: the new batch queries.
 - DAO and `src/server/route` tests use Supabase (`be/.env`), each inside a
   rolled-back transaction; skipped without `DATABASE_URL`. The two concurrency
   tests commit real transactions on a temporary promotion and delete their own
   records afterwards.
 
 ## Known limitations
+
+Email correlation:
+- Common names produce false-positive links (`john.smith@gmail.com` and
+  `john.smith@outlook.com`: 65; similar names: fuzzy 30–50); only canonical
+  matches reach the review threshold.
+- Canonical normalization covers six documented domains; aliases that cannot be
+  derived from the address (Outlook aliases, Proton addresses, Yahoo
+  disposable addresses, Fastmail subdomains, iCloud Hide My Email) are not
+  resolved. Proton also ignores `.`, `_`, `-` in usernames (documented) but
+  only plus addressing is applied, as specified.
+- The disposable list is a dated snapshot; custom domains evade it.
+- Email retrieval adds 3 sequential round trips inside the locked redemption
+  transaction; canonical matches are not row-limited.
+- A canonical email shared by unrelated people (a family mailbox, a reused
+  test address) is a strong graph edge: it can connect their browsers'
+  accounts at depth 2 (86 with both identifiers).
+
+Browser and graph correlation:
 - Only the two persistent identifiers are used: deleting both (or using another
   browser/profile/incognito window) defeats detection, unless an account used
   in both browsers connects them (graph correlation).
@@ -226,11 +514,21 @@ cd be && go test ./...
   browsers' accounts (it finds nothing until another account shares this browser).
 - Depth is capped at 2; longer chains are not detected.
 - Graph connectivity is not identity: shared or public computers create
-  indirect links between unrelated people. Indirect evidence alone never
-  exceeds 50 and is never sent to review.
-- The two graph queries run inside the redemption transaction, while the
-  promotion row is locked (measured ≈ 60 ms per query against Supabase), so
-  they lengthen the serialized section.
+  indirect links between unrelated people. Browser-only indirect evidence
+  never exceeds 50 and is never sent to review; a mixed-signal path (with a
+  canonical email edge) reaches 86 with both identifiers, enough for review.
+- The scores are not monotone in the evidence: a browser-only path with both
+  identifiers on both edges scores 50, while a canonical email + single
+  identifier path scores 72. This preserves the previous browser-only
+  behaviour by design.
+- An account found at depth 1 keeps its direct score even when a stronger
+  indirect path exists (e.g. single cookie 80 vs. mixed path 86): BFS keeps
+  the shortest depth.
+- A pending review counts (0.9) even if a reviewer later finds it legitimate,
+  until its status is changed; denied attempts count 0.
+- The graph queries (up to 4) run inside the redemption transaction, while
+  the promotion row is locked (≈ 60–70 ms each against Supabase), so they
+  lengthen the serialized section.
 - The promotion lock serializes all redemptions of a promotion; fine for a
   prototype, a bottleneck at high volume.
 - `GetMatchingObservations` and the graph batch queries are not row-limited:

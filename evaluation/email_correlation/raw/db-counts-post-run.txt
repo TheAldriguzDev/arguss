@@ -1,0 +1,10 @@
+           taken_at            | accounts | observations | redemptions | promotions |  promotion_codes   
+-------------------------------+----------+--------------+-------------+------------+--------------------
+ 2026-12-01 03:57:52.565715+00 |      254 |          500 |         223 |          1 | WELCOME20 (active)
+(1 row)
+
+ account_email_features 
+------------------------
+                    254
+(1 row)
+

@@ -1,0 +1,66 @@
+== accounts of the run, with stored email features
+ accounts | with_features 
+----------+---------------
+       21 |            21
+(1 row)
+
+== redemptions by status, each referencing its own redeem observation
+     status     | redemptions | own_observation 
+----------------+-------------+-----------------
+ approved       |          10 |              10
+ denied         |           1 |               1
+ pending_review |          10 |              10
+(3 rows)
+
+== linked entries by correlation type and previous redemption status
+   type   | depth |    previous    | entries | weight_ok | contribution_le_correlation 
+----------+-------+----------------+---------+-----------+-----------------------------
+ direct   |     1 | approved       |       5 |         5 |                           5
+ direct   |     1 | none           |       2 |         2 |                           2
+ email    |     0 | pending_review |       1 |         1 |                           1
+ email    |     1 | none           |       1 |         1 |                           1
+ email    |     1 | pending_review |       3 |         3 |                           3
+ indirect |     2 | approved       |       4 |         4 |                           4
+ indirect |     2 | none           |       1 |         1 |                           1
+(7 rows)
+
+== stored previous status matches the redemptions that existed before the attempt (approved > pending_review > denied > none)
+ entries | status_ok 
+---------+-----------
+      17 |        17
+(1 row)
+
+== risk score = highest single contribution, never a sum (the denied duplicate has no linked account: 0)
+ redemptions | risk_is_max_contribution 
+-------------+--------------------------
+          21 |                       21
+(1 row)
+
+== mixed-signal paths: pathScore = round(0.9 * weakest edge); browser-only indirect paths = 50
+ path  | indirect_entries | path_score_ok | no_direct_signal_claimed 
+-------+------------------+---------------+--------------------------
+ mixed |                5 |             5 |                        5
+(1 row)
+
+== canonical email graph edges: depth-1 email entries have path [current, account]; weaker email entries depth 0 and no path
+ depth | email_entries | canonical | path_ok 
+-------+---------------+-----------+---------
+     0 |             1 |         0 |       1
+     1 |             4 |         4 |       4
+(2 rows)
+
+== reasons: one per contributing linked account, with its contribution
+                      code                       | reasons | matches_linked_entry 
+-------------------------------------------------+---------+----------------------
+ duplicate_redemption                            |       1 |                    0
+ email_linked_account_previous_pending_review    |       4 |                    4
+ linked_account_previous_redemption              |       5 |                    5
+ mixed_signal_linked_account_previous_redemption |       4 |                    4
+(4 rows)
+
+== self links and duplicate linked accounts within one redemption (must be 0)
+ self_links | duplicates 
+------------+------------
+          0 |          0
+(1 row)
+

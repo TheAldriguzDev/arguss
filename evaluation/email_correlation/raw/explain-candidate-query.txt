@@ -1,0 +1,81 @@
+ set_config 
+------------
+ 0.5
+(1 row)
+
+== default planner (small table: a sequential scan is expected to be cheapest)
+                                                                                                                                                                                                                                                                                           QUERY PLAN                                                                                                                                                                                                                                                                                           
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Append  (cost=0.27..18.30 rows=11 width=206) (actual time=1.512..1.514 rows=1 loops=1)
+   Buffers: shared hit=11
+   ->  Index Scan using account_email_canonical_idx on account_email_features  (cost=0.27..2.49 rows=1 width=206) (actual time=0.033..0.033 rows=0 loops=1)
+         Index Cond: (canonical_email = 'marco.rossitljdrbck69@outlook.com'::text)
+         Filter: (account_id <> '77f2854e-790a-421c-ba71-a5c58050f5ba'::uuid)
+         Rows Removed by Filter: 1
+         Buffers: shared hit=3
+   ->  Subquery Scan on "*SELECT* 2"  (cost=15.63..15.76 rows=10 width=206) (actual time=1.479..1.480 rows=1 loops=1)
+         Buffers: shared hit=8
+         ->  Limit  (cost=15.63..15.66 rows=10 width=211) (actual time=1.477..1.478 rows=1 loops=1)
+               Buffers: shared hit=8
+               ->  Sort  (cost=15.63..15.66 rows=10 width=211) (actual time=1.476..1.476 rows=1 loops=1)
+                     Sort Key: ((COALESCE((account_email_features_1.normalized_handle = 'marcorossitljdrbck69'::text), false) OR COALESCE((account_email_features_1.alphabetic_stem = 'marcorossitljdrbck'::text), false) OR COALESCE((account_email_features_1.token_key = 'marco|rossitljdrbck'::text), false))) DESC, (GREATEST(COALESCE(similarity(account_email_features_1.normalized_handle, 'marcorossitljdrbck69'::text), '0'::real), COALESCE(similarity(account_email_features_1.alphabetic_stem, 'marcorossitljdrbck'::text), '0'::real))) DESC, account_email_features_1.account_id
+                     Sort Method: quicksort  Memory: 25kB
+                     Buffers: shared hit=8
+                     ->  Seq Scan on account_email_features account_email_features_1  (cost=0.00..15.47 rows=10 width=211) (actual time=1.309..1.467 rows=1 loops=1)
+                           Filter: ((account_id <> '77f2854e-790a-421c-ba71-a5c58050f5ba'::uuid) AND (canonical_email <> 'marco.rossitljdrbck69@outlook.com'::text) AND ((normalized_handle = 'marcorossitljdrbck69'::text) OR (normalized_handle % 'marcorossitljdrbck69'::text) OR (alphabetic_stem = 'marcorossitljdrbck'::text) OR (alphabetic_stem % 'marcorossitljdrbck'::text) OR (token_key = 'marco|rossitljdrbck'::text)))
+                           Rows Removed by Filter: 253
+                           Buffers: shared hit=8
+ Planning:
+   Buffers: shared hit=4
+ Planning Time: 1.176 ms
+ Execution Time: 1.572 ms
+(23 rows)
+
+== sequential scans disabled (shows the B-tree and GIN trigram indexes can serve the query)
+                                                                                                                                                                                                                                                                                           QUERY PLAN                                                                                                                                                                                                                                                                                           
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Append  (cost=0.27..80.37 rows=11 width=206) (actual time=1.832..1.837 rows=1 loops=1)
+   Buffers: shared hit=93
+   ->  Index Scan using account_email_canonical_idx on account_email_features  (cost=0.27..2.49 rows=1 width=206) (actual time=0.020..0.020 rows=0 loops=1)
+         Index Cond: (canonical_email = 'marco.rossitljdrbck69@outlook.com'::text)
+         Filter: (account_id <> '77f2854e-790a-421c-ba71-a5c58050f5ba'::uuid)
+         Rows Removed by Filter: 1
+         Buffers: shared hit=3
+   ->  Subquery Scan on "*SELECT* 2"  (cost=77.70..77.83 rows=10 width=206) (actual time=1.811..1.814 rows=1 loops=1)
+         Buffers: shared hit=90
+         ->  Limit  (cost=77.70..77.73 rows=10 width=211) (actual time=1.809..1.812 rows=1 loops=1)
+               Buffers: shared hit=90
+               ->  Sort  (cost=77.70..77.73 rows=10 width=211) (actual time=1.808..1.810 rows=1 loops=1)
+                     Sort Key: ((COALESCE((account_email_features_1.normalized_handle = 'marcorossitljdrbck69'::text), false) OR COALESCE((account_email_features_1.alphabetic_stem = 'marcorossitljdrbck'::text), false) OR COALESCE((account_email_features_1.token_key = 'marco|rossitljdrbck'::text), false))) DESC, (GREATEST(COALESCE(similarity(account_email_features_1.normalized_handle, 'marcorossitljdrbck69'::text), '0'::real), COALESCE(similarity(account_email_features_1.alphabetic_stem, 'marcorossitljdrbck'::text), '0'::real))) DESC, account_email_features_1.account_id
+                     Sort Method: quicksort  Memory: 25kB
+                     Buffers: shared hit=90
+                     ->  Bitmap Heap Scan on account_email_features account_email_features_1  (cost=70.07..77.54 rows=10 width=211) (actual time=1.790..1.800 rows=1 loops=1)
+                           Recheck Cond: ((normalized_handle = 'marcorossitljdrbck69'::text) OR (normalized_handle % 'marcorossitljdrbck69'::text) OR (alphabetic_stem = 'marcorossitljdrbck'::text) OR (alphabetic_stem % 'marcorossitljdrbck'::text) OR (token_key = 'marco|rossitljdrbck'::text))
+                           Rows Removed by Index Recheck: 21
+                           Filter: ((account_id <> '77f2854e-790a-421c-ba71-a5c58050f5ba'::uuid) AND (canonical_email <> 'marco.rossitljdrbck69@outlook.com'::text))
+                           Rows Removed by Filter: 1
+                           Heap Blocks: exact=3
+                           Buffers: shared hit=90
+                           ->  BitmapOr  (cost=70.07..70.07 rows=10 width=0) (actual time=1.625..1.626 rows=0 loops=1)
+                                 Buffers: shared hit=87
+                                 ->  Bitmap Index Scan on account_email_handle_idx  (cost=0.00..1.26 rows=1 width=0) (actual time=0.021..0.021 rows=1 loops=1)
+                                       Index Cond: (normalized_handle = 'marcorossitljdrbck69'::text)
+                                       Buffers: shared hit=1
+                                 ->  Bitmap Index Scan on account_email_handle_trgm_idx  (cost=0.00..34.66 rows=2 width=0) (actual time=1.487..1.488 rows=14 loops=1)
+                                       Index Cond: (normalized_handle % 'marcorossitljdrbck69'::text)
+                                       Buffers: shared hit=44
+                                 ->  Bitmap Index Scan on account_email_stem_idx  (cost=0.00..1.26 rows=2 width=0) (actual time=0.012..0.012 rows=2 loops=1)
+                                       Index Cond: (alphabetic_stem = 'marcorossitljdrbck'::text)
+                                       Buffers: shared hit=1
+                                 ->  Bitmap Index Scan on account_email_stem_trgm_idx  (cost=0.00..31.61 rows=3 width=0) (actual time=0.096..0.096 rows=23 loops=1)
+                                       Index Cond: (alphabetic_stem % 'marcorossitljdrbck'::text)
+                                       Buffers: shared hit=40
+                                 ->  Bitmap Index Scan on account_email_token_key_idx  (cost=0.00..1.26 rows=2 width=0) (actual time=0.006..0.006 rows=2 loops=1)
+                                       Index Cond: (token_key = 'marco|rossitljdrbck'::text)
+                                       Buffers: shared hit=1
+ Planning:
+   Buffers: shared hit=4
+ Planning Time: 1.041 ms
+ Execution Time: 1.910 ms
+(43 rows)
+

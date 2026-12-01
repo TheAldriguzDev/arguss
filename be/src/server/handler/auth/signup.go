@@ -3,8 +3,10 @@ package auth
 import (
 	"argus_be/src/database"
 	accountDAO "argus_be/src/database/DAO/account"
+	emailDAO "argus_be/src/database/DAO/email"
 	observationDAO "argus_be/src/database/DAO/observation"
 	"argus_be/src/database/models"
+	"argus_be/src/signals/email"
 	"context"
 	"errors"
 	"fmt"
@@ -13,6 +15,7 @@ import (
 
 	"github.com/go-playground/validator/v10"
 	"github.com/gofiber/fiber/v2"
+	"github.com/google/uuid"
 	"golang.org/x/crypto/bcrypt"
 	"gorm.io/gorm"
 )
@@ -90,7 +93,15 @@ func Signup(c *fiber.Ctx) error {
 		return fmt.Errorf("an error occured while validating the payload")
 	}
 
-	// 3. Hash the password before storing it.
+	// 3. Extract the email features used for correlation. The address used
+	// for authentication is never modified, and neither a disposable domain
+	// nor a canonical email shared with other accounts rejects the signup.
+	features, err := email.Extract(payload.Email)
+	if err != nil {
+		return fiber.NewError(fiber.StatusBadRequest, "Invalid payload")
+	}
+
+	// 4. Hash the password before storing it.
 	passwordHash, err := bcrypt.GenerateFromPassword(
 		[]byte(payload.Password),
 		bcrypt.DefaultCost,
@@ -99,14 +110,14 @@ func Signup(c *fiber.Ctx) error {
 		return fmt.Errorf("hash password: %w", err)
 	}
 
-	// 4. Convert the optional phone number into a nullable field.
+	// 5. Convert the optional phone number into a nullable field.
 	var phoneNumber *string
 
 	if payload.PhoneNumber != "" {
 		phoneNumber = &payload.PhoneNumber
 	}
 
-	// 5. Prepare the account model.
+	// 6. Prepare the account model.
 	// Role and Status are assigned by the server, never by the client.
 	account := models.Account{
 		FirstName:    payload.FirstName,
@@ -119,30 +130,40 @@ func Signup(c *fiber.Ctx) error {
 		Status:       "active",
 	}
 
-	// 6. Save the account and its signup observation to Supabase using GORM.
-	// A single transaction ensures that no account exists without the
-	// browser identifiers observed when it was created.
+	// 7. Save the account, its email features and its signup observation to
+	// Supabase using GORM, in a single transaction.
 	ctx, cancel := context.WithTimeout(
 		c.UserContext(),
 		5*time.Second,
 	)
 	defer cancel()
 
+	observation := newObservation(c, uuid.Nil, "signup")
 	err = database.DB.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
-		if err := accountDAO.CreateAccount(tx, &account); err != nil {
-			return err
-		}
-
-		return observationDAO.CreateObservation(
-			tx,
-			newObservation(c, account.ID, "signup"),
-		)
+		return persistSignup(tx, &account, features, observation)
 	})
 
 	if err != nil {
 		return fmt.Errorf("An error occured while creating the account: %w", err)
 	}
 
-	// 7. Generate the JWT, set the cookie and return the account.
+	// 8. Generate the JWT, set the cookie and return the account.
 	return createSession(c, &account, fiber.StatusCreated)
+}
+
+// persistSignup creates the account, then its email features and its signup
+// observation, both assigned to the new account ID. Run inside a transaction,
+// a failure of any write rolls back the whole signup: no account exists
+// without its email features and browser identifiers.
+func persistSignup(tx *gorm.DB, account *models.Account, features email.Features, observation *models.Observation) error {
+	if err := accountDAO.CreateAccount(tx, account); err != nil {
+		return err
+	}
+
+	if err := emailDAO.CreateEmailFeatures(tx, emailDAO.FromFeatures(account.ID, features)); err != nil {
+		return err
+	}
+
+	observation.AccountID = account.ID
+	return observationDAO.CreateObservation(tx, observation)
 }

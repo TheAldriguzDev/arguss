@@ -1,6 +1,7 @@
 package detection
 
 import (
+	"slices"
 	"sort"
 
 	"argus_be/src/database/models"
@@ -14,16 +15,23 @@ const (
 	// only, 2 = also accounts linked through one intermediate account.
 	MaxCorrelationDepth = 2
 	// Linked accounts (direct and indirect) after which the exploration stops
-	// adding indirect accounts. Direct accounts are always all reported.
+	// adding indirect accounts. Depth-1 accounts (browser or canonical email)
+	// are always all reported.
 	MaxLinkedAccounts = 100
-	// Identifiers (device cookie or local storage IDs) looked up beyond those
-	// of the current observation, over the whole exploration.
+	// Identifiers (device cookie IDs, local storage IDs and canonical emails)
+	// looked up beyond those of the current request, over the whole
+	// exploration.
 	MaxIdentifierLookups = 100
-	// Database queries added by the exploration. Each level beyond the direct
-	// one costs exactly two batch queries (observations of the frontier
-	// accounts, then observations matching their identifiers).
-	MaxGraphQueries = 2 * (MaxCorrelationDepth - 1)
+	// Database queries added by the exploration. Each level beyond the first
+	// costs at most two batch queries per signal family: browser (observations
+	// of the frontier accounts, then observations matching their identifiers)
+	// and canonical email (canonical emails of the frontier accounts, then
+	// accounts with those canonical emails).
+	MaxGraphQueries = queriesPerFamily * 2 * (MaxCorrelationDepth - 1)
 )
+
+// Batch queries per signal family and level.
+const queriesPerFamily = 2
 
 // Reasons why an exploration stopped before reaching MaxCorrelationDepth.
 const (
@@ -32,24 +40,49 @@ const (
 	TruncatedByQueries           = "max_graph_queries"
 )
 
-// GraphLookup retrieves the historical observations needed to expand the
-// account graph. The application layer implements it with the database, so
-// the engine stays independent of it.
+// GraphLookup retrieves the historical data needed to expand the account
+// graph. The application layer implements it with the database, so the engine
+// stays independent of it. The canonical email functions are optional: when
+// either is nil, only browser identifiers are graph edges.
 type GraphLookup struct {
 	// ObservationsByAccounts returns every observation of the given accounts.
 	ObservationsByAccounts func(accountIDs []uuid.UUID) ([]models.Observation, error)
 	// ObservationsByIdentifiers returns every observation whose device cookie
 	// ID or local storage ID is one of the given ones.
 	ObservationsByIdentifiers func(deviceCookieIDs, localStorageIDs []uuid.UUID) ([]models.Observation, error)
+	// EmailsByAccounts returns the email features of the given accounts; only
+	// AccountID and CanonicalEmail are used.
+	EmailsByAccounts func(accountIDs []uuid.UUID) ([]models.AccountEmailFeature, error)
+	// AccountsByEmails returns the email features of every account whose
+	// canonical email is one of the given ones; only AccountID and
+	// CanonicalEmail are used.
+	AccountsByEmails func(canonicalEmails []string) ([]models.AccountEmailFeature, error)
+}
+
+// emailEdges reports whether exact canonical emails are graph edges.
+func (l GraphLookup) emailEdges() bool {
+	return l.EmailsByAccounts != nil && l.AccountsByEmails != nil
+}
+
+// EmailSeed is the email side of the exploration's first level: the current
+// account's canonical email ("" when unknown) and the output of
+// FindEmailLinkedAccounts. Only its exact canonical email matches become graph
+// nodes; weaker email evidence stays pairwise and is never expanded.
+type EmailSeed struct {
+	CanonicalEmail string
+	Linked         []LinkedAccount
 }
 
 // Exploration describes the cost and completeness of a graph exploration.
-// When Truncated is set, the linked accounts are not exhaustive.
+// IdentifierLookups counts every typed identifier looked up, canonical emails
+// included (also counted alone in CanonicalEmailLookups). When Truncated is
+// set, the linked accounts are not exhaustive.
 type Exploration struct {
-	Queries           int    `json:"queries"`
-	IdentifierLookups int    `json:"identifierLookups"`
-	Truncated         bool   `json:"truncated"`
-	TruncatedBy       string `json:"truncatedBy,omitempty"`
+	Queries               int    `json:"queries"`
+	IdentifierLookups     int    `json:"identifierLookups"`
+	CanonicalEmailLookups int    `json:"canonicalEmailLookups"`
+	Truncated             bool   `json:"truncated"`
+	TruncatedBy           string `json:"truncatedBy,omitempty"`
 }
 
 // limits bounds an exploration; tests use smaller ones.
@@ -59,12 +92,18 @@ type limits struct {
 
 var defaultLimits = limits{MaxCorrelationDepth, MaxLinkedAccounts, MaxIdentifierLookups, MaxGraphQueries}
 
-// identifier is a browser identifier with its kind, so equal cookie and local
-// storage UUIDs are never confused.
+// identifier is a typed graph identifier: a browser identifier (id) or a
+// canonical email (email), with its kind, so equal values of different kinds
+// are never confused.
 type identifier struct {
 	signal Signal
 	id     uuid.UUID
+	email  string
 }
+
+// candidates collects, per unvisited account, the frontier accounts (parents)
+// it shares identifiers with, and the signals of each edge.
+type candidates map[uuid.UUID]map[uuid.UUID]map[Signal]bool
 
 // explorer holds the state of one bounded breadth-first exploration.
 type explorer struct {
@@ -72,25 +111,31 @@ type explorer struct {
 	limits   limits
 	stats    Exploration
 	accounts map[uuid.UUID]LinkedAccount // visited accounts (zero value for the current one)
+	steps    map[uuid.UUID][]PathStep    // evidence of each step of a visited account's path
 	seen     map[identifier]bool         // identifiers already looked up
 	linked   []LinkedAccount
 }
 
 // ExploreLinkedAccounts returns the direct and indirect linked accounts of the
-// current observation. history holds the observations matching its
-// identifiers (as for FindLinkedAccounts): they give the direct accounts,
-// unchanged. Each following level, up to MaxCorrelationDepth, links the
-// accounts sharing an identifier with an account of the previous level.
-// Every account appears once, at its shortest depth, with one deterministic
-// path. The result is sorted by depth, then account ID, and never nil.
-func ExploreLinkedAccounts(current models.Observation, history []models.Observation, lookup GraphLookup) ([]LinkedAccount, Exploration, error) {
-	return explore(current, history, lookup, defaultLimits)
+// current observation. The first level holds the accounts sharing an
+// identifier of the current request (history holds the observations matching
+// them, as for FindLinkedAccounts: these direct accounts are unchanged) and
+// the accounts with the current account's exact canonical email (from
+// email.Linked, as CorrelationEmail accounts at depth 1 whose signals are
+// added by MergeLinkedAccounts). Each following level, up to
+// MaxCorrelationDepth, links the accounts sharing a browser identifier or the
+// canonical email of an account of the previous level. Weaker email links are
+// never expanded. Every account appears once, at its shortest depth, through
+// its strongest path (smallest intermediate ID on ties). The result is sorted
+// by depth, then account ID, and never nil.
+func ExploreLinkedAccounts(current models.Observation, history []models.Observation, email EmailSeed, lookup GraphLookup) ([]LinkedAccount, Exploration, error) {
+	return explore(current, history, email, lookup, defaultLimits)
 }
 
 // explore runs ExploreLinkedAccounts with the given limits.
-func explore(current models.Observation, history []models.Observation, lookup GraphLookup, lim limits) ([]LinkedAccount, Exploration, error) {
-	e := newExplorer(current, lookup, lim)
-	frontier := e.add(FindLinkedAccounts(current, history))
+func explore(current models.Observation, history []models.Observation, email EmailSeed, lookup GraphLookup, lim limits) ([]LinkedAccount, Exploration, error) {
+	e := newExplorer(current, email, lookup, lim)
+	frontier := e.add(e.firstLevel(current, history, email))
 
 	for depth := 2; depth <= lim.depth && len(frontier) > 0 && e.canExpand(); depth++ {
 		next, err := e.expand(frontier, depth)
@@ -104,18 +149,71 @@ func explore(current models.Observation, history []models.Observation, lookup Gr
 }
 
 // newExplorer marks the current account and identifiers as visited.
-func newExplorer(current models.Observation, lookup GraphLookup, lim limits) *explorer {
+func newExplorer(current models.Observation, email EmailSeed, lookup GraphLookup, lim limits) *explorer {
 	e := &explorer{
 		lookup:   lookup,
 		limits:   lim,
 		accounts: map[uuid.UUID]LinkedAccount{current.AccountID: {}},
+		steps:    map[uuid.UUID][]PathStep{},
 		seen:     map[identifier]bool{},
 		linked:   []LinkedAccount{},
 	}
 	for _, id := range identifiersOf(current) {
 		e.seen[id] = true
 	}
+	if email.CanonicalEmail != "" {
+		e.seen[emailIdentifier(email.CanonicalEmail)] = true
+	}
 	return e
+}
+
+// firstLevel returns the direct browser accounts of FindLinkedAccounts and the
+// exact canonical email matches, one entry per account, sorted by account ID.
+// An account matching both stays a direct browser account; its first step
+// carries both families. Canonical matches are used only when email edges are
+// enabled.
+func (e *explorer) firstLevel(current models.Observation, history []models.Observation, email EmailSeed) []LinkedAccount {
+	direct := FindLinkedAccounts(current, history)
+	canonical := map[uuid.UUID]bool{}
+	if e.lookup.emailEdges() {
+		for _, account := range email.Linked {
+			if hasCanonicalEmail(account) && account.AccountID != current.AccountID {
+				canonical[account.AccountID] = true
+			}
+		}
+	}
+
+	level := make([]LinkedAccount, 0, len(direct)+len(canonical))
+	for _, account := range direct {
+		signals := append([]Signal{}, account.MatchingSignals...)
+		if canonical[account.AccountID] {
+			signals = append(signals, SignalCanonicalEmail)
+			delete(canonical, account.AccountID)
+		}
+		e.steps[account.AccountID] = []PathStep{newStep(current.AccountID, account.AccountID, signals)}
+		level = append(level, account)
+	}
+	for _, accountID := range sortedIDs(canonical) {
+		e.steps[accountID] = []PathStep{newStep(current.AccountID, accountID, []Signal{SignalCanonicalEmail})}
+		level = append(level, LinkedAccount{
+			AccountID:       accountID,
+			CorrelationType: CorrelationEmail,
+			Depth:           1,
+			MatchingSignals: []Signal{},
+			Path:            []uuid.UUID{current.AccountID, accountID},
+		})
+	}
+
+	sort.SliceStable(level, func(i, j int) bool {
+		return level[i].AccountID.String() < level[j].AccountID.String()
+	})
+	return level
+}
+
+// hasCanonicalEmail reports whether the account's email evidence includes an
+// exact canonical email match.
+func hasCanonicalEmail(account LinkedAccount) bool {
+	return account.EmailEvidence != nil && slices.Contains(account.EmailEvidence.Signals, SignalCanonicalEmail)
 }
 
 // add records new linked accounts and returns them as the next frontier.
@@ -127,6 +225,14 @@ func (e *explorer) add(accounts []LinkedAccount) []LinkedAccount {
 	return accounts
 }
 
+// levelQueries is the maximum number of queries of one level.
+func (e *explorer) levelQueries() int {
+	if e.lookup.emailEdges() {
+		return 2 * queriesPerFamily
+	}
+	return queriesPerFamily
+}
+
 // canExpand reports whether another level fits the account and query
 // limits, recording the truncation otherwise.
 func (e *explorer) canExpand() bool {
@@ -134,7 +240,7 @@ func (e *explorer) canExpand() bool {
 		e.truncate(TruncatedByLinkedAccounts)
 		return false
 	}
-	if e.stats.Queries+2 > e.limits.queries {
+	if e.stats.Queries+e.levelQueries() > e.limits.queries {
 		e.truncate(TruncatedByQueries)
 		return false
 	}
@@ -148,48 +254,112 @@ func (e *explorer) truncate(reason string) {
 	}
 }
 
-// expand links the unvisited accounts sharing a new identifier with the
-// frontier accounts, at the given depth, and returns them.
+// expand links the unvisited accounts sharing a new browser identifier or
+// canonical email with the frontier accounts, at the given depth, and returns
+// them. Browser identifiers are looked up first, so they come first in the
+// identifier budget.
 func (e *explorer) expand(frontier []LinkedAccount, depth int) ([]LinkedAccount, error) {
+	found := candidates{}
+	if err := e.expandBrowser(frontier, found); err != nil {
+		return nil, err
+	}
+	if e.lookup.emailEdges() {
+		if err := e.expandEmail(frontier, found); err != nil {
+			return nil, err
+		}
+	}
+	return e.add(e.link(found, depth)), nil
+}
+
+// expandBrowser adds the unvisited accounts sharing a new browser identifier
+// with the frontier accounts.
+func (e *explorer) expandBrowser(frontier []LinkedAccount, found candidates) error {
 	e.stats.Queries++
 	observations, err := e.lookup.ObservationsByAccounts(LinkedAccountIDs(frontier))
 	if err != nil {
-		return nil, err
+		return err
 	}
 
-	owners := e.newIdentifiers(observations)
-	if len(owners) == 0 {
-		return []LinkedAccount{}, nil
-	}
-
-	e.stats.Queries++
-	e.stats.IdentifierLookups += len(owners)
-	matches, err := e.lookup.ObservationsByIdentifiers(splitIdentifiers(owners))
-	if err != nil {
-		return nil, err
-	}
-
-	return e.add(e.link(matches, owners, depth)), nil
-}
-
-// newIdentifiers returns the identifiers of the frontier observations not
-// looked up yet, each with the frontier accounts that used it. They are
-// taken in a fixed order up to the identifier limit and marked as seen.
-func (e *explorer) newIdentifiers(observations []models.Observation) map[identifier][]uuid.UUID {
 	owners := map[identifier]map[uuid.UUID]bool{}
 	for _, o := range observations {
 		for _, id := range identifiersOf(o) {
-			if e.seen[id] {
-				continue
-			}
-			if owners[id] == nil {
-				owners[id] = map[uuid.UUID]bool{}
-			}
-			owners[id][o.AccountID] = true
+			addOwner(owners, id, o.AccountID)
 		}
 	}
+	selected := e.selectIdentifiers(owners)
+	if len(selected) == 0 {
+		return nil
+	}
 
-	keys := sortedIdentifiers(owners)
+	e.stats.Queries++
+	matches, err := e.lookup.ObservationsByIdentifiers(splitIdentifiers(selected))
+	if err != nil {
+		return err
+	}
+	for _, o := range matches {
+		if _, visited := e.accounts[o.AccountID]; visited {
+			continue
+		}
+		for _, id := range identifiersOf(o) {
+			for _, parent := range selected[id] {
+				found.add(o.AccountID, parent, id.signal)
+			}
+		}
+	}
+	return nil
+}
+
+// expandEmail adds the unvisited accounts sharing the exact canonical email
+// of a frontier account. Weaker email similarity is never looked up.
+func (e *explorer) expandEmail(frontier []LinkedAccount, found candidates) error {
+	e.stats.Queries++
+	features, err := e.lookup.EmailsByAccounts(LinkedAccountIDs(frontier))
+	if err != nil {
+		return err
+	}
+
+	owners := map[identifier]map[uuid.UUID]bool{}
+	for _, f := range features {
+		if f.CanonicalEmail != "" {
+			addOwner(owners, emailIdentifier(f.CanonicalEmail), f.AccountID)
+		}
+	}
+	selected := e.selectIdentifiers(owners)
+	if len(selected) == 0 {
+		return nil
+	}
+
+	emails := make([]string, 0, len(selected))
+	for _, id := range sortedIdentifiers(selected) {
+		emails = append(emails, id.email)
+	}
+	e.stats.Queries++
+	e.stats.CanonicalEmailLookups += len(emails)
+	matches, err := e.lookup.AccountsByEmails(emails)
+	if err != nil {
+		return err
+	}
+	for _, f := range matches {
+		if _, visited := e.accounts[f.AccountID]; visited {
+			continue
+		}
+		for _, parent := range selected[emailIdentifier(f.CanonicalEmail)] {
+			found.add(f.AccountID, parent, SignalCanonicalEmail)
+		}
+	}
+	return nil
+}
+
+// selectIdentifiers keeps the identifiers not looked up yet, each with the
+// frontier accounts that used it, in a fixed order up to the identifier limit,
+// and marks them as seen.
+func (e *explorer) selectIdentifiers(owners map[identifier]map[uuid.UUID]bool) map[identifier][]uuid.UUID {
+	keys := []identifier{}
+	for _, id := range sortedIdentifiers(owners) {
+		if !e.seen[id] {
+			keys = append(keys, id)
+		}
+	}
 	if budget := e.limits.identifiers - e.stats.IdentifierLookups; len(keys) > budget {
 		keys = keys[:max(budget, 0)]
 		e.truncate(TruncatedByIdentifierLookups)
@@ -200,36 +370,34 @@ func (e *explorer) newIdentifiers(observations []models.Observation) map[identif
 		e.seen[id] = true
 		selected[id] = sortedIDs(owners[id])
 	}
+	e.stats.IdentifierLookups += len(selected)
 	return selected
 }
 
-// link builds one indirect linked account per unvisited account sharing a
-// looked-up identifier, sorted by account ID, up to the account limit.
-// Among the frontier accounts sharing identifiers with it, the one with the
-// smallest ID is its parent, so the path is shortest and deterministic.
-func (e *explorer) link(matches []models.Observation, owners map[identifier][]uuid.UUID, depth int) []LinkedAccount {
-	edges := map[uuid.UUID]map[uuid.UUID]map[Signal]bool{} // account -> parent -> signals
-	for _, o := range matches {
-		if _, visited := e.accounts[o.AccountID]; visited {
-			continue
-		}
-		for _, id := range identifiersOf(o) {
-			for _, parent := range owners[id] {
-				addEdge(edges, o.AccountID, parent, id.signal)
-			}
-		}
-	}
-
+// link builds one indirect linked account per candidate, sorted by account
+// ID, up to the account limit. Among the frontier accounts it shares
+// identifiers with, the parent is the one giving the strongest path score;
+// ties go to the smallest ID, so the path is deterministic.
+func (e *explorer) link(found candidates, depth int) []LinkedAccount {
 	linked := []LinkedAccount{}
-	for _, accountID := range sortedIDs(edges) {
+	for _, accountID := range sortedIDs(found) {
 		if len(e.linked)+len(linked) >= e.limits.accounts {
 			e.truncate(TruncatedByLinkedAccounts)
 			break
 		}
-		parentID := sortedIDs(edges[accountID])[0]
-		signals := edges[accountID][parentID]
-		step := PathStep{parentID, accountID, orderedSignals(signals[SignalDeviceCookieID], signals[SignalLocalStorageID])}
-		linked = append(linked, indirectAccount(e.accounts[parentID], step, depth))
+		var best []PathStep
+		var bestParent uuid.UUID
+		bestScore := -1.0
+		for _, parentID := range sortedIDs(found[accountID]) {
+			step := newStep(parentID, accountID, stepSignals(found[accountID][parentID]))
+			evidence := append(append([]PathStep{}, e.steps[parentID]...), step)
+			if score := pathScore(evidence); score > bestScore {
+				best, bestParent, bestScore = evidence, parentID, score
+			}
+		}
+		account := indirectAccount(e.accounts[bestParent], best, depth)
+		e.steps[accountID] = best
+		linked = append(linked, account)
 	}
 	return linked
 }
@@ -237,24 +405,56 @@ func (e *explorer) link(matches []models.Observation, owners map[identifier][]uu
 // indirectAccount extends the parent's path with one step to a new account.
 // It shares no identifier with the current account, so it has no matching
 // signals of its own.
-func indirectAccount(parent LinkedAccount, step PathStep, depth int) LinkedAccount {
+func indirectAccount(parent LinkedAccount, evidence []PathStep, depth int) LinkedAccount {
+	accountID := evidence[len(evidence)-1].ToAccountID
 	return LinkedAccount{
-		AccountID:       step.ToAccountID,
+		AccountID:       accountID,
 		CorrelationType: CorrelationIndirect,
 		Depth:           depth,
 		MatchingSignals: []Signal{},
-		Path:            append(append([]uuid.UUID{}, parent.Path...), step.ToAccountID),
-		PathEvidence:    append(pathEvidence(parent), step),
+		Path:            append(append([]uuid.UUID{}, parent.Path...), accountID),
+		PathEvidence:    evidence,
+		PathScore:       roundScore(pathScore(evidence)),
 	}
 }
 
-// pathEvidence returns a copy of the evidence of each step of the account's
-// path. A direct account's single step is supported by its matching signals.
-func pathEvidence(account LinkedAccount) []PathStep {
-	if account.CorrelationType == CorrelationIndirect {
-		return append([]PathStep{}, account.PathEvidence...)
+// newStep builds a path step with its edge score.
+func newStep(from, to uuid.UUID, signals []Signal) PathStep {
+	return PathStep{FromAccountID: from, ToAccountID: to, MatchingSignals: signals, Score: edgeScore(signals)}
+}
+
+// stepSignals lists the signals of an edge in their fixed order: browser
+// identifiers, then the canonical email.
+func stepSignals(set map[Signal]bool) []Signal {
+	signals := orderedSignals(set[SignalDeviceCookieID], set[SignalLocalStorageID])
+	if set[SignalCanonicalEmail] {
+		signals = append(signals, SignalCanonicalEmail)
 	}
-	return []PathStep{{account.Path[0], account.AccountID, account.MatchingSignals}}
+	return signals
+}
+
+// emailIdentifier is the typed identifier of a canonical email.
+func emailIdentifier(canonical string) identifier {
+	return identifier{signal: SignalCanonicalEmail, email: canonical}
+}
+
+// addOwner records that an account used an identifier.
+func addOwner(owners map[identifier]map[uuid.UUID]bool, id identifier, accountID uuid.UUID) {
+	if owners[id] == nil {
+		owners[id] = map[uuid.UUID]bool{}
+	}
+	owners[id][accountID] = true
+}
+
+// add records that account and parent share an identifier of a kind.
+func (c candidates) add(account, parent uuid.UUID, signal Signal) {
+	if c[account] == nil {
+		c[account] = map[uuid.UUID]map[Signal]bool{}
+	}
+	if c[account][parent] == nil {
+		c[account][parent] = map[Signal]bool{}
+	}
+	c[account][parent][signal] = true
 }
 
 // identifiersOf returns the present, non-nil identifiers of an observation.
@@ -262,39 +462,30 @@ func pathEvidence(account LinkedAccount) []PathStep {
 func identifiersOf(o models.Observation) []identifier {
 	ids := []identifier{}
 	if o.DeviceCookieID != nil && *o.DeviceCookieID != uuid.Nil {
-		ids = append(ids, identifier{SignalDeviceCookieID, *o.DeviceCookieID})
+		ids = append(ids, identifier{signal: SignalDeviceCookieID, id: *o.DeviceCookieID})
 	}
 	if o.LocalStorageID != nil && *o.LocalStorageID != uuid.Nil {
-		ids = append(ids, identifier{SignalLocalStorageID, *o.LocalStorageID})
+		ids = append(ids, identifier{signal: SignalLocalStorageID, id: *o.LocalStorageID})
 	}
 	return ids
 }
 
-// splitIdentifiers separates the looked-up identifiers by kind, sorted.
+// splitIdentifiers separates the looked-up browser identifiers by kind, sorted.
 func splitIdentifiers(owners map[identifier][]uuid.UUID) (devices, locals []uuid.UUID) {
 	devices, locals = []uuid.UUID{}, []uuid.UUID{}
 	for _, id := range sortedIdentifiers(owners) {
-		if id.signal == SignalDeviceCookieID {
+		switch id.signal {
+		case SignalDeviceCookieID:
 			devices = append(devices, id.id)
-		} else {
+		case SignalLocalStorageID:
 			locals = append(locals, id.id)
 		}
 	}
 	return devices, locals
 }
 
-// addEdge records that account and parent share an identifier of a kind.
-func addEdge(edges map[uuid.UUID]map[uuid.UUID]map[Signal]bool, account, parent uuid.UUID, signal Signal) {
-	if edges[account] == nil {
-		edges[account] = map[uuid.UUID]map[Signal]bool{}
-	}
-	if edges[account][parent] == nil {
-		edges[account][parent] = map[Signal]bool{}
-	}
-	edges[account][parent][signal] = true
-}
-
-// sortedIdentifiers returns the keys sorted by kind (cookie first), then ID.
+// sortedIdentifiers returns the keys sorted by kind (canonical email, cookie,
+// local storage), then value.
 func sortedIdentifiers[V any](set map[identifier]V) []identifier {
 	keys := make([]identifier, 0, len(set))
 	for id := range set {
@@ -304,7 +495,10 @@ func sortedIdentifiers[V any](set map[identifier]V) []identifier {
 		if keys[i].signal != keys[j].signal {
 			return keys[i].signal < keys[j].signal
 		}
-		return keys[i].id.String() < keys[j].id.String()
+		if keys[i].id != keys[j].id {
+			return keys[i].id.String() < keys[j].id.String()
+		}
+		return keys[i].email < keys[j].email
 	})
 	return keys
 }

@@ -30,18 +30,24 @@ func HasApprovedRedemption(tx *gorm.DB, accountID uuid.UUID, promotionID uuid.UU
 	return count > 0, nil
 }
 
-// GetApprovedRedemptionsByAccounts returns the approved redemptions of the
-// promotion obtained by any of the given accounts.
-// An empty account list returns an empty slice without querying the database.
-func GetApprovedRedemptionsByAccounts(tx *gorm.DB, accountIDs []uuid.UUID, promotionID uuid.UUID) ([]models.Redemption, error) {
+// GetRedemptionStatusesByAccounts returns one row per distinct account and
+// status among the redemptions of the promotion attempted by the given
+// accounts (approved, pending_review or denied), ordered by account ID and
+// status. Only AccountID, PromotionID and Status are set: repeated attempts
+// collapse into one row, so they can never add weight. Batch query: one query
+// for every linked account. An empty account list returns an empty slice
+// without querying the database.
+func GetRedemptionStatusesByAccounts(tx *gorm.DB, accountIDs []uuid.UUID, promotionID uuid.UUID) ([]models.Redemption, error) {
 	redemptions := []models.Redemption{}
 
 	if len(accountIDs) == 0 {
 		return redemptions, nil
 	}
 
-	err := tx.Where("account_id IN ? AND promotion_id = ? AND status = ?", accountIDs, promotionID, approvedStatus).
-		Order("created_at").
+	err := tx.Model(&models.Redemption{}).
+		Distinct("account_id", "promotion_id", "status").
+		Where("account_id IN ? AND promotion_id = ?", accountIDs, promotionID).
+		Order("account_id, status").
 		Find(&redemptions).Error
 	if err != nil {
 		return nil, err

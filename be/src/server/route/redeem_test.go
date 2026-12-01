@@ -306,7 +306,8 @@ func TestRedeemPersistsAssessment(t *testing.T) {
 				return
 			}
 			wantLinked := []detection.LinkedAccount{{AccountID: a.ID, CorrelationType: detection.CorrelationDirect,
-				Depth: 1, MatchingSignals: tc.wantSignals, Path: []uuid.UUID{b.ID, a.ID}}}
+				Depth: 1, MatchingSignals: tc.wantSignals, Path: []uuid.UUID{b.ID, a.ID}, CorrelationScore: tc.wantScore,
+				PreviousRedemptionStatus: detection.StatusApproved, StatusWeight: 1, RiskContribution: tc.wantScore}}
 			if !equalJSON(t, linked, wantLinked) {
 				t.Fatalf("linked %s", r.PotentialLinkedAccounts)
 			}
@@ -365,13 +366,19 @@ func TestRedeemIndirectCorrelation(t *testing.T) {
 				t.Fatalf("response %+v, stored score=%d status=%s", res, r.RiskScore, r.Status)
 			}
 			reasons, linked := decodeAssessment(t, r)
+			aStatus, aWeight, aContribution := detection.StatusNone, 0.0, 0
+			if tc.aRedeems {
+				aStatus, aWeight, aContribution = detection.StatusApproved, 1, detection.BothSignalsScore
+			}
 			wantLinked := []detection.LinkedAccount{
-				{AccountID: a.ID, CorrelationType: detection.CorrelationDirect, Depth: 1, MatchingSignals: both, Path: []uuid.UUID{c.ID, a.ID}},
+				{AccountID: a.ID, CorrelationType: detection.CorrelationDirect, Depth: 1, MatchingSignals: both, Path: []uuid.UUID{c.ID, a.ID},
+					CorrelationScore: detection.BothSignalsScore, PreviousRedemptionStatus: aStatus, StatusWeight: aWeight, RiskContribution: aContribution},
 				{AccountID: b.ID, CorrelationType: detection.CorrelationIndirect, Depth: 2, MatchingSignals: []detection.Signal{},
 					Path: []uuid.UUID{c.ID, a.ID, b.ID}, PathEvidence: []detection.PathStep{
-						{FromAccountID: c.ID, ToAccountID: a.ID, MatchingSignals: both},
-						{FromAccountID: a.ID, ToAccountID: b.ID, MatchingSignals: both},
-					}},
+						{FromAccountID: c.ID, ToAccountID: a.ID, MatchingSignals: both, Score: detection.BothSignalsScore},
+						{FromAccountID: a.ID, ToAccountID: b.ID, MatchingSignals: both, Score: detection.BothSignalsScore},
+					}, PathScore: detection.IndirectLinkScore, CorrelationScore: detection.IndirectLinkScore,
+					PreviousRedemptionStatus: detection.StatusApproved, StatusWeight: 1, RiskContribution: detection.IndirectLinkScore},
 			}
 			if !equalJSON(t, linked, wantLinked) {
 				t.Fatalf("linked %s", r.PotentialLinkedAccounts)

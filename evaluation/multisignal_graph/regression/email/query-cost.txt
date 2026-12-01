@@ -1,0 +1,14 @@
+matched attempts: 33; graph queries changed in 9
+attempt | queries before -> after | graph ms before -> after | latency ms before -> after
+A|B#1 | 0 -> 3 | 0 -> 196 | 1038 -> 1104
+B|B#1 | 0 -> 3 | 0 -> 207 | 1042 -> 1027
+C|B#1 | 0 -> 3 | 0 -> 204 | 1219 -> 1029
+D|B#1 | 0 -> 3 | 0 -> 198 | 1160 -> 1027
+L|B#1 | 0 -> 3 | 0 -> 200 | 1040 -> 1015
+M|B#1 | 1 -> 2 | 59 -> 126 | 1111 -> 938
+N|C#1 | 1 -> 3 | 139 -> 189 | 1072 -> 1041
+O|B#1 | 1 -> 3 | 216 -> 219 | 1152 -> 1052
+O|C#1 | 2 -> 4 | 1018 -> 265 | 2107 -> 1045
+changed (9): mean added graph queries 2.44, graph ms 159 -> 201, latency ms 1216 -> 1031
+unchanged (24): mean added graph queries 0.00, graph ms 0 -> 0, latency ms 962 -> 725
+all (33): mean added graph queries 0.67, graph ms 43 -> 55, latency ms 1031 -> 809

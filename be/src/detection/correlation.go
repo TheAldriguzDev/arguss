@@ -11,15 +11,16 @@ import (
 // Signal names a browser identifier shared by two accounts.
 type Signal string
 
-// Matching signals, always reported in this order.
+// Browser matching signals, always reported in this order (email signals,
+// in email.go, follow them).
 const (
 	SignalDeviceCookieID Signal = "device_cookie_id"
 	SignalLocalStorageID Signal = "local_storage_id"
 )
 
-// CorrelationType tells whether a linked account shares identifiers with the
-// current account (direct) or is reached through other linked accounts
-// (indirect).
+// CorrelationType tells whether a linked account shares browser identifiers
+// with the current account (direct), is reached through other linked accounts
+// (indirect), or is linked by email evidence only (email).
 type CorrelationType string
 
 // Correlation types.
@@ -31,26 +32,42 @@ const (
 // LinkedAccount is an account potentially operated by the same person as the
 // current one, with the evidence that links them.
 //
-// MatchingSignals are the identifiers shared directly with the current
-// account, so they are always empty for indirect accounts. Path goes from the
-// current account to this one; PathEvidence explains each of its steps and
+// MatchingSignals are the signals shared directly with the current account:
+// browser identifiers, then email signals. Indirect accounts share no browser
+// identifier, so theirs are only email signals, if any. Path goes from the
+// current account to this one through the account graph, whose edges are
+// browser identifiers and exact canonical emails (empty for accounts linked
+// only by weaker email evidence); PathEvidence explains each of its steps and
 // is set only for indirect accounts (a direct path has one step, whose
-// evidence is MatchingSignals).
+// evidence is the MatchingSignals). PathScore is the indirect correlation
+// strength of the path. EmailEvidence is set when the emails match.
+//
+// CorrelationScore (strongest applicable evidence), PreviousRedemptionStatus,
+// StatusWeight and RiskContribution are set by AssessRedemption: the
+// correlation is kept separate from the promotion abuse risk it adds.
 type LinkedAccount struct {
-	AccountID       uuid.UUID       `json:"accountId"`
-	CorrelationType CorrelationType `json:"correlationType"`
-	Depth           int             `json:"depth"`
-	MatchingSignals []Signal        `json:"matchingSignals"`
-	Path            []uuid.UUID     `json:"path"`
-	PathEvidence    []PathStep      `json:"pathEvidence,omitempty"`
+	AccountID                uuid.UUID       `json:"accountId"`
+	CorrelationType          CorrelationType `json:"correlationType"`
+	Depth                    int             `json:"depth"`
+	MatchingSignals          []Signal        `json:"matchingSignals"`
+	Path                     []uuid.UUID     `json:"path"`
+	PathEvidence             []PathStep      `json:"pathEvidence,omitempty"`
+	PathScore                int             `json:"pathScore,omitempty"`
+	EmailEvidence            *EmailEvidence  `json:"emailEvidence,omitempty"`
+	CorrelationScore         int             `json:"correlationScore,omitempty"`
+	PreviousRedemptionStatus string          `json:"previousRedemptionStatus,omitempty"`
+	StatusWeight             float64         `json:"statusWeight"`
+	RiskContribution         int             `json:"riskContribution"`
 }
 
-// PathStep is one edge of a correlation path: two accounts sharing
-// identifiers.
+// PathStep is one edge of a correlation path: two accounts sharing browser
+// identifiers or an exact canonical email, with the edge's correlation
+// strength (its strongest signal family, never a sum).
 type PathStep struct {
 	FromAccountID   uuid.UUID `json:"fromAccountId"`
 	ToAccountID     uuid.UUID `json:"toAccountId"`
 	MatchingSignals []Signal  `json:"matchingSignals"`
+	Score           int       `json:"score"`
 }
 
 // FindLinkedAccounts returns the accounts, other than the current one, that

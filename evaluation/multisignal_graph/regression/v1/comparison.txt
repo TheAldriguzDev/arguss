@@ -1,0 +1,5 @@
+DIFF C|C/B|1 ui_badges_consistent: "true" -> "false"
+DIFF D|D/B|1 ui_badges_consistent: "true" -> "false"
+DIFF E|E/B|1 ui_badges_consistent: "true" -> "false"
+rows: original 12, rerun 12; compared columns: expected_status observed_status expected_risk_score observed_risk_score expected_linked observed_linked expected_reasons observed_reasons ui_badges_consistent api_matches_db ui_matches_db functional_result detection_result
+differences: 3

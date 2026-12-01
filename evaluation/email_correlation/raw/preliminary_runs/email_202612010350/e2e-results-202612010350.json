@@ -1,0 +1,3765 @@
+{
+  "A": {
+    "run": "202612010350",
+    "startedAt": "2026-12-01T03:50:29.509Z",
+    "expect": {
+      "status": "pending_review",
+      "score": 95,
+      "evidence": "canonical_email_match"
+    },
+    "ids": [
+      {
+        "account": "A",
+        "browser": "browser1",
+        "device": "93c67dc2-f8cd-4d43-bed5-78c6e3f722eb",
+        "local": "a9a6ef3d-df18-41f5-adf6-0b13babcece7"
+      },
+      {
+        "account": "B",
+        "browser": "browser2",
+        "device": "2621841c-3962-4ac3-8f8f-e007ad0a3f31",
+        "local": "f1de7ee1-09fd-4e0a-bd4c-2a208e6e5b06"
+      }
+    ],
+    "redeem": {
+      "A#1": {
+        "browser": "browser1",
+        "ui": {
+          "bannerKind": "ok",
+          "bannerTitle": "No suspicious activity found",
+          "bannerText": "Promotion successfully redeemed.",
+          "detectionShown": true,
+          "riskScore": 0,
+          "riskLevel": "Low risk: below the review threshold (80).",
+          "linkedEmpty": "No correlated accounts found.",
+          "truncationNote": null,
+          "linked": [],
+          "reasonsEmpty": "No promotion abuse detected.",
+          "reasons": [],
+          "email": {
+            "flag": "Not a known disposable provider",
+            "facts": [
+              [
+                "Canonical email",
+                "marcoppvdi@gmail.com"
+              ],
+              [
+                "Handle",
+                "mar.coppvdi"
+              ],
+              [
+                "Normalized handle",
+                "marcoppvdi"
+              ],
+              [
+                "Alphabetic stem",
+                "marcoppvdi"
+              ],
+              [
+                "Tokens",
+                "mar, coppvdi"
+              ],
+              [
+                "Numbers",
+                "—"
+              ],
+              [
+                "Token key",
+                "coppvdi|mar"
+              ]
+            ],
+            "summary": "0 candidate account(s) retrieved by email, 0 linked (138.532 ms)."
+          },
+          "screenshot": {
+            "file": "screenshots/A-A-1.png",
+            "height": 962
+          }
+        },
+        "requests": 1,
+        "response": {
+          "status": 201,
+          "body": "{\"redemptionId\":\"f0fdf7e8-1fba-4890-b26d-b67a22775d12\",\"code\":\"WELCOME20\",\"status\":\"approved\",\"detection\":{\"riskScore\":0,\"reasons\":[],\"potentialLinkedAccounts\":[],\"exploration\":{\"queries\":0,\"identifierLookups\":0,\"truncated\":false,\"elapsedMs\":0.065},\"email\":{\"features\":{\"isDisposable\":false,\"canonicalEmail\":\"marcoppvdi@gmail.com\",\"domain\":\"gmail.com\",\"handle\":\"mar.coppvdi\",\"normalizedHandle\":\"marcoppvdi\",\"alphabeticStem\":\"marcoppvdi\",\"alphabeticTokens\":[\"mar\",\"coppvdi\"],\"numericTokens\":[],\"tokenKey\":\"coppvdi|mar\"},\"retrieval\":{\"featuresMissing\":false,\"candidates\":0,\"linked\":0,\"truncated\":false,\"limit\":50,\"elapsedMs\":138.532}}}}",
+          "latencyMs": 925
+        }
+      },
+      "B#1": {
+        "browser": "browser2",
+        "ui": {
+          "bannerKind": "warn",
+          "bannerTitle": "Possible promotion abuse",
+          "bannerText": "Your redemption is pending review.",
+          "detectionShown": true,
+          "riskScore": 95,
+          "riskLevel": "High risk: at or above the review threshold (80).",
+          "linkedEmpty": null,
+          "truncationNote": null,
+          "linked": [
+            {
+              "email": "mar.coppvdi@gmail.com",
+              "id": "d4f4645d-b2ed-4797-a7b6-153319d0cf29",
+              "correlation": "Email only",
+              "strength": "Strength 95 / 100",
+              "families": [
+                "Email"
+              ],
+              "emailEvidence": "EmailCanonical emailEmail handleEmail stemSimilarity: handle 1 · stem 1Same canonical email address once the provider's aliases (Gmail dots, plus suffixes) are removed. (email score 95)",
+              "signals": [
+                "Canonical email",
+                "Email handle",
+                "Email stem"
+              ],
+              "path": null,
+              "steps": [],
+              "promotion": "Already redeemed"
+            }
+          ],
+          "reasonsEmpty": null,
+          "reasons": [
+            {
+              "label": "Email-linked account already redeemed",
+              "code": "email_linked_account_previous_redemption",
+              "description": "An account with a matching or similar email address has already redeemed this promotion.",
+              "matched": {
+                "email": "mar.coppvdi@gmail.com",
+                "id": "d4f4645d-b2ed-4797-a7b6-153319d0cf29"
+              },
+              "signals": [
+                "Canonical email",
+                "Email handle",
+                "Email stem"
+              ],
+              "path": null,
+              "facts": [
+                [
+                  "Matched account",
+                  "mar.coppvdi@gmail.comID d4f4645d…"
+                ],
+                [
+                  "Matching signals",
+                  "Canonical emailEmail handleEmail stem"
+                ],
+                [
+                  "Email evidence",
+                  "Similarity: handle 1 · stem 1Same canonical email address once the provider's aliases (Gmail dots, plus suffixes) are removed. (email score 95)"
+                ],
+                [
+                  "Correlation score",
+                  "95 / 100"
+                ]
+              ]
+            }
+          ],
+          "email": {
+            "flag": "Not a known disposable provider",
+            "facts": [
+              [
+                "Canonical email",
+                "marcoppvdi@gmail.com"
+              ],
+              [
+                "Handle",
+                "marcoppvdi"
+              ],
+              [
+                "Normalized handle",
+                "marcoppvdi"
+              ],
+              [
+                "Alphabetic stem",
+                "marcoppvdi"
+              ],
+              [
+                "Tokens",
+                "marcoppvdi"
+              ],
+              [
+                "Numbers",
+                "—"
+              ],
+              [
+                "Token key",
+                "marcoppvdi"
+              ]
+            ],
+            "summary": "1 candidate account(s) retrieved by email, 1 linked (239.101 ms)."
+          },
+          "screenshot": {
+            "file": "screenshots/A-B-1.png",
+            "height": 1398
+          }
+        },
+        "requests": 1,
+        "response": {
+          "status": 201,
+          "body": "{\"redemptionId\":\"27303070-44e7-41cd-a1ca-8b6d809c967f\",\"code\":\"WELCOME20\",\"status\":\"pending_review\",\"detection\":{\"riskScore\":95,\"reasons\":[{\"code\":\"email_linked_account_previous_redemption\",\"description\":\"An account with a matching or similar email address has already redeemed this promotion.\",\"matchedAccountId\":\"d4f4645d-b2ed-4797-a7b6-153319d0cf29\",\"matchingSignals\":[\"canonical_email_match\",\"email_handle_match\",\"email_stem_match\"],\"score\":95,\"emailEvidence\":{\"signals\":[\"canonical_email_match\",\"email_handle_match\",\"email_stem_match\"],\"handleSimilarity\":1,\"stemSimilarity\":1,\"score\":95,\"explanation\":\"Same canonical email address once the provider's aliases (Gmail dots, plus suffixes) are removed.\"}}],\"potentialLinkedAccounts\":[{\"accountId\":\"d4f4645d-b2ed-4797-a7b6-153319d0cf29\",\"correlationType\":\"email\",\"depth\":0,\"matchingSignals\":[\"canonical_email_match\",\"email_handle_match\",\"email_stem_match\"],\"path\":[],\"emailEvidence\":{\"signals\":[\"canonical_email_match\",\"email_handle_match\",\"email_stem_match\"],\"handleSimilarity\":1,\"stemSimilarity\":1,\"score\":95,\"explanation\":\"Same canonical email address once the provider's aliases (Gmail dots, plus suffixes) are removed.\"},\"correlationScore\":95,\"email\":\"mar.coppvdi@gmail.com\"}],\"exploration\":{\"queries\":0,\"identifierLookups\":0,\"truncated\":false,\"elapsedMs\":0.043},\"email\":{\"features\":{\"isDisposable\":false,\"canonicalEmail\":\"marcoppvdi@gmail.com\",\"domain\":\"gmail.com\",\"handle\":\"marcoppvdi\",\"normalizedHandle\":\"marcoppvdi\",\"alphabeticStem\":\"marcoppvdi\",\"alphabeticTokens\":[\"marcoppvdi\"],\"numericTokens\":[],\"tokenKey\":\"marcoppvdi\"},\"retrieval\":{\"featuresMissing\":false,\"candidates\":1,\"linked\":1,\"truncated\":false,\"limit\":50,\"elapsedMs\":239.101}}}}",
+          "latencyMs": 1029
+        }
+      }
+    },
+    "browser": "Chrome/158.0.8127.37",
+    "emails": {
+      "A": "mar.coppvdi@gmail.com",
+      "B": "marcoppvdi@gmail.com"
+    },
+    "ok": true
+  },
+  "B": {
+    "run": "202612010350",
+    "startedAt": "2026-12-01T03:50:37.252Z",
+    "expect": {
+      "status": "pending_review",
+      "score": 95,
+      "evidence": "canonical_email_match"
+    },
+    "ids": [
+      {
+        "account": "A",
+        "browser": "browser1",
+        "device": "1f942299-15de-4428-a085-39b6ba71841d",
+        "local": "8bc3511d-1ae0-4c6d-90a0-2df479eb0372"
+      },
+      {
+        "account": "B",
+        "browser": "browser2",
+        "device": "d898b7ef-7318-4ab5-98b5-bfff1399b816",
+        "local": "69fa88d0-4a07-4c80-b314-25d2eb8e5cdc"
+      }
+    ],
+    "redeem": {
+      "A#1": {
+        "browser": "browser1",
+        "ui": {
+          "bannerKind": "ok",
+          "bannerTitle": "No suspicious activity found",
+          "bannerText": "Promotion successfully redeemed.",
+          "detectionShown": true,
+          "riskScore": 0,
+          "riskLevel": "Low risk: below the review threshold (80).",
+          "linkedEmpty": "No correlated accounts found.",
+          "truncationNote": null,
+          "linked": [],
+          "reasonsEmpty": "No promotion abuse detected.",
+          "reasons": [],
+          "email": {
+            "flag": "Not a known disposable provider",
+            "facts": [
+              [
+                "Canonical email",
+                "marcoyiveo@gmail.com"
+              ],
+              [
+                "Handle",
+                "marcoyiveo"
+              ],
+              [
+                "Normalized handle",
+                "marcoyiveo"
+              ],
+              [
+                "Alphabetic stem",
+                "marcoyiveo"
+              ],
+              [
+                "Tokens",
+                "marcoyiveo"
+              ],
+              [
+                "Numbers",
+                "—"
+              ],
+              [
+                "Token key",
+                "marcoyiveo"
+              ]
+            ],
+            "summary": "0 candidate account(s) retrieved by email, 0 linked (141.185 ms)."
+          },
+          "screenshot": {
+            "file": "screenshots/B-A-1.png",
+            "height": 962
+          }
+        },
+        "requests": 1,
+        "response": {
+          "status": 201,
+          "body": "{\"redemptionId\":\"168276a1-8b09-4126-a232-261cb463ddc8\",\"code\":\"WELCOME20\",\"status\":\"approved\",\"detection\":{\"riskScore\":0,\"reasons\":[],\"potentialLinkedAccounts\":[],\"exploration\":{\"queries\":0,\"identifierLookups\":0,\"truncated\":false,\"elapsedMs\":0.052},\"email\":{\"features\":{\"isDisposable\":false,\"canonicalEmail\":\"marcoyiveo@gmail.com\",\"domain\":\"gmail.com\",\"handle\":\"marcoyiveo\",\"normalizedHandle\":\"marcoyiveo\",\"alphabeticStem\":\"marcoyiveo\",\"alphabeticTokens\":[\"marcoyiveo\"],\"numericTokens\":[],\"tokenKey\":\"marcoyiveo\"},\"retrieval\":{\"featuresMissing\":false,\"candidates\":0,\"linked\":0,\"truncated\":false,\"limit\":50,\"elapsedMs\":141.185}}}}",
+          "latencyMs": 933
+        }
+      },
+      "B#1": {
+        "browser": "browser2",
+        "ui": {
+          "bannerKind": "warn",
+          "bannerTitle": "Possible promotion abuse",
+          "bannerText": "Your redemption is pending review.",
+          "detectionShown": true,
+          "riskScore": 95,
+          "riskLevel": "High risk: at or above the review threshold (80).",
+          "linkedEmpty": null,
+          "truncationNote": null,
+          "linked": [
+            {
+              "email": "marcoyiveo+first@gmail.com",
+              "id": "dcde9191-3813-4012-981e-bd51c4f4b5bd",
+              "correlation": "Email only",
+              "strength": "Strength 95 / 100",
+              "families": [
+                "Email"
+              ],
+              "emailEvidence": "EmailCanonical emailEmail handleEmail stemSimilarity: handle 1 · stem 1Same canonical email address once the provider's aliases (Gmail dots, plus suffixes) are removed. (email score 95)",
+              "signals": [
+                "Canonical email",
+                "Email handle",
+                "Email stem"
+              ],
+              "path": null,
+              "steps": [],
+              "promotion": "Already redeemed"
+            }
+          ],
+          "reasonsEmpty": null,
+          "reasons": [
+            {
+              "label": "Email-linked account already redeemed",
+              "code": "email_linked_account_previous_redemption",
+              "description": "An account with a matching or similar email address has already redeemed this promotion.",
+              "matched": {
+                "email": "marcoyiveo+first@gmail.com",
+                "id": "dcde9191-3813-4012-981e-bd51c4f4b5bd"
+              },
+              "signals": [
+                "Canonical email",
+                "Email handle",
+                "Email stem"
+              ],
+              "path": null,
+              "facts": [
+                [
+                  "Matched account",
+                  "marcoyiveo+first@gmail.comID dcde9191…"
+                ],
+                [
+                  "Matching signals",
+                  "Canonical emailEmail handleEmail stem"
+                ],
+                [
+                  "Email evidence",
+                  "Similarity: handle 1 · stem 1Same canonical email address once the provider's aliases (Gmail dots, plus suffixes) are removed. (email score 95)"
+                ],
+                [
+                  "Correlation score",
+                  "95 / 100"
+                ]
+              ]
+            }
+          ],
+          "email": {
+            "flag": "Not a known disposable provider",
+            "facts": [
+              [
+                "Canonical email",
+                "marcoyiveo@gmail.com"
+              ],
+              [
+                "Handle",
+                "marcoyiveo"
+              ],
+              [
+                "Normalized handle",
+                "marcoyiveo"
+              ],
+              [
+                "Alphabetic stem",
+                "marcoyiveo"
+              ],
+              [
+                "Tokens",
+                "marcoyiveo"
+              ],
+              [
+                "Numbers",
+                "—"
+              ],
+              [
+                "Token key",
+                "marcoyiveo"
+              ]
+            ],
+            "summary": "1 candidate account(s) retrieved by email, 1 linked (129.953 ms)."
+          },
+          "screenshot": {
+            "file": "screenshots/B-B-1.png",
+            "height": 1398
+          }
+        },
+        "requests": 1,
+        "response": {
+          "status": 201,
+          "body": "{\"redemptionId\":\"99bbbd22-737c-470a-85ad-e2263601d37d\",\"code\":\"WELCOME20\",\"status\":\"pending_review\",\"detection\":{\"riskScore\":95,\"reasons\":[{\"code\":\"email_linked_account_previous_redemption\",\"description\":\"An account with a matching or similar email address has already redeemed this promotion.\",\"matchedAccountId\":\"dcde9191-3813-4012-981e-bd51c4f4b5bd\",\"matchingSignals\":[\"canonical_email_match\",\"email_handle_match\",\"email_stem_match\"],\"score\":95,\"emailEvidence\":{\"signals\":[\"canonical_email_match\",\"email_handle_match\",\"email_stem_match\"],\"handleSimilarity\":1,\"stemSimilarity\":1,\"score\":95,\"explanation\":\"Same canonical email address once the provider's aliases (Gmail dots, plus suffixes) are removed.\"}}],\"potentialLinkedAccounts\":[{\"accountId\":\"dcde9191-3813-4012-981e-bd51c4f4b5bd\",\"correlationType\":\"email\",\"depth\":0,\"matchingSignals\":[\"canonical_email_match\",\"email_handle_match\",\"email_stem_match\"],\"path\":[],\"emailEvidence\":{\"signals\":[\"canonical_email_match\",\"email_handle_match\",\"email_stem_match\"],\"handleSimilarity\":1,\"stemSimilarity\":1,\"score\":95,\"explanation\":\"Same canonical email address once the provider's aliases (Gmail dots, plus suffixes) are removed.\"},\"correlationScore\":95,\"email\":\"marcoyiveo+first@gmail.com\"}],\"exploration\":{\"queries\":0,\"identifierLookups\":0,\"truncated\":false,\"elapsedMs\":0.005},\"email\":{\"features\":{\"isDisposable\":false,\"canonicalEmail\":\"marcoyiveo@gmail.com\",\"domain\":\"gmail.com\",\"handle\":\"marcoyiveo\",\"normalizedHandle\":\"marcoyiveo\",\"alphabeticStem\":\"marcoyiveo\",\"alphabeticTokens\":[\"marcoyiveo\"],\"numericTokens\":[],\"tokenKey\":\"marcoyiveo\"},\"retrieval\":{\"featuresMissing\":false,\"candidates\":1,\"linked\":1,\"truncated\":false,\"limit\":50,\"elapsedMs\":129.953}}}}",
+          "latencyMs": 1082
+        }
+      }
+    },
+    "browser": "Chrome/158.0.8127.37",
+    "emails": {
+      "A": "marcoyiveo+first@gmail.com",
+      "B": "marcoyiveo+second@gmail.com"
+    },
+    "ok": true
+  },
+  "C": {
+    "run": "202612010350",
+    "startedAt": "2026-12-01T03:50:45.012Z",
+    "expect": {
+      "status": "pending_review",
+      "score": 95,
+      "evidence": "canonical_email_match"
+    },
+    "ids": [
+      {
+        "account": "A",
+        "browser": "browser1",
+        "device": "47b5817e-472b-4ab7-8616-954acd0c7f64",
+        "local": "5452dd88-e7de-43b1-98a8-121ff74d6536"
+      },
+      {
+        "account": "B",
+        "browser": "browser2",
+        "device": "873ac7e1-abb8-4077-a5c0-d806c9c8eaa5",
+        "local": "1fb139a5-a526-456e-8ba4-52521099c6e9"
+      }
+    ],
+    "redeem": {
+      "A#1": {
+        "browser": "browser1",
+        "ui": {
+          "bannerKind": "ok",
+          "bannerTitle": "No suspicious activity found",
+          "bannerText": "Promotion successfully redeemed.",
+          "detectionShown": true,
+          "riskScore": 0,
+          "riskLevel": "Low risk: below the review threshold (80).",
+          "linkedEmpty": "No correlated accounts found.",
+          "truncationNote": null,
+          "linked": [],
+          "reasonsEmpty": "No promotion abuse detected.",
+          "reasons": [],
+          "email": {
+            "flag": "Not a known disposable provider",
+            "facts": [
+              [
+                "Canonical email",
+                "marcoqskcq@gmail.com"
+              ],
+              [
+                "Handle",
+                "marcoqskcq"
+              ],
+              [
+                "Normalized handle",
+                "marcoqskcq"
+              ],
+              [
+                "Alphabetic stem",
+                "marcoqskcq"
+              ],
+              [
+                "Tokens",
+                "marcoqskcq"
+              ],
+              [
+                "Numbers",
+                "—"
+              ],
+              [
+                "Token key",
+                "marcoqskcq"
+              ]
+            ],
+            "summary": "0 candidate account(s) retrieved by email, 0 linked (138.478 ms)."
+          },
+          "screenshot": {
+            "file": "screenshots/C-A-1.png",
+            "height": 962
+          }
+        },
+        "requests": 1,
+        "response": {
+          "status": 201,
+          "body": "{\"redemptionId\":\"9cffd3fa-31a2-4beb-bf75-369ea91baa08\",\"code\":\"WELCOME20\",\"status\":\"approved\",\"detection\":{\"riskScore\":0,\"reasons\":[],\"potentialLinkedAccounts\":[],\"exploration\":{\"queries\":0,\"identifierLookups\":0,\"truncated\":false,\"elapsedMs\":0.008},\"email\":{\"features\":{\"isDisposable\":false,\"canonicalEmail\":\"marcoqskcq@gmail.com\",\"domain\":\"gmail.com\",\"handle\":\"marcoqskcq\",\"normalizedHandle\":\"marcoqskcq\",\"alphabeticStem\":\"marcoqskcq\",\"alphabeticTokens\":[\"marcoqskcq\"],\"numericTokens\":[],\"tokenKey\":\"marcoqskcq\"},\"retrieval\":{\"featuresMissing\":false,\"candidates\":0,\"linked\":0,\"truncated\":false,\"limit\":50,\"elapsedMs\":138.478}}}}",
+          "latencyMs": 917
+        }
+      },
+      "B#1": {
+        "browser": "browser2",
+        "ui": {
+          "bannerKind": "warn",
+          "bannerTitle": "Possible promotion abuse",
+          "bannerText": "Your redemption is pending review.",
+          "detectionShown": true,
+          "riskScore": 95,
+          "riskLevel": "High risk: at or above the review threshold (80).",
+          "linkedEmpty": null,
+          "truncationNote": null,
+          "linked": [
+            {
+              "email": "marcoqskcq@gmail.com",
+              "id": "088f940d-cbf1-46d9-8dca-f6ff373869f8",
+              "correlation": "Email only",
+              "strength": "Strength 95 / 100",
+              "families": [
+                "Email"
+              ],
+              "emailEvidence": "EmailCanonical emailEmail handleEmail stemSimilarity: handle 1 · stem 1Same canonical email address once the provider's aliases (Gmail dots, plus suffixes) are removed. (email score 95)",
+              "signals": [
+                "Canonical email",
+                "Email handle",
+                "Email stem"
+              ],
+              "path": null,
+              "steps": [],
+              "promotion": "Already redeemed"
+            }
+          ],
+          "reasonsEmpty": null,
+          "reasons": [
+            {
+              "label": "Email-linked account already redeemed",
+              "code": "email_linked_account_previous_redemption",
+              "description": "An account with a matching or similar email address has already redeemed this promotion.",
+              "matched": {
+                "email": "marcoqskcq@gmail.com",
+                "id": "088f940d-cbf1-46d9-8dca-f6ff373869f8"
+              },
+              "signals": [
+                "Canonical email",
+                "Email handle",
+                "Email stem"
+              ],
+              "path": null,
+              "facts": [
+                [
+                  "Matched account",
+                  "marcoqskcq@gmail.comID 088f940d…"
+                ],
+                [
+                  "Matching signals",
+                  "Canonical emailEmail handleEmail stem"
+                ],
+                [
+                  "Email evidence",
+                  "Similarity: handle 1 · stem 1Same canonical email address once the provider's aliases (Gmail dots, plus suffixes) are removed. (email score 95)"
+                ],
+                [
+                  "Correlation score",
+                  "95 / 100"
+                ]
+              ]
+            }
+          ],
+          "email": {
+            "flag": "Not a known disposable provider",
+            "facts": [
+              [
+                "Canonical email",
+                "marcoqskcq@gmail.com"
+              ],
+              [
+                "Handle",
+                "marcoqskcq"
+              ],
+              [
+                "Normalized handle",
+                "marcoqskcq"
+              ],
+              [
+                "Alphabetic stem",
+                "marcoqskcq"
+              ],
+              [
+                "Tokens",
+                "marcoqskcq"
+              ],
+              [
+                "Numbers",
+                "—"
+              ],
+              [
+                "Token key",
+                "marcoqskcq"
+              ]
+            ],
+            "summary": "1 candidate account(s) retrieved by email, 1 linked (139.254 ms)."
+          },
+          "screenshot": {
+            "file": "screenshots/C-B-1.png",
+            "height": 1398
+          }
+        },
+        "requests": 1,
+        "response": {
+          "status": 201,
+          "body": "{\"redemptionId\":\"2b099da2-368b-4ba5-bc7e-988ffe04996e\",\"code\":\"WELCOME20\",\"status\":\"pending_review\",\"detection\":{\"riskScore\":95,\"reasons\":[{\"code\":\"email_linked_account_previous_redemption\",\"description\":\"An account with a matching or similar email address has already redeemed this promotion.\",\"matchedAccountId\":\"088f940d-cbf1-46d9-8dca-f6ff373869f8\",\"matchingSignals\":[\"canonical_email_match\",\"email_handle_match\",\"email_stem_match\"],\"score\":95,\"emailEvidence\":{\"signals\":[\"canonical_email_match\",\"email_handle_match\",\"email_stem_match\"],\"handleSimilarity\":1,\"stemSimilarity\":1,\"score\":95,\"explanation\":\"Same canonical email address once the provider's aliases (Gmail dots, plus suffixes) are removed.\"}}],\"potentialLinkedAccounts\":[{\"accountId\":\"088f940d-cbf1-46d9-8dca-f6ff373869f8\",\"correlationType\":\"email\",\"depth\":0,\"matchingSignals\":[\"canonical_email_match\",\"email_handle_match\",\"email_stem_match\"],\"path\":[],\"emailEvidence\":{\"signals\":[\"canonical_email_match\",\"email_handle_match\",\"email_stem_match\"],\"handleSimilarity\":1,\"stemSimilarity\":1,\"score\":95,\"explanation\":\"Same canonical email address once the provider's aliases (Gmail dots, plus suffixes) are removed.\"},\"correlationScore\":95,\"email\":\"marcoqskcq@gmail.com\"}],\"exploration\":{\"queries\":0,\"identifierLookups\":0,\"truncated\":false,\"elapsedMs\":0.023},\"email\":{\"features\":{\"isDisposable\":false,\"canonicalEmail\":\"marcoqskcq@gmail.com\",\"domain\":\"gmail.com\",\"handle\":\"marcoqskcq\",\"normalizedHandle\":\"marcoqskcq\",\"alphabeticStem\":\"marcoqskcq\",\"alphabeticTokens\":[\"marcoqskcq\"],\"numericTokens\":[],\"tokenKey\":\"marcoqskcq\"},\"retrieval\":{\"featuresMissing\":false,\"candidates\":1,\"linked\":1,\"truncated\":false,\"limit\":50,\"elapsedMs\":139.254}}}}",
+          "latencyMs": 1041
+        }
+      }
+    },
+    "browser": "Chrome/158.0.8127.37",
+    "emails": {
+      "A": "marcoqskcq@gmail.com",
+      "B": "marcoqskcq@googlemail.com"
+    },
+    "ok": true
+  },
+  "D": {
+    "run": "202612010350",
+    "startedAt": "2026-12-01T03:50:52.589Z",
+    "expect": {
+      "status": "pending_review",
+      "score": 95,
+      "evidence": "canonical_email_match"
+    },
+    "ids": [
+      {
+        "account": "A",
+        "browser": "browser1",
+        "device": "71e2f651-1369-42c6-a421-2fe8afc00f85",
+        "local": "a84a2cb2-1d48-40be-a8fd-920ca42a90d1"
+      },
+      {
+        "account": "B",
+        "browser": "browser2",
+        "device": "1397892a-cacc-40da-9fe7-ff902e1a64ca",
+        "local": "ed85a4c2-0aa6-4d7f-a345-978da1b73ad7"
+      }
+    ],
+    "redeem": {
+      "A#1": {
+        "browser": "browser1",
+        "ui": {
+          "bannerKind": "ok",
+          "bannerTitle": "No suspicious activity found",
+          "bannerText": "Promotion successfully redeemed.",
+          "detectionShown": true,
+          "riskScore": 0,
+          "riskLevel": "Low risk: below the review threshold (80).",
+          "linkedEmpty": "No correlated accounts found.",
+          "truncationNote": null,
+          "linked": [],
+          "reasonsEmpty": "No promotion abuse detected.",
+          "reasons": [],
+          "email": {
+            "flag": "Not a known disposable provider",
+            "facts": [
+              [
+                "Canonical email",
+                "marco.rossiqsrux@outlook.com"
+              ],
+              [
+                "Handle",
+                "marco.rossiqsrux"
+              ],
+              [
+                "Normalized handle",
+                "marcorossiqsrux"
+              ],
+              [
+                "Alphabetic stem",
+                "marcorossiqsrux"
+              ],
+              [
+                "Tokens",
+                "marco, rossiqsrux"
+              ],
+              [
+                "Numbers",
+                "—"
+              ],
+              [
+                "Token key",
+                "marco|rossiqsrux"
+              ]
+            ],
+            "summary": "4 candidate account(s) retrieved by email, 0 linked (153.783 ms)."
+          },
+          "screenshot": {
+            "file": "screenshots/D-A-1.png",
+            "height": 962
+          }
+        },
+        "requests": 1,
+        "response": {
+          "status": 201,
+          "body": "{\"redemptionId\":\"6d80ef11-d29c-4048-a269-66d1683aa370\",\"code\":\"WELCOME20\",\"status\":\"approved\",\"detection\":{\"riskScore\":0,\"reasons\":[],\"potentialLinkedAccounts\":[],\"exploration\":{\"queries\":0,\"identifierLookups\":0,\"truncated\":false,\"elapsedMs\":0.012},\"email\":{\"features\":{\"isDisposable\":false,\"canonicalEmail\":\"marco.rossiqsrux@outlook.com\",\"domain\":\"outlook.com\",\"handle\":\"marco.rossiqsrux\",\"normalizedHandle\":\"marcorossiqsrux\",\"alphabeticStem\":\"marcorossiqsrux\",\"alphabeticTokens\":[\"marco\",\"rossiqsrux\"],\"numericTokens\":[],\"tokenKey\":\"marco|rossiqsrux\"},\"retrieval\":{\"featuresMissing\":false,\"candidates\":4,\"linked\":0,\"truncated\":false,\"limit\":50,\"elapsedMs\":153.783}}}}",
+          "latencyMs": 884
+        }
+      },
+      "B#1": {
+        "browser": "browser2",
+        "ui": {
+          "bannerKind": "warn",
+          "bannerTitle": "Possible promotion abuse",
+          "bannerText": "Your redemption is pending review.",
+          "detectionShown": true,
+          "riskScore": 95,
+          "riskLevel": "High risk: at or above the review threshold (80).",
+          "linkedEmpty": null,
+          "truncationNote": null,
+          "linked": [
+            {
+              "email": "marco.rossiqsrux+1@outlook.com",
+              "id": "09873dda-a8cd-46fd-a125-ca35b8ecafc1",
+              "correlation": "Email only",
+              "strength": "Strength 95 / 100",
+              "families": [
+                "Email"
+              ],
+              "emailEvidence": "EmailCanonical emailEmail handleEmail stemEmail tokensSimilarity: handle 1 · stem 1Same canonical email address once the provider's aliases (Gmail dots, plus suffixes) are removed. (email score 95)",
+              "signals": [
+                "Canonical email",
+                "Email handle",
+                "Email stem",
+                "Email tokens"
+              ],
+              "path": null,
+              "steps": [],
+              "promotion": "Already redeemed"
+            }
+          ],
+          "reasonsEmpty": null,
+          "reasons": [
+            {
+              "label": "Email-linked account already redeemed",
+              "code": "email_linked_account_previous_redemption",
+              "description": "An account with a matching or similar email address has already redeemed this promotion.",
+              "matched": {
+                "email": "marco.rossiqsrux+1@outlook.com",
+                "id": "09873dda-a8cd-46fd-a125-ca35b8ecafc1"
+              },
+              "signals": [
+                "Canonical email",
+                "Email handle",
+                "Email stem",
+                "Email tokens"
+              ],
+              "path": null,
+              "facts": [
+                [
+                  "Matched account",
+                  "marco.rossiqsrux+1@outlook.comID 09873dda…"
+                ],
+                [
+                  "Matching signals",
+                  "Canonical emailEmail handleEmail stemEmail tokens"
+                ],
+                [
+                  "Email evidence",
+                  "Similarity: handle 1 · stem 1Same canonical email address once the provider's aliases (Gmail dots, plus suffixes) are removed. (email score 95)"
+                ],
+                [
+                  "Correlation score",
+                  "95 / 100"
+                ]
+              ]
+            }
+          ],
+          "email": {
+            "flag": "Not a known disposable provider",
+            "facts": [
+              [
+                "Canonical email",
+                "marco.rossiqsrux@outlook.com"
+              ],
+              [
+                "Handle",
+                "marco.rossiqsrux"
+              ],
+              [
+                "Normalized handle",
+                "marcorossiqsrux"
+              ],
+              [
+                "Alphabetic stem",
+                "marcorossiqsrux"
+              ],
+              [
+                "Tokens",
+                "marco, rossiqsrux"
+              ],
+              [
+                "Numbers",
+                "—"
+              ],
+              [
+                "Token key",
+                "marco|rossiqsrux"
+              ]
+            ],
+            "summary": "5 candidate account(s) retrieved by email, 1 linked (160.45 ms)."
+          },
+          "screenshot": {
+            "file": "screenshots/D-B-1.png",
+            "height": 1449
+          }
+        },
+        "requests": 1,
+        "response": {
+          "status": 201,
+          "body": "{\"redemptionId\":\"fad9e38a-d662-4c4e-8793-76149e3d4c68\",\"code\":\"WELCOME20\",\"status\":\"pending_review\",\"detection\":{\"riskScore\":95,\"reasons\":[{\"code\":\"email_linked_account_previous_redemption\",\"description\":\"An account with a matching or similar email address has already redeemed this promotion.\",\"matchedAccountId\":\"09873dda-a8cd-46fd-a125-ca35b8ecafc1\",\"matchingSignals\":[\"canonical_email_match\",\"email_handle_match\",\"email_stem_match\",\"email_token_match\"],\"score\":95,\"emailEvidence\":{\"signals\":[\"canonical_email_match\",\"email_handle_match\",\"email_stem_match\",\"email_token_match\"],\"handleSimilarity\":1,\"stemSimilarity\":1,\"score\":95,\"explanation\":\"Same canonical email address once the provider's aliases (Gmail dots, plus suffixes) are removed.\"}}],\"potentialLinkedAccounts\":[{\"accountId\":\"09873dda-a8cd-46fd-a125-ca35b8ecafc1\",\"correlationType\":\"email\",\"depth\":0,\"matchingSignals\":[\"canonical_email_match\",\"email_handle_match\",\"email_stem_match\",\"email_token_match\"],\"path\":[],\"emailEvidence\":{\"signals\":[\"canonical_email_match\",\"email_handle_match\",\"email_stem_match\",\"email_token_match\"],\"handleSimilarity\":1,\"stemSimilarity\":1,\"score\":95,\"explanation\":\"Same canonical email address once the provider's aliases (Gmail dots, plus suffixes) are removed.\"},\"correlationScore\":95,\"email\":\"marco.rossiqsrux+1@outlook.com\"}],\"exploration\":{\"queries\":0,\"identifierLookups\":0,\"truncated\":false,\"elapsedMs\":0.014},\"email\":{\"features\":{\"isDisposable\":false,\"canonicalEmail\":\"marco.rossiqsrux@outlook.com\",\"domain\":\"outlook.com\",\"handle\":\"marco.rossiqsrux\",\"normalizedHandle\":\"marcorossiqsrux\",\"alphabeticStem\":\"marcorossiqsrux\",\"alphabeticTokens\":[\"marco\",\"rossiqsrux\"],\"numericTokens\":[],\"tokenKey\":\"marco|rossiqsrux\"},\"retrieval\":{\"featuresMissing\":false,\"candidates\":5,\"linked\":1,\"truncated\":false,\"limit\":50,\"elapsedMs\":160.45}}}}",
+          "latencyMs": 1089
+        }
+      }
+    },
+    "browser": "Chrome/158.0.8127.37",
+    "emails": {
+      "A": "marco.rossiqsrux+1@outlook.com",
+      "B": "marco.rossiqsrux+2@outlook.com"
+    },
+    "ok": true
+  },
+  "E": {
+    "run": "202612010350",
+    "startedAt": "2026-12-01T03:51:00.192Z",
+    "expect": {
+      "status": "approved",
+      "score": 65,
+      "evidence": "email_handle_match"
+    },
+    "ids": [
+      {
+        "account": "A",
+        "browser": "browser1",
+        "device": "a9dfec3b-e49d-4163-98d7-347b255a9273",
+        "local": "27d0d260-a54e-46e9-a1de-adacbb5ba402"
+      },
+      {
+        "account": "B",
+        "browser": "browser2",
+        "device": "fd4b6717-e462-4087-95f1-8a9431be8988",
+        "local": "26f6d77a-54a6-440f-b7da-466781753f38"
+      }
+    ],
+    "redeem": {
+      "A#1": {
+        "browser": "browser1",
+        "ui": {
+          "bannerKind": "ok",
+          "bannerTitle": "Promotion redeemed",
+          "bannerText": "Promotion successfully redeemed. A linked account already redeemed this promotion, but the evidence linking it (indirect or email-based) stays below the review threshold.",
+          "detectionShown": true,
+          "riskScore": 32,
+          "riskLevel": "Low risk: below the review threshold (80).",
+          "linkedEmpty": null,
+          "truncationNote": null,
+          "linked": [
+            {
+              "email": "marcorossiqezrg69@outlook.com",
+              "id": "5ea60f84-2247-4e29-b1c2-afb285569ae5",
+              "correlation": "Email only",
+              "strength": "Strength 32 / 100",
+              "families": [
+                "Email"
+              ],
+              "emailEvidence": "EmailEmail numbersSimilar handleSimilar stemSimilarity: handle 0.824 · stem 0.8Highly similar email handles (fuzzy match). (email score 32)",
+              "signals": [
+                "Email numbers",
+                "Similar handle",
+                "Similar stem"
+              ],
+              "path": null,
+              "steps": [],
+              "promotion": "Already redeemed"
+            },
+            {
+              "email": "marcorossiqezrg69@gmail.com",
+              "id": "b361fee7-e7b5-4e2e-8696-e22453b50e6c",
+              "correlation": "Email only",
+              "strength": "Strength 32 / 100",
+              "families": [
+                "Email"
+              ],
+              "emailEvidence": "EmailEmail numbersSimilar handleSimilar stemSimilarity: handle 0.824 · stem 0.8Highly similar email handles (fuzzy match). (email score 32)",
+              "signals": [
+                "Email numbers",
+                "Similar handle",
+                "Similar stem"
+              ],
+              "path": null,
+              "steps": [],
+              "promotion": "Already redeemed"
+            }
+          ],
+          "reasonsEmpty": null,
+          "reasons": [
+            {
+              "label": "Email-linked account already redeemed",
+              "code": "email_linked_account_previous_redemption",
+              "description": "An account with a matching or similar email address has already redeemed this promotion.",
+              "matched": {
+                "email": "marcorossiqezrg69@outlook.com",
+                "id": "5ea60f84-2247-4e29-b1c2-afb285569ae5"
+              },
+              "signals": [
+                "Email numbers",
+                "Similar handle",
+                "Similar stem"
+              ],
+              "path": null,
+              "facts": [
+                [
+                  "Matched account",
+                  "marcorossiqezrg69@outlook.comID 5ea60f84…"
+                ],
+                [
+                  "Matching signals",
+                  "Email numbersSimilar handleSimilar stem"
+                ],
+                [
+                  "Email evidence",
+                  "Similarity: handle 0.824 · stem 0.8Highly similar email handles (fuzzy match). (email score 32)"
+                ],
+                [
+                  "Correlation score",
+                  "32 / 100"
+                ]
+              ]
+            },
+            {
+              "label": "Email-linked account already redeemed",
+              "code": "email_linked_account_previous_redemption",
+              "description": "An account with a matching or similar email address has already redeemed this promotion.",
+              "matched": {
+                "email": "marcorossiqezrg69@gmail.com",
+                "id": "b361fee7-e7b5-4e2e-8696-e22453b50e6c"
+              },
+              "signals": [
+                "Email numbers",
+                "Similar handle",
+                "Similar stem"
+              ],
+              "path": null,
+              "facts": [
+                [
+                  "Matched account",
+                  "marcorossiqezrg69@gmail.comID b361fee7…"
+                ],
+                [
+                  "Matching signals",
+                  "Email numbersSimilar handleSimilar stem"
+                ],
+                [
+                  "Email evidence",
+                  "Similarity: handle 0.824 · stem 0.8Highly similar email handles (fuzzy match). (email score 32)"
+                ],
+                [
+                  "Correlation score",
+                  "32 / 100"
+                ]
+              ]
+            }
+          ],
+          "email": {
+            "flag": "Not a known disposable provider",
+            "facts": [
+              [
+                "Canonical email",
+                "marcorossiqelyv69@gmail.com"
+              ],
+              [
+                "Handle",
+                "marcorossiqelyv69"
+              ],
+              [
+                "Normalized handle",
+                "marcorossiqelyv69"
+              ],
+              [
+                "Alphabetic stem",
+                "marcorossiqelyv"
+              ],
+              [
+                "Tokens",
+                "marcorossiqelyv"
+              ],
+              [
+                "Numbers",
+                "69"
+              ],
+              [
+                "Token key",
+                "marcorossiqelyv"
+              ]
+            ],
+            "summary": "6 candidate account(s) retrieved by email, 2 linked (148.023 ms)."
+          },
+          "screenshot": {
+            "file": "screenshots/E-A-1.png",
+            "height": 1894
+          }
+        },
+        "requests": 1,
+        "response": {
+          "status": 201,
+          "body": "{\"redemptionId\":\"ebb9871c-11c8-4b15-a636-3ca662d64325\",\"code\":\"WELCOME20\",\"status\":\"approved\",\"detection\":{\"riskScore\":32,\"reasons\":[{\"code\":\"email_linked_account_previous_redemption\",\"description\":\"An account with a matching or similar email address has already redeemed this promotion.\",\"matchedAccountId\":\"5ea60f84-2247-4e29-b1c2-afb285569ae5\",\"matchingSignals\":[\"email_numeric_match\",\"email_handle_similarity\",\"email_stem_similarity\"],\"score\":32,\"emailEvidence\":{\"signals\":[\"email_numeric_match\",\"email_handle_similarity\",\"email_stem_similarity\"],\"handleSimilarity\":0.824,\"stemSimilarity\":0.8,\"score\":32,\"explanation\":\"Highly similar email handles (fuzzy match).\"}},{\"code\":\"email_linked_account_previous_redemption\",\"description\":\"An account with a matching or similar email address has already redeemed this promotion.\",\"matchedAccountId\":\"b361fee7-e7b5-4e2e-8696-e22453b50e6c\",\"matchingSignals\":[\"email_numeric_match\",\"email_handle_similarity\",\"email_stem_similarity\"],\"score\":32,\"emailEvidence\":{\"signals\":[\"email_numeric_match\",\"email_handle_similarity\",\"email_stem_similarity\"],\"handleSimilarity\":0.824,\"stemSimilarity\":0.8,\"score\":32,\"explanation\":\"Highly similar email handles (fuzzy match).\"}}],\"potentialLinkedAccounts\":[{\"accountId\":\"5ea60f84-2247-4e29-b1c2-afb285569ae5\",\"correlationType\":\"email\",\"depth\":0,\"matchingSignals\":[\"email_numeric_match\",\"email_handle_similarity\",\"email_stem_similarity\"],\"path\":[],\"emailEvidence\":{\"signals\":[\"email_numeric_match\",\"email_handle_similarity\",\"email_stem_similarity\"],\"handleSimilarity\":0.824,\"stemSimilarity\":0.8,\"score\":32,\"explanation\":\"Highly similar email handles (fuzzy match).\"},\"correlationScore\":32,\"email\":\"marcorossiqezrg69@outlook.com\"},{\"accountId\":\"b361fee7-e7b5-4e2e-8696-e22453b50e6c\",\"correlationType\":\"email\",\"depth\":0,\"matchingSignals\":[\"email_numeric_match\",\"email_handle_similarity\",\"email_stem_similarity\"],\"path\":[],\"emailEvidence\":{\"signals\":[\"email_numeric_match\",\"email_handle_similarity\",\"email_stem_similarity\"],\"handleSimilarity\":0.824,\"stemSimilarity\":0.8,\"score\":32,\"explanation\":\"Highly similar email handles (fuzzy match).\"},\"correlationScore\":32,\"email\":\"marcorossiqezrg69@gmail.com\"}],\"exploration\":{\"queries\":0,\"identifierLookups\":0,\"truncated\":false,\"elapsedMs\":0.009},\"email\":{\"features\":{\"isDisposable\":false,\"canonicalEmail\":\"marcorossiqelyv69@gmail.com\",\"domain\":\"gmail.com\",\"handle\":\"marcorossiqelyv69\",\"normalizedHandle\":\"marcorossiqelyv69\",\"alphabeticStem\":\"marcorossiqelyv\",\"alphabeticTokens\":[\"marcorossiqelyv\"],\"numericTokens\":[\"69\"],\"tokenKey\":\"marcorossiqelyv\"},\"retrieval\":{\"featuresMissing\":false,\"candidates\":6,\"linked\":2,\"truncated\":false,\"limit\":50,\"elapsedMs\":148.023}}}}",
+          "latencyMs": 1090
+        }
+      },
+      "B#1": {
+        "browser": "browser2",
+        "ui": {
+          "bannerKind": "ok",
+          "bannerTitle": "Promotion redeemed",
+          "bannerText": "Promotion successfully redeemed. A linked account already redeemed this promotion, but the evidence linking it (indirect or email-based) stays below the review threshold.",
+          "detectionShown": true,
+          "riskScore": 65,
+          "riskLevel": "Low risk: below the review threshold (80).",
+          "linkedEmpty": null,
+          "truncationNote": null,
+          "linked": [
+            {
+              "email": "marcorossiqelyv69@gmail.com",
+              "id": "2d5b6345-75f8-4d52-b26c-d604c9d8ea34",
+              "correlation": "Email only",
+              "strength": "Strength 65 / 100",
+              "families": [
+                "Email"
+              ],
+              "emailEvidence": "EmailEmail handleEmail stemEmail numbersSimilarity: handle 1 · stem 1Same email handle, ignoring separators, at another address. (email score 65)",
+              "signals": [
+                "Email handle",
+                "Email stem",
+                "Email numbers"
+              ],
+              "path": null,
+              "steps": [],
+              "promotion": "Already redeemed"
+            },
+            {
+              "email": "marcorossiqezrg69@outlook.com",
+              "id": "5ea60f84-2247-4e29-b1c2-afb285569ae5",
+              "correlation": "Email only",
+              "strength": "Strength 32 / 100",
+              "families": [
+                "Email"
+              ],
+              "emailEvidence": "EmailEmail numbersSimilar handleSimilar stemSimilarity: handle 0.824 · stem 0.8Highly similar email handles (fuzzy match). (email score 32)",
+              "signals": [
+                "Email numbers",
+                "Similar handle",
+                "Similar stem"
+              ],
+              "path": null,
+              "steps": [],
+              "promotion": "Already redeemed"
+            },
+            {
+              "email": "marcorossiqezrg69@gmail.com",
+              "id": "b361fee7-e7b5-4e2e-8696-e22453b50e6c",
+              "correlation": "Email only",
+              "strength": "Strength 32 / 100",
+              "families": [
+                "Email"
+              ],
+              "emailEvidence": "EmailEmail numbersSimilar handleSimilar stemSimilarity: handle 0.824 · stem 0.8Highly similar email handles (fuzzy match). (email score 32)",
+              "signals": [
+                "Email numbers",
+                "Similar handle",
+                "Similar stem"
+              ],
+              "path": null,
+              "steps": [],
+              "promotion": "Already redeemed"
+            }
+          ],
+          "reasonsEmpty": null,
+          "reasons": [
+            {
+              "label": "Email-linked account already redeemed",
+              "code": "email_linked_account_previous_redemption",
+              "description": "An account with a matching or similar email address has already redeemed this promotion.",
+              "matched": {
+                "email": "marcorossiqelyv69@gmail.com",
+                "id": "2d5b6345-75f8-4d52-b26c-d604c9d8ea34"
+              },
+              "signals": [
+                "Email handle",
+                "Email stem",
+                "Email numbers"
+              ],
+              "path": null,
+              "facts": [
+                [
+                  "Matched account",
+                  "marcorossiqelyv69@gmail.comID 2d5b6345…"
+                ],
+                [
+                  "Matching signals",
+                  "Email handleEmail stemEmail numbers"
+                ],
+                [
+                  "Email evidence",
+                  "Similarity: handle 1 · stem 1Same email handle, ignoring separators, at another address. (email score 65)"
+                ],
+                [
+                  "Correlation score",
+                  "65 / 100"
+                ]
+              ]
+            },
+            {
+              "label": "Email-linked account already redeemed",
+              "code": "email_linked_account_previous_redemption",
+              "description": "An account with a matching or similar email address has already redeemed this promotion.",
+              "matched": {
+                "email": "marcorossiqezrg69@outlook.com",
+                "id": "5ea60f84-2247-4e29-b1c2-afb285569ae5"
+              },
+              "signals": [
+                "Email numbers",
+                "Similar handle",
+                "Similar stem"
+              ],
+              "path": null,
+              "facts": [
+                [
+                  "Matched account",
+                  "marcorossiqezrg69@outlook.comID 5ea60f84…"
+                ],
+                [
+                  "Matching signals",
+                  "Email numbersSimilar handleSimilar stem"
+                ],
+                [
+                  "Email evidence",
+                  "Similarity: handle 0.824 · stem 0.8Highly similar email handles (fuzzy match). (email score 32)"
+                ],
+                [
+                  "Correlation score",
+                  "32 / 100"
+                ]
+              ]
+            },
+            {
+              "label": "Email-linked account already redeemed",
+              "code": "email_linked_account_previous_redemption",
+              "description": "An account with a matching or similar email address has already redeemed this promotion.",
+              "matched": {
+                "email": "marcorossiqezrg69@gmail.com",
+                "id": "b361fee7-e7b5-4e2e-8696-e22453b50e6c"
+              },
+              "signals": [
+                "Email numbers",
+                "Similar handle",
+                "Similar stem"
+              ],
+              "path": null,
+              "facts": [
+                [
+                  "Matched account",
+                  "marcorossiqezrg69@gmail.comID b361fee7…"
+                ],
+                [
+                  "Matching signals",
+                  "Email numbersSimilar handleSimilar stem"
+                ],
+                [
+                  "Email evidence",
+                  "Similarity: handle 0.824 · stem 0.8Highly similar email handles (fuzzy match). (email score 32)"
+                ],
+                [
+                  "Correlation score",
+                  "32 / 100"
+                ]
+              ]
+            }
+          ],
+          "email": {
+            "flag": "Not a known disposable provider",
+            "facts": [
+              [
+                "Canonical email",
+                "marcorossiqelyv69@outlook.com"
+              ],
+              [
+                "Handle",
+                "marcorossiqelyv69"
+              ],
+              [
+                "Normalized handle",
+                "marcorossiqelyv69"
+              ],
+              [
+                "Alphabetic stem",
+                "marcorossiqelyv"
+              ],
+              [
+                "Tokens",
+                "marcorossiqelyv"
+              ],
+              [
+                "Numbers",
+                "69"
+              ],
+              [
+                "Token key",
+                "marcorossiqelyv"
+              ]
+            ],
+            "summary": "7 candidate account(s) retrieved by email, 3 linked (145.637 ms)."
+          },
+          "screenshot": {
+            "file": "screenshots/E-B-1.png",
+            "height": 2410
+          }
+        },
+        "requests": 1,
+        "response": {
+          "status": 201,
+          "body": "{\"redemptionId\":\"e7e0cac6-092f-4e69-bbb9-bfc47836c06e\",\"code\":\"WELCOME20\",\"status\":\"approved\",\"detection\":{\"riskScore\":65,\"reasons\":[{\"code\":\"email_linked_account_previous_redemption\",\"description\":\"An account with a matching or similar email address has already redeemed this promotion.\",\"matchedAccountId\":\"2d5b6345-75f8-4d52-b26c-d604c9d8ea34\",\"matchingSignals\":[\"email_handle_match\",\"email_stem_match\",\"email_numeric_match\"],\"score\":65,\"emailEvidence\":{\"signals\":[\"email_handle_match\",\"email_stem_match\",\"email_numeric_match\"],\"handleSimilarity\":1,\"stemSimilarity\":1,\"score\":65,\"explanation\":\"Same email handle, ignoring separators, at another address.\"}},{\"code\":\"email_linked_account_previous_redemption\",\"description\":\"An account with a matching or similar email address has already redeemed this promotion.\",\"matchedAccountId\":\"5ea60f84-2247-4e29-b1c2-afb285569ae5\",\"matchingSignals\":[\"email_numeric_match\",\"email_handle_similarity\",\"email_stem_similarity\"],\"score\":32,\"emailEvidence\":{\"signals\":[\"email_numeric_match\",\"email_handle_similarity\",\"email_stem_similarity\"],\"handleSimilarity\":0.824,\"stemSimilarity\":0.8,\"score\":32,\"explanation\":\"Highly similar email handles (fuzzy match).\"}},{\"code\":\"email_linked_account_previous_redemption\",\"description\":\"An account with a matching or similar email address has already redeemed this promotion.\",\"matchedAccountId\":\"b361fee7-e7b5-4e2e-8696-e22453b50e6c\",\"matchingSignals\":[\"email_numeric_match\",\"email_handle_similarity\",\"email_stem_similarity\"],\"score\":32,\"emailEvidence\":{\"signals\":[\"email_numeric_match\",\"email_handle_similarity\",\"email_stem_similarity\"],\"handleSimilarity\":0.824,\"stemSimilarity\":0.8,\"score\":32,\"explanation\":\"Highly similar email handles (fuzzy match).\"}}],\"potentialLinkedAccounts\":[{\"accountId\":\"2d5b6345-75f8-4d52-b26c-d604c9d8ea34\",\"correlationType\":\"email\",\"depth\":0,\"matchingSignals\":[\"email_handle_match\",\"email_stem_match\",\"email_numeric_match\"],\"path\":[],\"emailEvidence\":{\"signals\":[\"email_handle_match\",\"email_stem_match\",\"email_numeric_match\"],\"handleSimilarity\":1,\"stemSimilarity\":1,\"score\":65,\"explanation\":\"Same email handle, ignoring separators, at another address.\"},\"correlationScore\":65,\"email\":\"marcorossiqelyv69@gmail.com\"},{\"accountId\":\"5ea60f84-2247-4e29-b1c2-afb285569ae5\",\"correlationType\":\"email\",\"depth\":0,\"matchingSignals\":[\"email_numeric_match\",\"email_handle_similarity\",\"email_stem_similarity\"],\"path\":[],\"emailEvidence\":{\"signals\":[\"email_numeric_match\",\"email_handle_similarity\",\"email_stem_similarity\"],\"handleSimilarity\":0.824,\"stemSimilarity\":0.8,\"score\":32,\"explanation\":\"Highly similar email handles (fuzzy match).\"},\"correlationScore\":32,\"email\":\"marcorossiqezrg69@outlook.com\"},{\"accountId\":\"b361fee7-e7b5-4e2e-8696-e22453b50e6c\",\"correlationType\":\"email\",\"depth\":0,\"matchingSignals\":[\"email_numeric_match\",\"email_handle_similarity\",\"email_stem_similarity\"],\"path\":[],\"emailEvidence\":{\"signals\":[\"email_numeric_match\",\"email_handle_similarity\",\"email_stem_similarity\"],\"handleSimilarity\":0.824,\"stemSimilarity\":0.8,\"score\":32,\"explanation\":\"Highly similar email handles (fuzzy match).\"},\"correlationScore\":32,\"email\":\"marcorossiqezrg69@gmail.com\"}],\"exploration\":{\"queries\":0,\"identifierLookups\":0,\"truncated\":false,\"elapsedMs\":0.012},\"email\":{\"features\":{\"isDisposable\":false,\"canonicalEmail\":\"marcorossiqelyv69@outlook.com\",\"domain\":\"outlook.com\",\"handle\":\"marcorossiqelyv69\",\"normalizedHandle\":\"marcorossiqelyv69\",\"alphabeticStem\":\"marcorossiqelyv\",\"alphabeticTokens\":[\"marcorossiqelyv\"],\"numericTokens\":[\"69\"],\"tokenKey\":\"marcorossiqelyv\"},\"retrieval\":{\"featuresMissing\":false,\"candidates\":7,\"linked\":3,\"truncated\":false,\"limit\":50,\"elapsedMs\":145.637}}}}",
+          "latencyMs": 1351
+        }
+      }
+    },
+    "browser": "Chrome/158.0.8127.37",
+    "emails": {
+      "A": "marcorossiqelyv69@gmail.com",
+      "B": "marcorossiqelyv69@outlook.com"
+    },
+    "ok": true
+  },
+  "F": {
+    "run": "202612010350",
+    "startedAt": "2026-12-01T03:51:08.278Z",
+    "expect": {
+      "status": "approved",
+      "score": 60,
+      "evidence": "email_numeric_match"
+    },
+    "ids": [
+      {
+        "account": "A",
+        "browser": "browser1",
+        "device": "aced8644-41a1-4176-b3e7-40114c147a0a",
+        "local": "bc8e3eca-b3e5-44ae-9d80-47aab72fca1e"
+      },
+      {
+        "account": "B",
+        "browser": "browser2",
+        "device": "53a9e066-d5b5-4eb1-b2a0-4e65b858c44b",
+        "local": "6af64b89-799d-4ef5-b205-d688e32d405e"
+      }
+    ],
+    "redeem": {
+      "A#1": {
+        "browser": "browser1",
+        "ui": {
+          "bannerKind": "ok",
+          "bannerTitle": "No suspicious activity found",
+          "bannerText": "Promotion successfully redeemed.",
+          "detectionShown": true,
+          "riskScore": 0,
+          "riskLevel": "Low risk: below the review threshold (80).",
+          "linkedEmpty": "No correlated accounts found.",
+          "truncationNote": null,
+          "linked": [],
+          "reasonsEmpty": "No promotion abuse detected.",
+          "reasons": [],
+          "email": {
+            "flag": "Not a known disposable provider",
+            "facts": [
+              [
+                "Canonical email",
+                "marcorossiekmew1969@gmail.com"
+              ],
+              [
+                "Handle",
+                "marco.rossiekmew1969"
+              ],
+              [
+                "Normalized handle",
+                "marcorossiekmew1969"
+              ],
+              [
+                "Alphabetic stem",
+                "marcorossiekmew"
+              ],
+              [
+                "Tokens",
+                "marco, rossiekmew"
+              ],
+              [
+                "Numbers",
+                "1969"
+              ],
+              [
+                "Token key",
+                "marco|rossiekmew"
+              ]
+            ],
+            "summary": "0 candidate account(s) retrieved by email, 0 linked (131.973 ms)."
+          },
+          "screenshot": {
+            "file": "screenshots/F-A-1.png",
+            "height": 962
+          }
+        },
+        "requests": 1,
+        "response": {
+          "status": 201,
+          "body": "{\"redemptionId\":\"6e321edc-c5c5-49da-83b2-da949dc8ba62\",\"code\":\"WELCOME20\",\"status\":\"approved\",\"detection\":{\"riskScore\":0,\"reasons\":[],\"potentialLinkedAccounts\":[],\"exploration\":{\"queries\":0,\"identifierLookups\":0,\"truncated\":false,\"elapsedMs\":0.019},\"email\":{\"features\":{\"isDisposable\":false,\"canonicalEmail\":\"marcorossiekmew1969@gmail.com\",\"domain\":\"gmail.com\",\"handle\":\"marco.rossiekmew1969\",\"normalizedHandle\":\"marcorossiekmew1969\",\"alphabeticStem\":\"marcorossiekmew\",\"alphabeticTokens\":[\"marco\",\"rossiekmew\"],\"numericTokens\":[\"1969\"],\"tokenKey\":\"marco|rossiekmew\"},\"retrieval\":{\"featuresMissing\":false,\"candidates\":0,\"linked\":0,\"truncated\":false,\"limit\":50,\"elapsedMs\":131.973}}}}",
+          "latencyMs": 916
+        }
+      },
+      "B#1": {
+        "browser": "browser2",
+        "ui": {
+          "bannerKind": "ok",
+          "bannerTitle": "Promotion redeemed",
+          "bannerText": "Promotion successfully redeemed. A linked account already redeemed this promotion, but the evidence linking it (indirect or email-based) stays below the review threshold.",
+          "detectionShown": true,
+          "riskScore": 60,
+          "riskLevel": "Low risk: below the review threshold (80).",
+          "linkedEmpty": null,
+          "truncationNote": null,
+          "linked": [
+            {
+              "email": "marco.rossiekmew1969@gmail.com",
+              "id": "dc9c5b52-5ea4-448a-befb-6f22ea28cd2a",
+              "correlation": "Email only",
+              "strength": "Strength 60 / 100",
+              "families": [
+                "Email"
+              ],
+              "emailEvidence": "EmailEmail stemEmail tokensEmail numbersSimilar handleSimilarity: handle 0.895 · stem 1Same letters in the email handle with compatible numbers. (email score 60)",
+              "signals": [
+                "Email stem",
+                "Email tokens",
+                "Email numbers",
+                "Similar handle"
+              ],
+              "path": null,
+              "steps": [],
+              "promotion": "Already redeemed"
+            }
+          ],
+          "reasonsEmpty": null,
+          "reasons": [
+            {
+              "label": "Email-linked account already redeemed",
+              "code": "email_linked_account_previous_redemption",
+              "description": "An account with a matching or similar email address has already redeemed this promotion.",
+              "matched": {
+                "email": "marco.rossiekmew1969@gmail.com",
+                "id": "dc9c5b52-5ea4-448a-befb-6f22ea28cd2a"
+              },
+              "signals": [
+                "Email stem",
+                "Email tokens",
+                "Email numbers",
+                "Similar handle"
+              ],
+              "path": null,
+              "facts": [
+                [
+                  "Matched account",
+                  "marco.rossiekmew1969@gmail.comID dc9c5b52…"
+                ],
+                [
+                  "Matching signals",
+                  "Email stemEmail tokensEmail numbersSimilar handle"
+                ],
+                [
+                  "Email evidence",
+                  "Similarity: handle 0.895 · stem 1Same letters in the email handle with compatible numbers. (email score 60)"
+                ],
+                [
+                  "Correlation score",
+                  "60 / 100"
+                ]
+              ]
+            }
+          ],
+          "email": {
+            "flag": "Not a known disposable provider",
+            "facts": [
+              [
+                "Canonical email",
+                "marco.rossiekmew69@outlook.com"
+              ],
+              [
+                "Handle",
+                "marco.rossiekmew69"
+              ],
+              [
+                "Normalized handle",
+                "marcorossiekmew69"
+              ],
+              [
+                "Alphabetic stem",
+                "marcorossiekmew"
+              ],
+              [
+                "Tokens",
+                "marco, rossiekmew"
+              ],
+              [
+                "Numbers",
+                "69"
+              ],
+              [
+                "Token key",
+                "marco|rossiekmew"
+              ]
+            ],
+            "summary": "1 candidate account(s) retrieved by email, 1 linked (134.546 ms)."
+          },
+          "screenshot": {
+            "file": "screenshots/F-B-1.png",
+            "height": 1451
+          }
+        },
+        "requests": 1,
+        "response": {
+          "status": 201,
+          "body": "{\"redemptionId\":\"7569698d-70de-4911-8c2e-9528f28fa422\",\"code\":\"WELCOME20\",\"status\":\"approved\",\"detection\":{\"riskScore\":60,\"reasons\":[{\"code\":\"email_linked_account_previous_redemption\",\"description\":\"An account with a matching or similar email address has already redeemed this promotion.\",\"matchedAccountId\":\"dc9c5b52-5ea4-448a-befb-6f22ea28cd2a\",\"matchingSignals\":[\"email_stem_match\",\"email_token_match\",\"email_numeric_match\",\"email_handle_similarity\"],\"score\":60,\"emailEvidence\":{\"signals\":[\"email_stem_match\",\"email_token_match\",\"email_numeric_match\",\"email_handle_similarity\"],\"handleSimilarity\":0.895,\"stemSimilarity\":1,\"score\":60,\"explanation\":\"Same letters in the email handle with compatible numbers.\"}}],\"potentialLinkedAccounts\":[{\"accountId\":\"dc9c5b52-5ea4-448a-befb-6f22ea28cd2a\",\"correlationType\":\"email\",\"depth\":0,\"matchingSignals\":[\"email_stem_match\",\"email_token_match\",\"email_numeric_match\",\"email_handle_similarity\"],\"path\":[],\"emailEvidence\":{\"signals\":[\"email_stem_match\",\"email_token_match\",\"email_numeric_match\",\"email_handle_similarity\"],\"handleSimilarity\":0.895,\"stemSimilarity\":1,\"score\":60,\"explanation\":\"Same letters in the email handle with compatible numbers.\"},\"correlationScore\":60,\"email\":\"marco.rossiekmew1969@gmail.com\"}],\"exploration\":{\"queries\":0,\"identifierLookups\":0,\"truncated\":false,\"elapsedMs\":0.019},\"email\":{\"features\":{\"isDisposable\":false,\"canonicalEmail\":\"marco.rossiekmew69@outlook.com\",\"domain\":\"outlook.com\",\"handle\":\"marco.rossiekmew69\",\"normalizedHandle\":\"marcorossiekmew69\",\"alphabeticStem\":\"marcorossiekmew\",\"alphabeticTokens\":[\"marco\",\"rossiekmew\"],\"numericTokens\":[\"69\"],\"tokenKey\":\"marco|rossiekmew\"},\"retrieval\":{\"featuresMissing\":false,\"candidates\":1,\"linked\":1,\"truncated\":false,\"limit\":50,\"elapsedMs\":134.546}}}}",
+          "latencyMs": 1051
+        }
+      }
+    },
+    "browser": "Chrome/158.0.8127.37",
+    "emails": {
+      "A": "marco.rossiekmew1969@gmail.com",
+      "B": "marco.rossiekmew69@outlook.com"
+    },
+    "ok": true
+  },
+  "G": {
+    "run": "202612010350",
+    "startedAt": "2026-12-01T03:51:15.728Z",
+    "expect": {
+      "status": "approved",
+      "score": 50,
+      "evidence": "email_token_match"
+    },
+    "ids": [
+      {
+        "account": "A",
+        "browser": "browser1",
+        "device": "5f6c3552-472e-4854-acf2-f97064d60a6c",
+        "local": "e6faf184-66ba-4ad9-8c52-cdc41a2d9c72"
+      },
+      {
+        "account": "B",
+        "browser": "browser2",
+        "device": "09058731-a9f8-4fb2-956a-afd89f9edf4d",
+        "local": "8d3b8311-9702-4b96-86ef-677158501a33"
+      }
+    ],
+    "redeem": {
+      "A#1": {
+        "browser": "browser1",
+        "ui": {
+          "bannerKind": "ok",
+          "bannerTitle": "No suspicious activity found",
+          "bannerText": "Promotion successfully redeemed.",
+          "detectionShown": true,
+          "riskScore": 0,
+          "riskLevel": "Low risk: below the review threshold (80).",
+          "linkedEmpty": "No correlated accounts found.",
+          "truncationNote": null,
+          "linked": [],
+          "reasonsEmpty": "No promotion abuse detected.",
+          "reasons": [],
+          "email": {
+            "flag": "Not a known disposable provider",
+            "facts": [
+              [
+                "Canonical email",
+                "marcorossiwywan@gmail.com"
+              ],
+              [
+                "Handle",
+                "marco.rossiwywan"
+              ],
+              [
+                "Normalized handle",
+                "marcorossiwywan"
+              ],
+              [
+                "Alphabetic stem",
+                "marcorossiwywan"
+              ],
+              [
+                "Tokens",
+                "marco, rossiwywan"
+              ],
+              [
+                "Numbers",
+                "—"
+              ],
+              [
+                "Token key",
+                "marco|rossiwywan"
+              ]
+            ],
+            "summary": "0 candidate account(s) retrieved by email, 0 linked (254.872 ms)."
+          },
+          "screenshot": {
+            "file": "screenshots/G-A-1.png",
+            "height": 962
+          }
+        },
+        "requests": 1,
+        "response": {
+          "status": 201,
+          "body": "{\"redemptionId\":\"7aff4676-ded0-4cb4-8618-8c7cd6e6a047\",\"code\":\"WELCOME20\",\"status\":\"approved\",\"detection\":{\"riskScore\":0,\"reasons\":[],\"potentialLinkedAccounts\":[],\"exploration\":{\"queries\":0,\"identifierLookups\":0,\"truncated\":false,\"elapsedMs\":0.017},\"email\":{\"features\":{\"isDisposable\":false,\"canonicalEmail\":\"marcorossiwywan@gmail.com\",\"domain\":\"gmail.com\",\"handle\":\"marco.rossiwywan\",\"normalizedHandle\":\"marcorossiwywan\",\"alphabeticStem\":\"marcorossiwywan\",\"alphabeticTokens\":[\"marco\",\"rossiwywan\"],\"numericTokens\":[],\"tokenKey\":\"marco|rossiwywan\"},\"retrieval\":{\"featuresMissing\":false,\"candidates\":0,\"linked\":0,\"truncated\":false,\"limit\":50,\"elapsedMs\":254.872}}}}",
+          "latencyMs": 790
+        }
+      },
+      "B#1": {
+        "browser": "browser2",
+        "ui": {
+          "bannerKind": "ok",
+          "bannerTitle": "Promotion redeemed",
+          "bannerText": "Promotion successfully redeemed. A linked account already redeemed this promotion, but the evidence linking it (indirect or email-based) stays below the review threshold.",
+          "detectionShown": true,
+          "riskScore": 50,
+          "riskLevel": "Low risk: below the review threshold (80).",
+          "linkedEmpty": null,
+          "truncationNote": null,
+          "linked": [
+            {
+              "email": "marco.rossiwywan@gmail.com",
+              "id": "fb0433c6-482a-4157-9149-5c3007eadb5a",
+              "correlation": "Email only",
+              "strength": "Strength 50 / 100",
+              "families": [
+                "Email"
+              ],
+              "emailEvidence": "EmailEmail tokensSimilarity: handle 0.333 · stem 0.333Same name tokens in the email handle, in any order. (email score 50)",
+              "signals": [
+                "Email tokens"
+              ],
+              "path": null,
+              "steps": [],
+              "promotion": "Already redeemed"
+            }
+          ],
+          "reasonsEmpty": null,
+          "reasons": [
+            {
+              "label": "Email-linked account already redeemed",
+              "code": "email_linked_account_previous_redemption",
+              "description": "An account with a matching or similar email address has already redeemed this promotion.",
+              "matched": {
+                "email": "marco.rossiwywan@gmail.com",
+                "id": "fb0433c6-482a-4157-9149-5c3007eadb5a"
+              },
+              "signals": [
+                "Email tokens"
+              ],
+              "path": null,
+              "facts": [
+                [
+                  "Matched account",
+                  "marco.rossiwywan@gmail.comID fb0433c6…"
+                ],
+                [
+                  "Matching signals",
+                  "Email tokens"
+                ],
+                [
+                  "Email evidence",
+                  "Similarity: handle 0.333 · stem 0.333Same name tokens in the email handle, in any order. (email score 50)"
+                ],
+                [
+                  "Correlation score",
+                  "50 / 100"
+                ]
+              ]
+            }
+          ],
+          "email": {
+            "flag": "Not a known disposable provider",
+            "facts": [
+              [
+                "Canonical email",
+                "rossiwywan.marco@yahoo.com"
+              ],
+              [
+                "Handle",
+                "rossiwywan.marco"
+              ],
+              [
+                "Normalized handle",
+                "rossiwywanmarco"
+              ],
+              [
+                "Alphabetic stem",
+                "rossiwywanmarco"
+              ],
+              [
+                "Tokens",
+                "rossiwywan, marco"
+              ],
+              [
+                "Numbers",
+                "—"
+              ],
+              [
+                "Token key",
+                "marco|rossiwywan"
+              ]
+            ],
+            "summary": "1 candidate account(s) retrieved by email, 1 linked (265.795 ms)."
+          },
+          "screenshot": {
+            "file": "screenshots/G-B-1.png",
+            "height": 1342
+          }
+        },
+        "requests": 1,
+        "response": {
+          "status": 201,
+          "body": "{\"redemptionId\":\"ce706759-d8d1-4fd7-9404-023fc23cf508\",\"code\":\"WELCOME20\",\"status\":\"approved\",\"detection\":{\"riskScore\":50,\"reasons\":[{\"code\":\"email_linked_account_previous_redemption\",\"description\":\"An account with a matching or similar email address has already redeemed this promotion.\",\"matchedAccountId\":\"fb0433c6-482a-4157-9149-5c3007eadb5a\",\"matchingSignals\":[\"email_token_match\"],\"score\":50,\"emailEvidence\":{\"signals\":[\"email_token_match\"],\"handleSimilarity\":0.333,\"stemSimilarity\":0.333,\"score\":50,\"explanation\":\"Same name tokens in the email handle, in any order.\"}}],\"potentialLinkedAccounts\":[{\"accountId\":\"fb0433c6-482a-4157-9149-5c3007eadb5a\",\"correlationType\":\"email\",\"depth\":0,\"matchingSignals\":[\"email_token_match\"],\"path\":[],\"emailEvidence\":{\"signals\":[\"email_token_match\"],\"handleSimilarity\":0.333,\"stemSimilarity\":0.333,\"score\":50,\"explanation\":\"Same name tokens in the email handle, in any order.\"},\"correlationScore\":50,\"email\":\"marco.rossiwywan@gmail.com\"}],\"exploration\":{\"queries\":0,\"identifierLookups\":0,\"truncated\":false,\"elapsedMs\":0.013},\"email\":{\"features\":{\"isDisposable\":false,\"canonicalEmail\":\"rossiwywan.marco@yahoo.com\",\"domain\":\"yahoo.com\",\"handle\":\"rossiwywan.marco\",\"normalizedHandle\":\"rossiwywanmarco\",\"alphabeticStem\":\"rossiwywanmarco\",\"alphabeticTokens\":[\"rossiwywan\",\"marco\"],\"numericTokens\":[],\"tokenKey\":\"marco|rossiwywan\"},\"retrieval\":{\"featuresMissing\":false,\"candidates\":1,\"linked\":1,\"truncated\":false,\"limit\":50,\"elapsedMs\":265.795}}}}",
+          "latencyMs": 1144
+        }
+      }
+    },
+    "browser": "Chrome/158.0.8127.37",
+    "emails": {
+      "A": "marco.rossiwywan@gmail.com",
+      "B": "rossiwywan.marco@yahoo.com"
+    },
+    "ok": true
+  },
+  "H": {
+    "run": "202612010350",
+    "startedAt": "2026-12-01T03:51:23.517Z",
+    "expect": {
+      "status": "approved",
+      "score": 44,
+      "evidence": "email_handle_similarity"
+    },
+    "ids": [
+      {
+        "account": "A",
+        "browser": "browser1",
+        "device": "13712f63-24fb-472b-97f3-629c3bfd28e6",
+        "local": "63b4c25e-903c-44f4-a655-244e639a316d"
+      },
+      {
+        "account": "B",
+        "browser": "browser2",
+        "device": "8a39060a-b317-4a31-a28e-2318e3552da1",
+        "local": "dde898ae-1658-4fab-9819-176b4691a065"
+      }
+    ],
+    "redeem": {
+      "A#1": {
+        "browser": "browser1",
+        "ui": {
+          "bannerKind": "ok",
+          "bannerTitle": "No suspicious activity found",
+          "bannerText": "Promotion successfully redeemed.",
+          "detectionShown": true,
+          "riskScore": 0,
+          "riskLevel": "Low risk: below the review threshold (80).",
+          "linkedEmpty": "No correlated accounts found.",
+          "truncationNote": null,
+          "linked": [],
+          "reasonsEmpty": "No promotion abuse detected.",
+          "reasons": [],
+          "email": {
+            "flag": "Not a known disposable provider",
+            "facts": [
+              [
+                "Canonical email",
+                "ccnbvmarcorossi@gmail.com"
+              ],
+              [
+                "Handle",
+                "ccnbvmarcorossi"
+              ],
+              [
+                "Normalized handle",
+                "ccnbvmarcorossi"
+              ],
+              [
+                "Alphabetic stem",
+                "ccnbvmarcorossi"
+              ],
+              [
+                "Tokens",
+                "ccnbvmarcorossi"
+              ],
+              [
+                "Numbers",
+                "—"
+              ],
+              [
+                "Token key",
+                "ccnbvmarcorossi"
+              ]
+            ],
+            "summary": "0 candidate account(s) retrieved by email, 0 linked (121.094 ms)."
+          },
+          "screenshot": {
+            "file": "screenshots/H-A-1.png",
+            "height": 962
+          }
+        },
+        "requests": 1,
+        "response": {
+          "status": 201,
+          "body": "{\"redemptionId\":\"15f7d585-9718-46db-985c-e5795fd31fc0\",\"code\":\"WELCOME20\",\"status\":\"approved\",\"detection\":{\"riskScore\":0,\"reasons\":[],\"potentialLinkedAccounts\":[],\"exploration\":{\"queries\":0,\"identifierLookups\":0,\"truncated\":false,\"elapsedMs\":0.022},\"email\":{\"features\":{\"isDisposable\":false,\"canonicalEmail\":\"ccnbvmarcorossi@gmail.com\",\"domain\":\"gmail.com\",\"handle\":\"ccnbvmarcorossi\",\"normalizedHandle\":\"ccnbvmarcorossi\",\"alphabeticStem\":\"ccnbvmarcorossi\",\"alphabeticTokens\":[\"ccnbvmarcorossi\"],\"numericTokens\":[],\"tokenKey\":\"ccnbvmarcorossi\"},\"retrieval\":{\"featuresMissing\":false,\"candidates\":0,\"linked\":0,\"truncated\":false,\"limit\":50,\"elapsedMs\":121.094}}}}",
+          "latencyMs": 881
+        }
+      },
+      "B#1": {
+        "browser": "browser2",
+        "ui": {
+          "bannerKind": "ok",
+          "bannerTitle": "Promotion redeemed",
+          "bannerText": "Promotion successfully redeemed. A linked account already redeemed this promotion, but the evidence linking it (indirect or email-based) stays below the review threshold.",
+          "detectionShown": true,
+          "riskScore": 44,
+          "riskLevel": "Low risk: below the review threshold (80).",
+          "linkedEmpty": null,
+          "truncationNote": null,
+          "linked": [
+            {
+              "email": "ccnbvmarcorossi@gmail.com",
+              "id": "66bcade5-6d3b-4b10-b922-4b80b6ff9f8f",
+              "correlation": "Email only",
+              "strength": "Strength 44 / 100",
+              "families": [
+                "Email"
+              ],
+              "emailEvidence": "EmailSimilar handleSimilar stemSimilarity: handle 0.938 · stem 0.938Highly similar email handles (fuzzy match). (email score 44)",
+              "signals": [
+                "Similar handle",
+                "Similar stem"
+              ],
+              "path": null,
+              "steps": [],
+              "promotion": "Already redeemed"
+            }
+          ],
+          "reasonsEmpty": null,
+          "reasons": [
+            {
+              "label": "Email-linked account already redeemed",
+              "code": "email_linked_account_previous_redemption",
+              "description": "An account with a matching or similar email address has already redeemed this promotion.",
+              "matched": {
+                "email": "ccnbvmarcorossi@gmail.com",
+                "id": "66bcade5-6d3b-4b10-b922-4b80b6ff9f8f"
+              },
+              "signals": [
+                "Similar handle",
+                "Similar stem"
+              ],
+              "path": null,
+              "facts": [
+                [
+                  "Matched account",
+                  "ccnbvmarcorossi@gmail.comID 66bcade5…"
+                ],
+                [
+                  "Matching signals",
+                  "Similar handleSimilar stem"
+                ],
+                [
+                  "Email evidence",
+                  "Similarity: handle 0.938 · stem 0.938Highly similar email handles (fuzzy match). (email score 44)"
+                ],
+                [
+                  "Correlation score",
+                  "44 / 100"
+                ]
+              ]
+            }
+          ],
+          "email": {
+            "flag": "Not a known disposable provider",
+            "facts": [
+              [
+                "Canonical email",
+                "ccnbvmarcorossii@outlook.com"
+              ],
+              [
+                "Handle",
+                "ccnbvmarcorossii"
+              ],
+              [
+                "Normalized handle",
+                "ccnbvmarcorossii"
+              ],
+              [
+                "Alphabetic stem",
+                "ccnbvmarcorossii"
+              ],
+              [
+                "Tokens",
+                "ccnbvmarcorossii"
+              ],
+              [
+                "Numbers",
+                "—"
+              ],
+              [
+                "Token key",
+                "ccnbvmarcorossii"
+              ]
+            ],
+            "summary": "1 candidate account(s) retrieved by email, 1 linked (140.866 ms)."
+          },
+          "screenshot": {
+            "file": "screenshots/H-B-1.png",
+            "height": 1371
+          }
+        },
+        "requests": 1,
+        "response": {
+          "status": 201,
+          "body": "{\"redemptionId\":\"833df50c-8a7f-4dc8-b481-c0b51031ec2a\",\"code\":\"WELCOME20\",\"status\":\"approved\",\"detection\":{\"riskScore\":44,\"reasons\":[{\"code\":\"email_linked_account_previous_redemption\",\"description\":\"An account with a matching or similar email address has already redeemed this promotion.\",\"matchedAccountId\":\"66bcade5-6d3b-4b10-b922-4b80b6ff9f8f\",\"matchingSignals\":[\"email_handle_similarity\",\"email_stem_similarity\"],\"score\":44,\"emailEvidence\":{\"signals\":[\"email_handle_similarity\",\"email_stem_similarity\"],\"handleSimilarity\":0.938,\"stemSimilarity\":0.938,\"score\":44,\"explanation\":\"Highly similar email handles (fuzzy match).\"}}],\"potentialLinkedAccounts\":[{\"accountId\":\"66bcade5-6d3b-4b10-b922-4b80b6ff9f8f\",\"correlationType\":\"email\",\"depth\":0,\"matchingSignals\":[\"email_handle_similarity\",\"email_stem_similarity\"],\"path\":[],\"emailEvidence\":{\"signals\":[\"email_handle_similarity\",\"email_stem_similarity\"],\"handleSimilarity\":0.938,\"stemSimilarity\":0.938,\"score\":44,\"explanation\":\"Highly similar email handles (fuzzy match).\"},\"correlationScore\":44,\"email\":\"ccnbvmarcorossi@gmail.com\"}],\"exploration\":{\"queries\":0,\"identifierLookups\":0,\"truncated\":false,\"elapsedMs\":0.318},\"email\":{\"features\":{\"isDisposable\":false,\"canonicalEmail\":\"ccnbvmarcorossii@outlook.com\",\"domain\":\"outlook.com\",\"handle\":\"ccnbvmarcorossii\",\"normalizedHandle\":\"ccnbvmarcorossii\",\"alphabeticStem\":\"ccnbvmarcorossii\",\"alphabeticTokens\":[\"ccnbvmarcorossii\"],\"numericTokens\":[],\"tokenKey\":\"ccnbvmarcorossii\"},\"retrieval\":{\"featuresMissing\":false,\"candidates\":1,\"linked\":1,\"truncated\":false,\"limit\":50,\"elapsedMs\":140.866}}}}",
+          "latencyMs": 1029
+        }
+      }
+    },
+    "browser": "Chrome/158.0.8127.37",
+    "emails": {
+      "A": "ccnbvmarcorossi@gmail.com",
+      "B": "ccnbvmarcorossii@outlook.com"
+    },
+    "ok": true
+  },
+  "I": {
+    "run": "202612010350",
+    "startedAt": "2026-12-01T03:51:30.969Z",
+    "expect": {
+      "status": "approved",
+      "score": 0,
+      "evidence": "none"
+    },
+    "ids": [
+      {
+        "account": "A",
+        "browser": "browser1",
+        "device": "f7e0e693-1565-44e4-a098-0113a18f1596",
+        "local": "44c5546e-b794-4b71-8d36-265c12964250"
+      },
+      {
+        "account": "B",
+        "browser": "browser2",
+        "device": "fd6a7a75-fd40-48fa-a8ae-9eb162b2c9d2",
+        "local": "7341819f-5204-433e-8b75-2a72bc0e4fa5"
+      }
+    ],
+    "redeem": {
+      "A#1": {
+        "browser": "browser1",
+        "ui": {
+          "bannerKind": "ok",
+          "bannerTitle": "No suspicious activity found",
+          "bannerText": "Promotion successfully redeemed.",
+          "detectionShown": true,
+          "riskScore": 0,
+          "riskLevel": "Low risk: below the review threshold (80).",
+          "linkedEmpty": "No correlated accounts found.",
+          "truncationNote": null,
+          "linked": [],
+          "reasonsEmpty": "No promotion abuse detected.",
+          "reasons": [],
+          "email": {
+            "flag": "Not a known disposable provider",
+            "facts": [
+              [
+                "Canonical email",
+                "giuliaverdiyotgy@gmail.com"
+              ],
+              [
+                "Handle",
+                "giulia.verdiyotgy"
+              ],
+              [
+                "Normalized handle",
+                "giuliaverdiyotgy"
+              ],
+              [
+                "Alphabetic stem",
+                "giuliaverdiyotgy"
+              ],
+              [
+                "Tokens",
+                "giulia, verdiyotgy"
+              ],
+              [
+                "Numbers",
+                "—"
+              ],
+              [
+                "Token key",
+                "giulia|verdiyotgy"
+              ]
+            ],
+            "summary": "0 candidate account(s) retrieved by email, 0 linked (141.188 ms)."
+          },
+          "screenshot": {
+            "file": "screenshots/I-A-1.png",
+            "height": 962
+          }
+        },
+        "requests": 1,
+        "response": {
+          "status": 201,
+          "body": "{\"redemptionId\":\"c3f9caed-54e3-4940-9c59-85d8b8b97b04\",\"code\":\"WELCOME20\",\"status\":\"approved\",\"detection\":{\"riskScore\":0,\"reasons\":[],\"potentialLinkedAccounts\":[],\"exploration\":{\"queries\":0,\"identifierLookups\":0,\"truncated\":false,\"elapsedMs\":0.032},\"email\":{\"features\":{\"isDisposable\":false,\"canonicalEmail\":\"giuliaverdiyotgy@gmail.com\",\"domain\":\"gmail.com\",\"handle\":\"giulia.verdiyotgy\",\"normalizedHandle\":\"giuliaverdiyotgy\",\"alphabeticStem\":\"giuliaverdiyotgy\",\"alphabeticTokens\":[\"giulia\",\"verdiyotgy\"],\"numericTokens\":[],\"tokenKey\":\"giulia|verdiyotgy\"},\"retrieval\":{\"featuresMissing\":false,\"candidates\":0,\"linked\":0,\"truncated\":false,\"limit\":50,\"elapsedMs\":141.188}}}}",
+          "latencyMs": 946
+        }
+      },
+      "B#1": {
+        "browser": "browser2",
+        "ui": {
+          "bannerKind": "ok",
+          "bannerTitle": "No suspicious activity found",
+          "bannerText": "Promotion successfully redeemed.",
+          "detectionShown": true,
+          "riskScore": 0,
+          "riskLevel": "Low risk: below the review threshold (80).",
+          "linkedEmpty": "No correlated accounts found.",
+          "truncationNote": null,
+          "linked": [],
+          "reasonsEmpty": "No promotion abuse detected.",
+          "reasons": [],
+          "email": {
+            "flag": "Not a known disposable provider",
+            "facts": [
+              [
+                "Canonical email",
+                "tommaso.nerionoyv@outlook.com"
+              ],
+              [
+                "Handle",
+                "tommaso.nerionoyv"
+              ],
+              [
+                "Normalized handle",
+                "tommasonerionoyv"
+              ],
+              [
+                "Alphabetic stem",
+                "tommasonerionoyv"
+              ],
+              [
+                "Tokens",
+                "tommaso, nerionoyv"
+              ],
+              [
+                "Numbers",
+                "—"
+              ],
+              [
+                "Token key",
+                "nerionoyv|tommaso"
+              ]
+            ],
+            "summary": "0 candidate account(s) retrieved by email, 0 linked (145.712 ms)."
+          },
+          "screenshot": {
+            "file": "screenshots/I-B-1.png",
+            "height": 962
+          }
+        },
+        "requests": 1,
+        "response": {
+          "status": 201,
+          "body": "{\"redemptionId\":\"7a169925-6033-408d-955c-479c5c0d2081\",\"code\":\"WELCOME20\",\"status\":\"approved\",\"detection\":{\"riskScore\":0,\"reasons\":[],\"potentialLinkedAccounts\":[],\"exploration\":{\"queries\":0,\"identifierLookups\":0,\"truncated\":false,\"elapsedMs\":0.013},\"email\":{\"features\":{\"isDisposable\":false,\"canonicalEmail\":\"tommaso.nerionoyv@outlook.com\",\"domain\":\"outlook.com\",\"handle\":\"tommaso.nerionoyv\",\"normalizedHandle\":\"tommasonerionoyv\",\"alphabeticStem\":\"tommasonerionoyv\",\"alphabeticTokens\":[\"tommaso\",\"nerionoyv\"],\"numericTokens\":[],\"tokenKey\":\"nerionoyv|tommaso\"},\"retrieval\":{\"featuresMissing\":false,\"candidates\":0,\"linked\":0,\"truncated\":false,\"limit\":50,\"elapsedMs\":145.712}}}}",
+          "latencyMs": 994
+        }
+      }
+    },
+    "browser": "Chrome/158.0.8127.37",
+    "emails": {
+      "A": "giulia.verdiyotgy@gmail.com",
+      "B": "tommaso.nerionoyv@outlook.com"
+    },
+    "ok": true
+  },
+  "J": {
+    "run": "202612010350",
+    "startedAt": "2026-12-01T03:51:38.735Z",
+    "expect": {
+      "status": "approved",
+      "score": 0,
+      "evidence": "none",
+      "disposable": true
+    },
+    "ids": [
+      {
+        "account": "A",
+        "browser": "browser1",
+        "device": "c2d77434-27fb-4dcd-af60-2ac9815714d1",
+        "local": "10db1179-5b2a-4181-9669-fab29dd0c9d2"
+      }
+    ],
+    "redeem": {
+      "A#1": {
+        "browser": "browser1",
+        "ui": {
+          "bannerKind": "ok",
+          "bannerTitle": "No suspicious activity found",
+          "bannerText": "Promotion successfully redeemed.",
+          "detectionShown": true,
+          "riskScore": 0,
+          "riskLevel": "Low risk: below the review threshold (80).",
+          "linkedEmpty": "No correlated accounts found.",
+          "truncationNote": null,
+          "linked": [],
+          "reasonsEmpty": "No promotion abuse detected.",
+          "reasons": [],
+          "email": {
+            "flag": "Disposable email provider",
+            "facts": [
+              [
+                "Canonical email",
+                "marcoczinx@mailinator.com"
+              ],
+              [
+                "Handle",
+                "marcoczinx"
+              ],
+              [
+                "Normalized handle",
+                "marcoczinx"
+              ],
+              [
+                "Alphabetic stem",
+                "marcoczinx"
+              ],
+              [
+                "Tokens",
+                "marcoczinx"
+              ],
+              [
+                "Numbers",
+                "—"
+              ],
+              [
+                "Token key",
+                "marcoczinx"
+              ]
+            ],
+            "summary": "0 candidate account(s) retrieved by email, 0 linked (125.95 ms)."
+          },
+          "screenshot": {
+            "file": "screenshots/J-A-1.png",
+            "height": 962
+          }
+        },
+        "requests": 1,
+        "response": {
+          "status": 201,
+          "body": "{\"redemptionId\":\"9abd89cd-8ef6-40e9-8e41-1713b081bde8\",\"code\":\"WELCOME20\",\"status\":\"approved\",\"detection\":{\"riskScore\":0,\"reasons\":[],\"potentialLinkedAccounts\":[],\"exploration\":{\"queries\":0,\"identifierLookups\":0,\"truncated\":false,\"elapsedMs\":0.011},\"email\":{\"features\":{\"isDisposable\":true,\"canonicalEmail\":\"marcoczinx@mailinator.com\",\"domain\":\"mailinator.com\",\"handle\":\"marcoczinx\",\"normalizedHandle\":\"marcoczinx\",\"alphabeticStem\":\"marcoczinx\",\"alphabeticTokens\":[\"marcoczinx\"],\"numericTokens\":[],\"tokenKey\":\"marcoczinx\"},\"retrieval\":{\"featuresMissing\":false,\"candidates\":0,\"linked\":0,\"truncated\":false,\"limit\":50,\"elapsedMs\":125.95}}}}",
+          "latencyMs": 916
+        }
+      }
+    },
+    "browser": "Chrome/158.0.8127.37",
+    "emails": {
+      "A": "marcoczinx@mailinator.com"
+    },
+    "ok": true
+  },
+  "K": {
+    "run": "202612010350",
+    "startedAt": "2026-12-01T03:51:42.577Z",
+    "expect": {
+      "status": "approved",
+      "score": 0,
+      "evidence": "none"
+    },
+    "ids": [
+      {
+        "account": "A",
+        "browser": "browser1",
+        "device": "e92e169b-c05e-44b6-b055-74ead68ca203",
+        "local": "ded953df-bb57-4902-bb77-941b467906b9"
+      },
+      {
+        "account": "B",
+        "browser": "browser2",
+        "device": "773cf7c1-020e-49b4-8833-9d63f8c7123f",
+        "local": "6d191348-7b6a-4d52-93c8-ac347d7b3995"
+      }
+    ],
+    "redeem": {
+      "A#1": {
+        "browser": "browser1",
+        "ui": {
+          "bannerKind": "ok",
+          "bannerTitle": "No suspicious activity found",
+          "bannerText": "Promotion successfully redeemed.",
+          "detectionShown": true,
+          "riskScore": 0,
+          "riskLevel": "Low risk: below the review threshold (80).",
+          "linkedEmpty": "No correlated accounts found.",
+          "truncationNote": null,
+          "linked": [],
+          "reasonsEmpty": "No promotion abuse detected.",
+          "reasons": [],
+          "email": {
+            "flag": "Not a known disposable provider",
+            "facts": [
+              [
+                "Canonical email",
+                "info@kdzic-shop.test"
+              ],
+              [
+                "Handle",
+                "info"
+              ],
+              [
+                "Normalized handle",
+                "info"
+              ],
+              [
+                "Alphabetic stem",
+                "info"
+              ],
+              [
+                "Tokens",
+                "info"
+              ],
+              [
+                "Numbers",
+                "—"
+              ],
+              [
+                "Token key",
+                "info"
+              ]
+            ],
+            "summary": "2 candidate account(s) retrieved by email, 0 linked (137.758 ms)."
+          },
+          "screenshot": {
+            "file": "screenshots/K-A-1.png",
+            "height": 962
+          }
+        },
+        "requests": 1,
+        "response": {
+          "status": 201,
+          "body": "{\"redemptionId\":\"ffe8f976-f1b8-4a8d-af06-2f6061ba6a0e\",\"code\":\"WELCOME20\",\"status\":\"approved\",\"detection\":{\"riskScore\":0,\"reasons\":[],\"potentialLinkedAccounts\":[],\"exploration\":{\"queries\":0,\"identifierLookups\":0,\"truncated\":false,\"elapsedMs\":0.019},\"email\":{\"features\":{\"isDisposable\":false,\"canonicalEmail\":\"info@kdzic-shop.test\",\"domain\":\"kdzic-shop.test\",\"handle\":\"info\",\"normalizedHandle\":\"info\",\"alphabeticStem\":\"info\",\"alphabeticTokens\":[\"info\"],\"numericTokens\":[],\"tokenKey\":\"info\"},\"retrieval\":{\"featuresMissing\":false,\"candidates\":2,\"linked\":0,\"truncated\":false,\"limit\":50,\"elapsedMs\":137.758}}}}",
+          "latencyMs": 911
+        }
+      },
+      "B#1": {
+        "browser": "browser2",
+        "ui": {
+          "bannerKind": "ok",
+          "bannerTitle": "No suspicious activity found",
+          "bannerText": "Promotion successfully redeemed.",
+          "detectionShown": true,
+          "riskScore": 0,
+          "riskLevel": "Low risk: below the review threshold (80).",
+          "linkedEmpty": "No correlated accounts found.",
+          "truncationNote": null,
+          "linked": [],
+          "reasonsEmpty": "No promotion abuse detected.",
+          "reasons": [],
+          "email": {
+            "flag": "Not a known disposable provider",
+            "facts": [
+              [
+                "Canonical email",
+                "info@kdzic-store.test"
+              ],
+              [
+                "Handle",
+                "info"
+              ],
+              [
+                "Normalized handle",
+                "info"
+              ],
+              [
+                "Alphabetic stem",
+                "info"
+              ],
+              [
+                "Tokens",
+                "info"
+              ],
+              [
+                "Numbers",
+                "—"
+              ],
+              [
+                "Token key",
+                "info"
+              ]
+            ],
+            "summary": "3 candidate account(s) retrieved by email, 0 linked (301.205 ms)."
+          },
+          "screenshot": {
+            "file": "screenshots/K-B-1.png",
+            "height": 962
+          }
+        },
+        "requests": 1,
+        "response": {
+          "status": 201,
+          "body": "{\"redemptionId\":\"0f63caf5-a485-4958-b0e0-d0020e630303\",\"code\":\"WELCOME20\",\"status\":\"approved\",\"detection\":{\"riskScore\":0,\"reasons\":[],\"potentialLinkedAccounts\":[],\"exploration\":{\"queries\":0,\"identifierLookups\":0,\"truncated\":false,\"elapsedMs\":0.006},\"email\":{\"features\":{\"isDisposable\":false,\"canonicalEmail\":\"info@kdzic-store.test\",\"domain\":\"kdzic-store.test\",\"handle\":\"info\",\"normalizedHandle\":\"info\",\"alphabeticStem\":\"info\",\"alphabeticTokens\":[\"info\"],\"numericTokens\":[],\"tokenKey\":\"info\"},\"retrieval\":{\"featuresMissing\":false,\"candidates\":3,\"linked\":0,\"truncated\":false,\"limit\":50,\"elapsedMs\":301.205}}}}",
+          "latencyMs": 1160
+        }
+      }
+    },
+    "browser": "Chrome/158.0.8127.37",
+    "emails": {
+      "A": "info@kdzic-shop.test",
+      "B": "info@kdzic-store.test"
+    },
+    "ok": true
+  },
+  "L": {
+    "run": "202612010350",
+    "startedAt": "2026-12-01T03:51:50.161Z",
+    "expect": {
+      "status": "approved",
+      "score": 0,
+      "evidence": "canonical_email_match"
+    },
+    "ids": [
+      {
+        "account": "A",
+        "browser": "browser1",
+        "device": "34fa5c2f-e0f2-4eae-81c4-4278e3f8dd85",
+        "local": "010ec600-430d-4a33-ad9e-6e1206b19718"
+      },
+      {
+        "account": "B",
+        "browser": "browser2",
+        "device": "958566c8-ffd7-456a-83cf-26800b518631",
+        "local": "2dab1afd-7f4a-489c-93e4-e4620a3232ae"
+      }
+    ],
+    "redeem": {
+      "B#1": {
+        "browser": "browser2",
+        "ui": {
+          "bannerKind": "ok",
+          "bannerTitle": "No promotion abuse detected",
+          "bannerText": "Promotion successfully redeemed. Correlated accounts were found, but none of them has redeemed this promotion.",
+          "detectionShown": true,
+          "riskScore": 0,
+          "riskLevel": "Low risk: below the review threshold (80).",
+          "linkedEmpty": null,
+          "truncationNote": null,
+          "linked": [
+            {
+              "email": "luca.brunizgqop@gmail.com",
+              "id": "ac1bccee-de5e-46e8-b6fd-029b505b891f",
+              "correlation": "Email only",
+              "strength": "Strength 95 / 100",
+              "families": [
+                "Email"
+              ],
+              "emailEvidence": "EmailCanonical emailEmail handleEmail stemSimilarity: handle 1 · stem 1Same canonical email address once the provider's aliases (Gmail dots, plus suffixes) are removed. (email score 95)",
+              "signals": [
+                "Canonical email",
+                "Email handle",
+                "Email stem"
+              ],
+              "path": null,
+              "steps": [],
+              "promotion": "Not redeemed"
+            }
+          ],
+          "reasonsEmpty": "No promotion abuse detected.",
+          "reasons": [],
+          "email": {
+            "flag": "Not a known disposable provider",
+            "facts": [
+              [
+                "Canonical email",
+                "lucabrunizgqop@gmail.com"
+              ],
+              [
+                "Handle",
+                "lucabrunizgqop"
+              ],
+              [
+                "Normalized handle",
+                "lucabrunizgqop"
+              ],
+              [
+                "Alphabetic stem",
+                "lucabrunizgqop"
+              ],
+              [
+                "Tokens",
+                "lucabrunizgqop"
+              ],
+              [
+                "Numbers",
+                "—"
+              ],
+              [
+                "Token key",
+                "lucabrunizgqop"
+              ]
+            ],
+            "summary": "1 candidate account(s) retrieved by email, 1 linked (136.467 ms)."
+          },
+          "screenshot": {
+            "file": "screenshots/L-B-1.png",
+            "height": 1151
+          }
+        },
+        "requests": 1,
+        "response": {
+          "status": 201,
+          "body": "{\"redemptionId\":\"36eb2b9f-d300-482d-a79f-a31201682ace\",\"code\":\"WELCOME20\",\"status\":\"approved\",\"detection\":{\"riskScore\":0,\"reasons\":[],\"potentialLinkedAccounts\":[{\"accountId\":\"ac1bccee-de5e-46e8-b6fd-029b505b891f\",\"correlationType\":\"email\",\"depth\":0,\"matchingSignals\":[\"canonical_email_match\",\"email_handle_match\",\"email_stem_match\"],\"path\":[],\"emailEvidence\":{\"signals\":[\"canonical_email_match\",\"email_handle_match\",\"email_stem_match\"],\"handleSimilarity\":1,\"stemSimilarity\":1,\"score\":95,\"explanation\":\"Same canonical email address once the provider's aliases (Gmail dots, plus suffixes) are removed.\"},\"correlationScore\":95,\"email\":\"luca.brunizgqop@gmail.com\"}],\"exploration\":{\"queries\":0,\"identifierLookups\":0,\"truncated\":false,\"elapsedMs\":0.011},\"email\":{\"features\":{\"isDisposable\":false,\"canonicalEmail\":\"lucabrunizgqop@gmail.com\",\"domain\":\"gmail.com\",\"handle\":\"lucabrunizgqop\",\"normalizedHandle\":\"lucabrunizgqop\",\"alphabeticStem\":\"lucabrunizgqop\",\"alphabeticTokens\":[\"lucabrunizgqop\"],\"numericTokens\":[],\"tokenKey\":\"lucabrunizgqop\"},\"retrieval\":{\"featuresMissing\":false,\"candidates\":1,\"linked\":1,\"truncated\":false,\"limit\":50,\"elapsedMs\":136.467}}}}",
+          "latencyMs": 1061
+        }
+      }
+    },
+    "browser": "Chrome/158.0.8127.37",
+    "emails": {
+      "A": "luca.brunizgqop@gmail.com",
+      "B": "lucabrunizgqop+promo@gmail.com"
+    },
+    "ok": true
+  },
+  "M": {
+    "run": "202612010350",
+    "startedAt": "2026-12-01T03:51:55.187Z",
+    "expect": {
+      "status": "pending_review",
+      "score": 100,
+      "evidence": "canonical_email_match"
+    },
+    "ids": [
+      {
+        "account": "A",
+        "browser": "browser1",
+        "device": "283024dc-932d-4f51-8598-9be23efb2ca6",
+        "local": "a3fcb468-b6fa-49f8-b3dd-46530ba0a47c"
+      },
+      {
+        "account": "B",
+        "browser": "browser1",
+        "device": "283024dc-932d-4f51-8598-9be23efb2ca6",
+        "local": "a3fcb468-b6fa-49f8-b3dd-46530ba0a47c"
+      }
+    ],
+    "redeem": {
+      "A#1": {
+        "browser": "browser1",
+        "ui": {
+          "bannerKind": "ok",
+          "bannerTitle": "No suspicious activity found",
+          "bannerText": "Promotion successfully redeemed.",
+          "detectionShown": true,
+          "riskScore": 0,
+          "riskLevel": "Low risk: below the review threshold (80).",
+          "linkedEmpty": "No correlated accounts found.",
+          "truncationNote": null,
+          "linked": [],
+          "reasonsEmpty": "No promotion abuse detected.",
+          "reasons": [],
+          "email": {
+            "flag": "Not a known disposable provider",
+            "facts": [
+              [
+                "Canonical email",
+                "saracontizmtls@gmail.com"
+              ],
+              [
+                "Handle",
+                "sara.contizmtls"
+              ],
+              [
+                "Normalized handle",
+                "saracontizmtls"
+              ],
+              [
+                "Alphabetic stem",
+                "saracontizmtls"
+              ],
+              [
+                "Tokens",
+                "sara, contizmtls"
+              ],
+              [
+                "Numbers",
+                "—"
+              ],
+              [
+                "Token key",
+                "contizmtls|sara"
+              ]
+            ],
+            "summary": "0 candidate account(s) retrieved by email, 0 linked (127.525 ms)."
+          },
+          "screenshot": {
+            "file": "screenshots/M-A-1.png",
+            "height": 962
+          }
+        },
+        "requests": 1,
+        "response": {
+          "status": 201,
+          "body": "{\"redemptionId\":\"40b43b06-f260-439a-b779-9777d88b7c54\",\"code\":\"WELCOME20\",\"status\":\"approved\",\"detection\":{\"riskScore\":0,\"reasons\":[],\"potentialLinkedAccounts\":[],\"exploration\":{\"queries\":0,\"identifierLookups\":0,\"truncated\":false,\"elapsedMs\":0.005},\"email\":{\"features\":{\"isDisposable\":false,\"canonicalEmail\":\"saracontizmtls@gmail.com\",\"domain\":\"gmail.com\",\"handle\":\"sara.contizmtls\",\"normalizedHandle\":\"saracontizmtls\",\"alphabeticStem\":\"saracontizmtls\",\"alphabeticTokens\":[\"sara\",\"contizmtls\"],\"numericTokens\":[],\"tokenKey\":\"contizmtls|sara\"},\"retrieval\":{\"featuresMissing\":false,\"candidates\":0,\"linked\":0,\"truncated\":false,\"limit\":50,\"elapsedMs\":127.525}}}}",
+          "latencyMs": 906
+        }
+      },
+      "B#1": {
+        "browser": "browser1",
+        "ui": {
+          "bannerKind": "warn",
+          "bannerTitle": "Possible promotion abuse",
+          "bannerText": "Your redemption is pending review.",
+          "detectionShown": true,
+          "riskScore": 100,
+          "riskLevel": "High risk: at or above the review threshold (80).",
+          "linkedEmpty": null,
+          "truncationNote": null,
+          "linked": [
+            {
+              "email": "sara.contizmtls@gmail.com",
+              "id": "3feb7205-2c86-4494-99e3-97b195d40eeb",
+              "correlation": "Direct · depth 1 + email",
+              "strength": "Strength 100 / 100",
+              "families": [
+                "Browser",
+                "Email"
+              ],
+              "emailEvidence": "EmailCanonical emailEmail handleEmail stemSimilarity: handle 1 · stem 1Same canonical email address once the provider's aliases (Gmail dots, plus suffixes) are removed. (email score 95)",
+              "signals": [
+                "Device cookie",
+                "Local storage",
+                "Canonical email",
+                "Email handle",
+                "Email stem"
+              ],
+              "path": null,
+              "steps": [],
+              "promotion": "Already redeemed"
+            }
+          ],
+          "reasonsEmpty": null,
+          "reasons": [
+            {
+              "label": "Linked account already redeemed",
+              "code": "linked_account_previous_redemption",
+              "description": "A potentially linked account has already redeemed this promotion.",
+              "matched": {
+                "email": "sara.contizmtls@gmail.com",
+                "id": "3feb7205-2c86-4494-99e3-97b195d40eeb"
+              },
+              "signals": [
+                "Device cookie",
+                "Local storage",
+                "Canonical email",
+                "Email handle",
+                "Email stem"
+              ],
+              "path": null,
+              "facts": [
+                [
+                  "Matched account",
+                  "sara.contizmtls@gmail.comID 3feb7205…"
+                ],
+                [
+                  "Matching signals",
+                  "Device cookieLocal storageCanonical emailEmail handleEmail stem"
+                ],
+                [
+                  "Email evidence",
+                  "Similarity: handle 1 · stem 1Same canonical email address once the provider's aliases (Gmail dots, plus suffixes) are removed. (email score 95)"
+                ],
+                [
+                  "Correlation score",
+                  "100 / 100"
+                ]
+              ]
+            }
+          ],
+          "email": {
+            "flag": "Not a known disposable provider",
+            "facts": [
+              [
+                "Canonical email",
+                "saracontizmtls@gmail.com"
+              ],
+              [
+                "Handle",
+                "saracontizmtls"
+              ],
+              [
+                "Normalized handle",
+                "saracontizmtls"
+              ],
+              [
+                "Alphabetic stem",
+                "saracontizmtls"
+              ],
+              [
+                "Tokens",
+                "saracontizmtls"
+              ],
+              [
+                "Numbers",
+                "—"
+              ],
+              [
+                "Token key",
+                "saracontizmtls"
+              ]
+            ],
+            "summary": "1 candidate account(s) retrieved by email, 1 linked (146.749 ms)."
+          },
+          "screenshot": {
+            "file": "screenshots/M-B-1.png",
+            "height": 1521
+          }
+        },
+        "requests": 1,
+        "response": {
+          "status": 201,
+          "body": "{\"redemptionId\":\"9b2b9c50-45d3-47b2-994d-97db3ed4e148\",\"code\":\"WELCOME20\",\"status\":\"pending_review\",\"detection\":{\"riskScore\":100,\"reasons\":[{\"code\":\"linked_account_previous_redemption\",\"description\":\"A potentially linked account has already redeemed this promotion.\",\"matchedAccountId\":\"3feb7205-2c86-4494-99e3-97b195d40eeb\",\"matchingSignals\":[\"device_cookie_id\",\"local_storage_id\",\"canonical_email_match\",\"email_handle_match\",\"email_stem_match\"],\"score\":100,\"emailEvidence\":{\"signals\":[\"canonical_email_match\",\"email_handle_match\",\"email_stem_match\"],\"handleSimilarity\":1,\"stemSimilarity\":1,\"score\":95,\"explanation\":\"Same canonical email address once the provider's aliases (Gmail dots, plus suffixes) are removed.\"}}],\"potentialLinkedAccounts\":[{\"accountId\":\"3feb7205-2c86-4494-99e3-97b195d40eeb\",\"correlationType\":\"direct\",\"depth\":1,\"matchingSignals\":[\"device_cookie_id\",\"local_storage_id\",\"canonical_email_match\",\"email_handle_match\",\"email_stem_match\"],\"path\":[\"1698b100-d3b5-48c1-a8e6-616a5289e642\",\"3feb7205-2c86-4494-99e3-97b195d40eeb\"],\"emailEvidence\":{\"signals\":[\"canonical_email_match\",\"email_handle_match\",\"email_stem_match\"],\"handleSimilarity\":1,\"stemSimilarity\":1,\"score\":95,\"explanation\":\"Same canonical email address once the provider's aliases (Gmail dots, plus suffixes) are removed.\"},\"correlationScore\":100,\"email\":\"sara.contizmtls@gmail.com\"}],\"exploration\":{\"queries\":1,\"identifierLookups\":0,\"truncated\":false,\"elapsedMs\":71.395},\"email\":{\"features\":{\"isDisposable\":false,\"canonicalEmail\":\"saracontizmtls@gmail.com\",\"domain\":\"gmail.com\",\"handle\":\"saracontizmtls\",\"normalizedHandle\":\"saracontizmtls\",\"alphabeticStem\":\"saracontizmtls\",\"alphabeticTokens\":[\"saracontizmtls\"],\"numericTokens\":[],\"tokenKey\":\"saracontizmtls\"},\"retrieval\":{\"featuresMissing\":false,\"candidates\":1,\"linked\":1,\"truncated\":false,\"limit\":50,\"elapsedMs\":146.749}}}}",
+          "latencyMs": 1134
+        }
+      }
+    },
+    "browser": "Chrome/158.0.8127.37",
+    "emails": {
+      "A": "sara.contizmtls@gmail.com",
+      "B": "saracontizmtls+b@gmail.com"
+    },
+    "ok": true
+  },
+  "N": {
+    "run": "202612010350",
+    "startedAt": "2026-12-01T03:52:02.171Z",
+    "expect": {
+      "status": "approved",
+      "score": 65,
+      "evidence": "email_handle_match"
+    },
+    "ids": [
+      {
+        "account": "Y",
+        "browser": "browser2",
+        "device": "0818a09f-d913-4206-9164-2d5c92dd4e11",
+        "local": "8263ba07-1b78-42ce-965a-ba79d7f268c8"
+      },
+      {
+        "account": "X",
+        "browser": "browser1",
+        "device": "69d95579-36dc-423e-92bb-d94af80f370d",
+        "local": "7a031925-fb51-4814-a2d2-88b37c4139e6"
+      },
+      {
+        "account": "C",
+        "browser": "browser1",
+        "device": "69d95579-36dc-423e-92bb-d94af80f370d",
+        "local": "7a031925-fb51-4814-a2d2-88b37c4139e6"
+      }
+    ],
+    "redeem": {
+      "Y#1": {
+        "browser": "browser2",
+        "ui": {
+          "bannerKind": "ok",
+          "bannerTitle": "No suspicious activity found",
+          "bannerText": "Promotion successfully redeemed.",
+          "detectionShown": true,
+          "riskScore": 0,
+          "riskLevel": "Low risk: below the review threshold (80).",
+          "linkedEmpty": "No correlated accounts found.",
+          "truncationNote": null,
+          "linked": [],
+          "reasonsEmpty": "No promotion abuse detected.",
+          "reasons": [],
+          "email": {
+            "flag": "Not a known disposable provider",
+            "facts": [
+              [
+                "Canonical email",
+                "elenaweemimarino77@gmail.com"
+              ],
+              [
+                "Handle",
+                "elenaweemimarino77"
+              ],
+              [
+                "Normalized handle",
+                "elenaweemimarino77"
+              ],
+              [
+                "Alphabetic stem",
+                "elenaweemimarino"
+              ],
+              [
+                "Tokens",
+                "elenaweemimarino"
+              ],
+              [
+                "Numbers",
+                "77"
+              ],
+              [
+                "Token key",
+                "elenaweemimarino"
+              ]
+            ],
+            "summary": "0 candidate account(s) retrieved by email, 0 linked (129.852 ms)."
+          },
+          "screenshot": {
+            "file": "screenshots/N-Y-1.png",
+            "height": 962
+          }
+        },
+        "requests": 1,
+        "response": {
+          "status": 201,
+          "body": "{\"redemptionId\":\"07b6f3ef-3704-4047-80ff-b70636de9228\",\"code\":\"WELCOME20\",\"status\":\"approved\",\"detection\":{\"riskScore\":0,\"reasons\":[],\"potentialLinkedAccounts\":[],\"exploration\":{\"queries\":0,\"identifierLookups\":0,\"truncated\":false,\"elapsedMs\":0.011},\"email\":{\"features\":{\"isDisposable\":false,\"canonicalEmail\":\"elenaweemimarino77@gmail.com\",\"domain\":\"gmail.com\",\"handle\":\"elenaweemimarino77\",\"normalizedHandle\":\"elenaweemimarino77\",\"alphabeticStem\":\"elenaweemimarino\",\"alphabeticTokens\":[\"elenaweemimarino\"],\"numericTokens\":[\"77\"],\"tokenKey\":\"elenaweemimarino\"},\"retrieval\":{\"featuresMissing\":false,\"candidates\":0,\"linked\":0,\"truncated\":false,\"limit\":50,\"elapsedMs\":129.852}}}}",
+          "latencyMs": 916
+        }
+      },
+      "C#1": {
+        "browser": "browser1",
+        "ui": {
+          "bannerKind": "ok",
+          "bannerTitle": "Promotion redeemed",
+          "bannerText": "Promotion successfully redeemed. A linked account already redeemed this promotion, but the evidence linking it (indirect or email-based) stays below the review threshold.",
+          "detectionShown": true,
+          "riskScore": 65,
+          "riskLevel": "Low risk: below the review threshold (80).",
+          "linkedEmpty": null,
+          "truncationNote": null,
+          "linked": [
+            {
+              "email": "paolo.ferridwcns@gmail.com",
+              "id": "a00147e1-1f37-4032-b0b0-b1db7448040e",
+              "correlation": "Direct · depth 1",
+              "strength": "Strength 100 / 100",
+              "families": [
+                "Browser"
+              ],
+              "emailEvidence": null,
+              "signals": [
+                "Device cookie",
+                "Local storage"
+              ],
+              "path": null,
+              "steps": [],
+              "promotion": "Not redeemed"
+            },
+            {
+              "email": "elenaweemimarino77@gmail.com",
+              "id": "b58976d5-8472-4e2c-bf00-7192b8b04fa9",
+              "correlation": "Email only",
+              "strength": "Strength 65 / 100",
+              "families": [
+                "Email"
+              ],
+              "emailEvidence": "EmailEmail handleEmail stemEmail numbersSimilarity: handle 1 · stem 1Same email handle, ignoring separators, at another address. (email score 65)",
+              "signals": [
+                "Email handle",
+                "Email stem",
+                "Email numbers"
+              ],
+              "path": null,
+              "steps": [],
+              "promotion": "Already redeemed"
+            }
+          ],
+          "reasonsEmpty": null,
+          "reasons": [
+            {
+              "label": "Email-linked account already redeemed",
+              "code": "email_linked_account_previous_redemption",
+              "description": "An account with a matching or similar email address has already redeemed this promotion.",
+              "matched": {
+                "email": "elenaweemimarino77@gmail.com",
+                "id": "b58976d5-8472-4e2c-bf00-7192b8b04fa9"
+              },
+              "signals": [
+                "Email handle",
+                "Email stem",
+                "Email numbers"
+              ],
+              "path": null,
+              "facts": [
+                [
+                  "Matched account",
+                  "elenaweemimarino77@gmail.comID b58976d5…"
+                ],
+                [
+                  "Matching signals",
+                  "Email handleEmail stemEmail numbers"
+                ],
+                [
+                  "Email evidence",
+                  "Similarity: handle 1 · stem 1Same email handle, ignoring separators, at another address. (email score 65)"
+                ],
+                [
+                  "Correlation score",
+                  "65 / 100"
+                ]
+              ]
+            }
+          ],
+          "email": {
+            "flag": "Not a known disposable provider",
+            "facts": [
+              [
+                "Canonical email",
+                "elenaweemimarino77@outlook.com"
+              ],
+              [
+                "Handle",
+                "elenaweemimarino77"
+              ],
+              [
+                "Normalized handle",
+                "elenaweemimarino77"
+              ],
+              [
+                "Alphabetic stem",
+                "elenaweemimarino"
+              ],
+              [
+                "Tokens",
+                "elenaweemimarino"
+              ],
+              [
+                "Numbers",
+                "77"
+              ],
+              [
+                "Token key",
+                "elenaweemimarino"
+              ]
+            ],
+            "summary": "1 candidate account(s) retrieved by email, 1 linked (144.542 ms)."
+          },
+          "screenshot": {
+            "file": "screenshots/N-C-1.png",
+            "height": 1548
+          }
+        },
+        "requests": 1,
+        "response": {
+          "status": 201,
+          "body": "{\"redemptionId\":\"46feac27-58c6-46cc-91f2-43295f4a97dd\",\"code\":\"WELCOME20\",\"status\":\"approved\",\"detection\":{\"riskScore\":65,\"reasons\":[{\"code\":\"email_linked_account_previous_redemption\",\"description\":\"An account with a matching or similar email address has already redeemed this promotion.\",\"matchedAccountId\":\"b58976d5-8472-4e2c-bf00-7192b8b04fa9\",\"matchingSignals\":[\"email_handle_match\",\"email_stem_match\",\"email_numeric_match\"],\"score\":65,\"emailEvidence\":{\"signals\":[\"email_handle_match\",\"email_stem_match\",\"email_numeric_match\"],\"handleSimilarity\":1,\"stemSimilarity\":1,\"score\":65,\"explanation\":\"Same email handle, ignoring separators, at another address.\"}}],\"potentialLinkedAccounts\":[{\"accountId\":\"a00147e1-1f37-4032-b0b0-b1db7448040e\",\"correlationType\":\"direct\",\"depth\":1,\"matchingSignals\":[\"device_cookie_id\",\"local_storage_id\"],\"path\":[\"bd186f4b-e31f-4213-b554-b9c2cf9b329f\",\"a00147e1-1f37-4032-b0b0-b1db7448040e\"],\"correlationScore\":100,\"email\":\"paolo.ferridwcns@gmail.com\"},{\"accountId\":\"b58976d5-8472-4e2c-bf00-7192b8b04fa9\",\"correlationType\":\"email\",\"depth\":0,\"matchingSignals\":[\"email_handle_match\",\"email_stem_match\",\"email_numeric_match\"],\"path\":[],\"emailEvidence\":{\"signals\":[\"email_handle_match\",\"email_stem_match\",\"email_numeric_match\"],\"handleSimilarity\":1,\"stemSimilarity\":1,\"score\":65,\"explanation\":\"Same email handle, ignoring separators, at another address.\"},\"correlationScore\":65,\"email\":\"elenaweemimarino77@gmail.com\"}],\"exploration\":{\"queries\":1,\"identifierLookups\":0,\"truncated\":false,\"elapsedMs\":65.985},\"email\":{\"features\":{\"isDisposable\":false,\"canonicalEmail\":\"elenaweemimarino77@outlook.com\",\"domain\":\"outlook.com\",\"handle\":\"elenaweemimarino77\",\"normalizedHandle\":\"elenaweemimarino77\",\"alphabeticStem\":\"elenaweemimarino\",\"alphabeticTokens\":[\"elenaweemimarino\"],\"numericTokens\":[\"77\"],\"tokenKey\":\"elenaweemimarino\"},\"retrieval\":{\"featuresMissing\":false,\"candidates\":1,\"linked\":1,\"truncated\":false,\"limit\":50,\"elapsedMs\":144.542}}}}",
+          "latencyMs": 1163
+        }
+      }
+    },
+    "browser": "Chrome/158.0.8127.37",
+    "emails": {
+      "X": "paolo.ferridwcns@gmail.com",
+      "Y": "elenaweemimarino77@gmail.com",
+      "C": "elenaweemimarino77@outlook.com"
+    },
+    "ok": true
+  },
+  "O": {
+    "run": "202612010350",
+    "startedAt": "2026-12-01T03:52:10.950Z",
+    "expect": {
+      "status": "approved",
+      "score": 65,
+      "evidence": "email_handle_match"
+    },
+    "ids": [
+      {
+        "account": "A",
+        "browser": "browser1",
+        "device": "48f5050f-27a1-4b67-968d-daea6958b007",
+        "local": "8fc1e645-c7ab-472e-9a62-6c765a21ff7f"
+      },
+      {
+        "account": "B",
+        "browser": "browser1",
+        "device": "48f5050f-27a1-4b67-968d-daea6958b007",
+        "local": "8fc1e645-c7ab-472e-9a62-6c765a21ff7f"
+      },
+      {
+        "account": "A",
+        "browser": "browser2",
+        "device": "1853871a-1266-4657-a84c-5d5e02cd0814",
+        "local": "d42f1979-65b5-4889-9ad5-b819828cd87d"
+      },
+      {
+        "account": "C",
+        "browser": "browser2",
+        "device": "1853871a-1266-4657-a84c-5d5e02cd0814",
+        "local": "d42f1979-65b5-4889-9ad5-b819828cd87d"
+      }
+    ],
+    "redeem": {
+      "B#1": {
+        "browser": "browser1",
+        "ui": {
+          "bannerKind": "ok",
+          "bannerTitle": "No promotion abuse detected",
+          "bannerText": "Promotion successfully redeemed. Correlated accounts were found, but none of them has redeemed this promotion.",
+          "detectionShown": true,
+          "riskScore": 0,
+          "riskLevel": "Low risk: below the review threshold (80).",
+          "linkedEmpty": null,
+          "truncationNote": null,
+          "linked": [
+            {
+              "email": "marta.gallilalju@gmail.com",
+              "id": "27be907e-baac-483f-a7f0-269550739271",
+              "correlation": "Direct · depth 1",
+              "strength": "Strength 100 / 100",
+              "families": [
+                "Browser"
+              ],
+              "emailEvidence": null,
+              "signals": [
+                "Device cookie",
+                "Local storage"
+              ],
+              "path": null,
+              "steps": [],
+              "promotion": "Not redeemed"
+            }
+          ],
+          "reasonsEmpty": "No promotion abuse detected.",
+          "reasons": [],
+          "email": {
+            "flag": "Not a known disposable provider",
+            "facts": [
+              [
+                "Canonical email",
+                "ksrudgiorgiolombardi@gmail.com"
+              ],
+              [
+                "Handle",
+                "ksrudgiorgiolombardi"
+              ],
+              [
+                "Normalized handle",
+                "ksrudgiorgiolombardi"
+              ],
+              [
+                "Alphabetic stem",
+                "ksrudgiorgiolombardi"
+              ],
+              [
+                "Tokens",
+                "ksrudgiorgiolombardi"
+              ],
+              [
+                "Numbers",
+                "—"
+              ],
+              [
+                "Token key",
+                "ksrudgiorgiolombardi"
+              ]
+            ],
+            "summary": "2 candidate account(s) retrieved by email, 0 linked (145.998 ms)."
+          },
+          "screenshot": {
+            "file": "screenshots/O-B-1.png",
+            "height": 1013
+          }
+        },
+        "requests": 1,
+        "response": {
+          "status": 201,
+          "body": "{\"redemptionId\":\"f3f677cf-de68-4808-bb8b-b1f62aec4260\",\"code\":\"WELCOME20\",\"status\":\"approved\",\"detection\":{\"riskScore\":0,\"reasons\":[],\"potentialLinkedAccounts\":[{\"accountId\":\"27be907e-baac-483f-a7f0-269550739271\",\"correlationType\":\"direct\",\"depth\":1,\"matchingSignals\":[\"device_cookie_id\",\"local_storage_id\"],\"path\":[\"debb5f41-45f7-4f61-a257-620ba2e60ab2\",\"27be907e-baac-483f-a7f0-269550739271\"],\"correlationScore\":100,\"email\":\"marta.gallilalju@gmail.com\"}],\"exploration\":{\"queries\":1,\"identifierLookups\":0,\"truncated\":false,\"elapsedMs\":153.512},\"email\":{\"features\":{\"isDisposable\":false,\"canonicalEmail\":\"ksrudgiorgiolombardi@gmail.com\",\"domain\":\"gmail.com\",\"handle\":\"ksrudgiorgiolombardi\",\"normalizedHandle\":\"ksrudgiorgiolombardi\",\"alphabeticStem\":\"ksrudgiorgiolombardi\",\"alphabeticTokens\":[\"ksrudgiorgiolombardi\"],\"numericTokens\":[],\"tokenKey\":\"ksrudgiorgiolombardi\"},\"retrieval\":{\"featuresMissing\":false,\"candidates\":2,\"linked\":0,\"truncated\":false,\"limit\":50,\"elapsedMs\":145.998}}}}",
+          "latencyMs": 1070
+        }
+      },
+      "C#1": {
+        "browser": "browser2",
+        "ui": {
+          "bannerKind": "ok",
+          "bannerTitle": "Promotion redeemed",
+          "bannerText": "Promotion successfully redeemed. A linked account already redeemed this promotion, but the evidence linking it (indirect or email-based) stays below the review threshold.",
+          "detectionShown": true,
+          "riskScore": 65,
+          "riskLevel": "Low risk: below the review threshold (80).",
+          "linkedEmpty": null,
+          "truncationNote": null,
+          "linked": [
+            {
+              "email": "marta.gallilalju@gmail.com",
+              "id": "27be907e-baac-483f-a7f0-269550739271",
+              "correlation": "Direct · depth 1",
+              "strength": "Strength 100 / 100",
+              "families": [
+                "Browser"
+              ],
+              "emailEvidence": null,
+              "signals": [
+                "Device cookie",
+                "Local storage"
+              ],
+              "path": null,
+              "steps": [],
+              "promotion": "Not redeemed"
+            },
+            {
+              "email": "ksrudgiorgiolombardi@gmail.com",
+              "id": "debb5f41-45f7-4f61-a257-620ba2e60ab2",
+              "correlation": "Indirect · depth 2 + email",
+              "strength": "Strength 65 / 100",
+              "families": [
+                "Graph",
+                "Email"
+              ],
+              "emailEvidence": "EmailEmail handleEmail stemSimilarity: handle 1 · stem 1Same email handle, ignoring separators, at another address. (email score 65)",
+              "signals": [],
+              "path": "This account → marta.gallilalju@gmail.com → ksrudgiorgiolombardi@gmail.com",
+              "steps": [
+                {
+                  "edge": "This account → marta.gallilalju@gmail.com",
+                  "signals": [
+                    "Device cookie",
+                    "Local storage"
+                  ]
+                },
+                {
+                  "edge": "marta.gallilalju@gmail.com → ksrudgiorgiolombardi@gmail.com",
+                  "signals": [
+                    "Device cookie",
+                    "Local storage"
+                  ]
+                }
+              ],
+              "promotion": "Already redeemed"
+            }
+          ],
+          "reasonsEmpty": null,
+          "reasons": [
+            {
+              "label": "Email-linked account already redeemed",
+              "code": "email_linked_account_previous_redemption",
+              "description": "An account with a matching or similar email address has already redeemed this promotion.",
+              "matched": {
+                "email": "ksrudgiorgiolombardi@gmail.com",
+                "id": "debb5f41-45f7-4f61-a257-620ba2e60ab2"
+              },
+              "signals": [
+                "Email handle",
+                "Email stem"
+              ],
+              "path": "This account → marta.gallilalju@gmail.com → ksrudgiorgiolombardi@gmail.com",
+              "facts": [
+                [
+                  "Matched account",
+                  "ksrudgiorgiolombardi@gmail.comID debb5f41…"
+                ],
+                [
+                  "Correlation",
+                  "Indirect · depth 2"
+                ],
+                [
+                  "Correlation path",
+                  "This account → marta.gallilalju@gmail.com → ksrudgiorgiolombardi@gmail.com"
+                ],
+                [
+                  "Matching signals",
+                  "Email handleEmail stem"
+                ],
+                [
+                  "Email evidence",
+                  "Similarity: handle 1 · stem 1Same email handle, ignoring separators, at another address. (email score 65)"
+                ],
+                [
+                  "Correlation score",
+                  "65 / 100"
+                ]
+              ]
+            }
+          ],
+          "email": {
+            "flag": "Not a known disposable provider",
+            "facts": [
+              [
+                "Canonical email",
+                "ksrudgiorgio.lombardi@outlook.com"
+              ],
+              [
+                "Handle",
+                "ksrudgiorgio.lombardi"
+              ],
+              [
+                "Normalized handle",
+                "ksrudgiorgiolombardi"
+              ],
+              [
+                "Alphabetic stem",
+                "ksrudgiorgiolombardi"
+              ],
+              [
+                "Tokens",
+                "ksrudgiorgio, lombardi"
+              ],
+              [
+                "Numbers",
+                "—"
+              ],
+              [
+                "Token key",
+                "ksrudgiorgio|lombardi"
+              ]
+            ],
+            "summary": "3 candidate account(s) retrieved by email, 1 linked (139.422 ms)."
+          },
+          "screenshot": {
+            "file": "screenshots/O-C-1.png",
+            "height": 1883
+          }
+        },
+        "requests": 1,
+        "response": {
+          "status": 201,
+          "body": "{\"redemptionId\":\"1b475c28-03fd-4331-bb48-2b2dd5243b84\",\"code\":\"WELCOME20\",\"status\":\"approved\",\"detection\":{\"riskScore\":65,\"reasons\":[{\"code\":\"email_linked_account_previous_redemption\",\"description\":\"An account with a matching or similar email address has already redeemed this promotion.\",\"matchedAccountId\":\"debb5f41-45f7-4f61-a257-620ba2e60ab2\",\"matchingSignals\":[\"email_handle_match\",\"email_stem_match\"],\"depth\":2,\"path\":[\"5f0800f3-26e4-463f-b94b-07f92561c276\",\"27be907e-baac-483f-a7f0-269550739271\",\"debb5f41-45f7-4f61-a257-620ba2e60ab2\"],\"score\":65,\"emailEvidence\":{\"signals\":[\"email_handle_match\",\"email_stem_match\"],\"handleSimilarity\":1,\"stemSimilarity\":1,\"score\":65,\"explanation\":\"Same email handle, ignoring separators, at another address.\"}}],\"potentialLinkedAccounts\":[{\"accountId\":\"27be907e-baac-483f-a7f0-269550739271\",\"correlationType\":\"direct\",\"depth\":1,\"matchingSignals\":[\"device_cookie_id\",\"local_storage_id\"],\"path\":[\"5f0800f3-26e4-463f-b94b-07f92561c276\",\"27be907e-baac-483f-a7f0-269550739271\"],\"correlationScore\":100,\"email\":\"marta.gallilalju@gmail.com\"},{\"accountId\":\"debb5f41-45f7-4f61-a257-620ba2e60ab2\",\"correlationType\":\"indirect\",\"depth\":2,\"matchingSignals\":[\"email_handle_match\",\"email_stem_match\"],\"path\":[\"5f0800f3-26e4-463f-b94b-07f92561c276\",\"27be907e-baac-483f-a7f0-269550739271\",\"debb5f41-45f7-4f61-a257-620ba2e60ab2\"],\"pathEvidence\":[{\"fromAccountId\":\"5f0800f3-26e4-463f-b94b-07f92561c276\",\"toAccountId\":\"27be907e-baac-483f-a7f0-269550739271\",\"matchingSignals\":[\"device_cookie_id\",\"local_storage_id\"]},{\"fromAccountId\":\"27be907e-baac-483f-a7f0-269550739271\",\"toAccountId\":\"debb5f41-45f7-4f61-a257-620ba2e60ab2\",\"matchingSignals\":[\"device_cookie_id\",\"local_storage_id\"]}],\"emailEvidence\":{\"signals\":[\"email_handle_match\",\"email_stem_match\"],\"handleSimilarity\":1,\"stemSimilarity\":1,\"score\":65,\"explanation\":\"Same email handle, ignoring separators, at another address.\"},\"correlationScore\":65,\"email\":\"ksrudgiorgiolombardi@gmail.com\"}],\"exploration\":{\"queries\":2,\"identifierLookups\":2,\"truncated\":false,\"elapsedMs\":225.716},\"email\":{\"features\":{\"isDisposable\":false,\"canonicalEmail\":\"ksrudgiorgio.lombardi@outlook.com\",\"domain\":\"outlook.com\",\"handle\":\"ksrudgiorgio.lombardi\",\"normalizedHandle\":\"ksrudgiorgiolombardi\",\"alphabeticStem\":\"ksrudgiorgiolombardi\",\"alphabeticTokens\":[\"ksrudgiorgio\",\"lombardi\"],\"numericTokens\":[],\"tokenKey\":\"ksrudgiorgio|lombardi\"},\"retrieval\":{\"featuresMissing\":false,\"candidates\":3,\"linked\":1,\"truncated\":false,\"limit\":50,\"elapsedMs\":139.422}}}}",
+          "latencyMs": 1164
+        }
+      }
+    },
+    "browser": "Chrome/158.0.8127.37",
+    "emails": {
+      "A": "marta.gallilalju@gmail.com",
+      "B": "ksrudgiorgiolombardi@gmail.com",
+      "C": "ksrudgiorgio.lombardi@outlook.com"
+    },
+    "ok": true
+  },
+  "P": {
+    "run": "202612010350",
+    "startedAt": "2026-12-01T03:52:20.722Z",
+    "expect": {
+      "status": "approved",
+      "score": 32,
+      "evidence": "email_stem_similarity"
+    },
+    "ids": [
+      {
+        "account": "A",
+        "browser": "browser1",
+        "device": "8315ab53-5c63-4936-96ea-a1cbda8a7434",
+        "local": "ffdcc92a-2dbc-4043-a3a1-c80cc4848f32"
+      },
+      {
+        "account": "B",
+        "browser": "browser2",
+        "device": "ac9fa14e-dee9-41d7-beda-3513827498e8",
+        "local": "440be479-7feb-472f-9b99-aeaf3b603647"
+      }
+    ],
+    "redeem": {
+      "A#1": {
+        "browser": "browser1",
+        "ui": {
+          "bannerKind": "ok",
+          "bannerTitle": "Promotion redeemed",
+          "bannerText": "Promotion successfully redeemed. A linked account already redeemed this promotion, but the evidence linking it (indirect or email-based) stays below the review threshold.",
+          "detectionShown": true,
+          "riskScore": 50,
+          "riskLevel": "Low risk: below the review threshold (80).",
+          "linkedEmpty": null,
+          "truncationNote": null,
+          "linked": [
+            {
+              "email": "anna.bianchi.03441@gmail.com",
+              "id": "2b8ee7da-5682-4040-b0f6-23f25a41ac1a",
+              "correlation": "Email only",
+              "strength": "Strength 50 / 100",
+              "families": [
+                "Email"
+              ],
+              "emailEvidence": "EmailEmail stemEmail tokensSimilar handleSimilarity: handle 0.875 · stem 1Same name tokens in the email handle, in any order. (email score 50)",
+              "signals": [
+                "Email stem",
+                "Email tokens",
+                "Similar handle"
+              ],
+              "path": null,
+              "steps": [],
+              "promotion": "Already redeemed"
+            },
+            {
+              "email": "anna.bianco.03442@outlook.com",
+              "id": "4d675c81-decc-4b4e-82f1-d353ef6dd7b1",
+              "correlation": "Email only",
+              "strength": "Strength 32 / 100",
+              "families": [
+                "Email"
+              ],
+              "emailEvidence": "EmailSimilar stemSimilarity: handle 0.688 · stem 0.818Highly similar email handles (fuzzy match). (email score 32)",
+              "signals": [
+                "Similar stem"
+              ],
+              "path": null,
+              "steps": [],
+              "promotion": "Already redeemed"
+            }
+          ],
+          "reasonsEmpty": null,
+          "reasons": [
+            {
+              "label": "Email-linked account already redeemed",
+              "code": "email_linked_account_previous_redemption",
+              "description": "An account with a matching or similar email address has already redeemed this promotion.",
+              "matched": {
+                "email": "anna.bianchi.03441@gmail.com",
+                "id": "2b8ee7da-5682-4040-b0f6-23f25a41ac1a"
+              },
+              "signals": [
+                "Email stem",
+                "Email tokens",
+                "Similar handle"
+              ],
+              "path": null,
+              "facts": [
+                [
+                  "Matched account",
+                  "anna.bianchi.03441@gmail.comID 2b8ee7da…"
+                ],
+                [
+                  "Matching signals",
+                  "Email stemEmail tokensSimilar handle"
+                ],
+                [
+                  "Email evidence",
+                  "Similarity: handle 0.875 · stem 1Same name tokens in the email handle, in any order. (email score 50)"
+                ],
+                [
+                  "Correlation score",
+                  "50 / 100"
+                ]
+              ]
+            },
+            {
+              "label": "Email-linked account already redeemed",
+              "code": "email_linked_account_previous_redemption",
+              "description": "An account with a matching or similar email address has already redeemed this promotion.",
+              "matched": {
+                "email": "anna.bianco.03442@outlook.com",
+                "id": "4d675c81-decc-4b4e-82f1-d353ef6dd7b1"
+              },
+              "signals": [
+                "Similar stem"
+              ],
+              "path": null,
+              "facts": [
+                [
+                  "Matched account",
+                  "anna.bianco.03442@outlook.comID 4d675c81…"
+                ],
+                [
+                  "Matching signals",
+                  "Similar stem"
+                ],
+                [
+                  "Email evidence",
+                  "Similarity: handle 0.688 · stem 0.818Highly similar email handles (fuzzy match). (email score 32)"
+                ],
+                [
+                  "Correlation score",
+                  "32 / 100"
+                ]
+              ]
+            }
+          ],
+          "email": {
+            "flag": "Not a known disposable provider",
+            "facts": [
+              [
+                "Canonical email",
+                "annabianchi03501@gmail.com"
+              ],
+              [
+                "Handle",
+                "anna.bianchi.03501"
+              ],
+              [
+                "Normalized handle",
+                "annabianchi03501"
+              ],
+              [
+                "Alphabetic stem",
+                "annabianchi"
+              ],
+              [
+                "Tokens",
+                "anna, bianchi"
+              ],
+              [
+                "Numbers",
+                "03501"
+              ],
+              [
+                "Token key",
+                "anna|bianchi"
+              ]
+            ],
+            "summary": "2 candidate account(s) retrieved by email, 2 linked (258.967 ms)."
+          },
+          "screenshot": {
+            "file": "screenshots/P-A-1.png",
+            "height": 1836
+          }
+        },
+        "requests": 1,
+        "response": {
+          "status": 201,
+          "body": "{\"redemptionId\":\"04b241a3-5b5d-4380-a797-02834c989e25\",\"code\":\"WELCOME20\",\"status\":\"approved\",\"detection\":{\"riskScore\":50,\"reasons\":[{\"code\":\"email_linked_account_previous_redemption\",\"description\":\"An account with a matching or similar email address has already redeemed this promotion.\",\"matchedAccountId\":\"2b8ee7da-5682-4040-b0f6-23f25a41ac1a\",\"matchingSignals\":[\"email_stem_match\",\"email_token_match\",\"email_handle_similarity\"],\"score\":50,\"emailEvidence\":{\"signals\":[\"email_stem_match\",\"email_token_match\",\"email_handle_similarity\"],\"handleSimilarity\":0.875,\"stemSimilarity\":1,\"score\":50,\"explanation\":\"Same name tokens in the email handle, in any order.\"}},{\"code\":\"email_linked_account_previous_redemption\",\"description\":\"An account with a matching or similar email address has already redeemed this promotion.\",\"matchedAccountId\":\"4d675c81-decc-4b4e-82f1-d353ef6dd7b1\",\"matchingSignals\":[\"email_stem_similarity\"],\"score\":32,\"emailEvidence\":{\"signals\":[\"email_stem_similarity\"],\"handleSimilarity\":0.688,\"stemSimilarity\":0.818,\"score\":32,\"explanation\":\"Highly similar email handles (fuzzy match).\"}}],\"potentialLinkedAccounts\":[{\"accountId\":\"2b8ee7da-5682-4040-b0f6-23f25a41ac1a\",\"correlationType\":\"email\",\"depth\":0,\"matchingSignals\":[\"email_stem_match\",\"email_token_match\",\"email_handle_similarity\"],\"path\":[],\"emailEvidence\":{\"signals\":[\"email_stem_match\",\"email_token_match\",\"email_handle_similarity\"],\"handleSimilarity\":0.875,\"stemSimilarity\":1,\"score\":50,\"explanation\":\"Same name tokens in the email handle, in any order.\"},\"correlationScore\":50,\"email\":\"anna.bianchi.03441@gmail.com\"},{\"accountId\":\"4d675c81-decc-4b4e-82f1-d353ef6dd7b1\",\"correlationType\":\"email\",\"depth\":0,\"matchingSignals\":[\"email_stem_similarity\"],\"path\":[],\"emailEvidence\":{\"signals\":[\"email_stem_similarity\"],\"handleSimilarity\":0.688,\"stemSimilarity\":0.818,\"score\":32,\"explanation\":\"Highly similar email handles (fuzzy match).\"},\"correlationScore\":32,\"email\":\"anna.bianco.03442@outlook.com\"}],\"exploration\":{\"queries\":0,\"identifierLookups\":0,\"truncated\":false,\"elapsedMs\":0.047},\"email\":{\"features\":{\"isDisposable\":false,\"canonicalEmail\":\"annabianchi03501@gmail.com\",\"domain\":\"gmail.com\",\"handle\":\"anna.bianchi.03501\",\"normalizedHandle\":\"annabianchi03501\",\"alphabeticStem\":\"annabianchi\",\"alphabeticTokens\":[\"anna\",\"bianchi\"],\"numericTokens\":[\"03501\"],\"tokenKey\":\"anna|bianchi\"},\"retrieval\":{\"featuresMissing\":false,\"candidates\":2,\"linked\":2,\"truncated\":false,\"limit\":50,\"elapsedMs\":258.967}}}}",
+          "latencyMs": 1046
+        }
+      },
+      "B#1": {
+        "browser": "browser2",
+        "ui": {
+          "bannerKind": "ok",
+          "bannerTitle": "Promotion redeemed",
+          "bannerText": "Promotion successfully redeemed. A linked account already redeemed this promotion, but the evidence linking it (indirect or email-based) stays below the review threshold.",
+          "detectionShown": true,
+          "riskScore": 50,
+          "riskLevel": "Low risk: below the review threshold (80).",
+          "linkedEmpty": null,
+          "truncationNote": null,
+          "linked": [
+            {
+              "email": "anna.bianchi.03441@gmail.com",
+              "id": "2b8ee7da-5682-4040-b0f6-23f25a41ac1a",
+              "correlation": "Email only",
+              "strength": "Strength 32 / 100",
+              "families": [
+                "Email"
+              ],
+              "emailEvidence": "EmailSimilar stemSimilarity: handle 0.688 · stem 0.818Highly similar email handles (fuzzy match). (email score 32)",
+              "signals": [
+                "Similar stem"
+              ],
+              "path": null,
+              "steps": [],
+              "promotion": "Already redeemed"
+            },
+            {
+              "email": "anna.bianco.03442@outlook.com",
+              "id": "4d675c81-decc-4b4e-82f1-d353ef6dd7b1",
+              "correlation": "Email only",
+              "strength": "Strength 50 / 100",
+              "families": [
+                "Email"
+              ],
+              "emailEvidence": "EmailEmail stemEmail tokensSimilar handleSimilarity: handle 0.867 · stem 1Same name tokens in the email handle, in any order. (email score 50)",
+              "signals": [
+                "Email stem",
+                "Email tokens",
+                "Similar handle"
+              ],
+              "path": null,
+              "steps": [],
+              "promotion": "Already redeemed"
+            },
+            {
+              "email": "anna.bianchi.03501@gmail.com",
+              "id": "834a32eb-c67a-42cd-bd99-044d3bf2009d",
+              "correlation": "Email only",
+              "strength": "Strength 32 / 100",
+              "families": [
+                "Email"
+              ],
+              "emailEvidence": "EmailSimilar handleSimilar stemSimilarity: handle 0.813 · stem 0.818Highly similar email handles (fuzzy match). (email score 32)",
+              "signals": [
+                "Similar handle",
+                "Similar stem"
+              ],
+              "path": null,
+              "steps": [],
+              "promotion": "Already redeemed"
+            }
+          ],
+          "reasonsEmpty": null,
+          "reasons": [
+            {
+              "label": "Email-linked account already redeemed",
+              "code": "email_linked_account_previous_redemption",
+              "description": "An account with a matching or similar email address has already redeemed this promotion.",
+              "matched": {
+                "email": "anna.bianchi.03441@gmail.com",
+                "id": "2b8ee7da-5682-4040-b0f6-23f25a41ac1a"
+              },
+              "signals": [
+                "Similar stem"
+              ],
+              "path": null,
+              "facts": [
+                [
+                  "Matched account",
+                  "anna.bianchi.03441@gmail.comID 2b8ee7da…"
+                ],
+                [
+                  "Matching signals",
+                  "Similar stem"
+                ],
+                [
+                  "Email evidence",
+                  "Similarity: handle 0.688 · stem 0.818Highly similar email handles (fuzzy match). (email score 32)"
+                ],
+                [
+                  "Correlation score",
+                  "32 / 100"
+                ]
+              ]
+            },
+            {
+              "label": "Email-linked account already redeemed",
+              "code": "email_linked_account_previous_redemption",
+              "description": "An account with a matching or similar email address has already redeemed this promotion.",
+              "matched": {
+                "email": "anna.bianco.03442@outlook.com",
+                "id": "4d675c81-decc-4b4e-82f1-d353ef6dd7b1"
+              },
+              "signals": [
+                "Email stem",
+                "Email tokens",
+                "Similar handle"
+              ],
+              "path": null,
+              "facts": [
+                [
+                  "Matched account",
+                  "anna.bianco.03442@outlook.comID 4d675c81…"
+                ],
+                [
+                  "Matching signals",
+                  "Email stemEmail tokensSimilar handle"
+                ],
+                [
+                  "Email evidence",
+                  "Similarity: handle 0.867 · stem 1Same name tokens in the email handle, in any order. (email score 50)"
+                ],
+                [
+                  "Correlation score",
+                  "50 / 100"
+                ]
+              ]
+            },
+            {
+              "label": "Email-linked account already redeemed",
+              "code": "email_linked_account_previous_redemption",
+              "description": "An account with a matching or similar email address has already redeemed this promotion.",
+              "matched": {
+                "email": "anna.bianchi.03501@gmail.com",
+                "id": "834a32eb-c67a-42cd-bd99-044d3bf2009d"
+              },
+              "signals": [
+                "Similar handle",
+                "Similar stem"
+              ],
+              "path": null,
+              "facts": [
+                [
+                  "Matched account",
+                  "anna.bianchi.03501@gmail.comID 834a32eb…"
+                ],
+                [
+                  "Matching signals",
+                  "Similar handleSimilar stem"
+                ],
+                [
+                  "Email evidence",
+                  "Similarity: handle 0.813 · stem 0.818Highly similar email handles (fuzzy match). (email score 32)"
+                ],
+                [
+                  "Correlation score",
+                  "32 / 100"
+                ]
+              ]
+            }
+          ],
+          "email": {
+            "flag": "Not a known disposable provider",
+            "facts": [
+              [
+                "Canonical email",
+                "anna.bianco.03502@outlook.com"
+              ],
+              [
+                "Handle",
+                "anna.bianco.03502"
+              ],
+              [
+                "Normalized handle",
+                "annabianco03502"
+              ],
+              [
+                "Alphabetic stem",
+                "annabianco"
+              ],
+              [
+                "Tokens",
+                "anna, bianco"
+              ],
+              [
+                "Numbers",
+                "03502"
+              ],
+              [
+                "Token key",
+                "anna|bianco"
+              ]
+            ],
+            "summary": "3 candidate account(s) retrieved by email, 3 linked (247.111 ms)."
+          },
+          "screenshot": {
+            "file": "screenshots/P-B-1.png",
+            "height": 2301
+          }
+        },
+        "requests": 1,
+        "response": {
+          "status": 201,
+          "body": "{\"redemptionId\":\"e0e582b8-4dbc-4a86-8447-8d0d691684e9\",\"code\":\"WELCOME20\",\"status\":\"approved\",\"detection\":{\"riskScore\":50,\"reasons\":[{\"code\":\"email_linked_account_previous_redemption\",\"description\":\"An account with a matching or similar email address has already redeemed this promotion.\",\"matchedAccountId\":\"2b8ee7da-5682-4040-b0f6-23f25a41ac1a\",\"matchingSignals\":[\"email_stem_similarity\"],\"score\":32,\"emailEvidence\":{\"signals\":[\"email_stem_similarity\"],\"handleSimilarity\":0.688,\"stemSimilarity\":0.818,\"score\":32,\"explanation\":\"Highly similar email handles (fuzzy match).\"}},{\"code\":\"email_linked_account_previous_redemption\",\"description\":\"An account with a matching or similar email address has already redeemed this promotion.\",\"matchedAccountId\":\"4d675c81-decc-4b4e-82f1-d353ef6dd7b1\",\"matchingSignals\":[\"email_stem_match\",\"email_token_match\",\"email_handle_similarity\"],\"score\":50,\"emailEvidence\":{\"signals\":[\"email_stem_match\",\"email_token_match\",\"email_handle_similarity\"],\"handleSimilarity\":0.867,\"stemSimilarity\":1,\"score\":50,\"explanation\":\"Same name tokens in the email handle, in any order.\"}},{\"code\":\"email_linked_account_previous_redemption\",\"description\":\"An account with a matching or similar email address has already redeemed this promotion.\",\"matchedAccountId\":\"834a32eb-c67a-42cd-bd99-044d3bf2009d\",\"matchingSignals\":[\"email_handle_similarity\",\"email_stem_similarity\"],\"score\":32,\"emailEvidence\":{\"signals\":[\"email_handle_similarity\",\"email_stem_similarity\"],\"handleSimilarity\":0.813,\"stemSimilarity\":0.818,\"score\":32,\"explanation\":\"Highly similar email handles (fuzzy match).\"}}],\"potentialLinkedAccounts\":[{\"accountId\":\"2b8ee7da-5682-4040-b0f6-23f25a41ac1a\",\"correlationType\":\"email\",\"depth\":0,\"matchingSignals\":[\"email_stem_similarity\"],\"path\":[],\"emailEvidence\":{\"signals\":[\"email_stem_similarity\"],\"handleSimilarity\":0.688,\"stemSimilarity\":0.818,\"score\":32,\"explanation\":\"Highly similar email handles (fuzzy match).\"},\"correlationScore\":32,\"email\":\"anna.bianchi.03441@gmail.com\"},{\"accountId\":\"4d675c81-decc-4b4e-82f1-d353ef6dd7b1\",\"correlationType\":\"email\",\"depth\":0,\"matchingSignals\":[\"email_stem_match\",\"email_token_match\",\"email_handle_similarity\"],\"path\":[],\"emailEvidence\":{\"signals\":[\"email_stem_match\",\"email_token_match\",\"email_handle_similarity\"],\"handleSimilarity\":0.867,\"stemSimilarity\":1,\"score\":50,\"explanation\":\"Same name tokens in the email handle, in any order.\"},\"correlationScore\":50,\"email\":\"anna.bianco.03442@outlook.com\"},{\"accountId\":\"834a32eb-c67a-42cd-bd99-044d3bf2009d\",\"correlationType\":\"email\",\"depth\":0,\"matchingSignals\":[\"email_handle_similarity\",\"email_stem_similarity\"],\"path\":[],\"emailEvidence\":{\"signals\":[\"email_handle_similarity\",\"email_stem_similarity\"],\"handleSimilarity\":0.813,\"stemSimilarity\":0.818,\"score\":32,\"explanation\":\"Highly similar email handles (fuzzy match).\"},\"correlationScore\":32,\"email\":\"anna.bianchi.03501@gmail.com\"}],\"exploration\":{\"queries\":0,\"identifierLookups\":0,\"truncated\":false,\"elapsedMs\":0.013},\"email\":{\"features\":{\"isDisposable\":false,\"canonicalEmail\":\"anna.bianco.03502@outlook.com\",\"domain\":\"outlook.com\",\"handle\":\"anna.bianco.03502\",\"normalizedHandle\":\"annabianco03502\",\"alphabeticStem\":\"annabianco\",\"alphabeticTokens\":[\"anna\",\"bianco\"],\"numericTokens\":[\"03502\"],\"tokenKey\":\"anna|bianco\"},\"retrieval\":{\"featuresMissing\":false,\"candidates\":3,\"linked\":3,\"truncated\":false,\"limit\":50,\"elapsedMs\":247.111}}}}",
+          "latencyMs": 1036
+        }
+      }
+    },
+    "browser": "Chrome/158.0.8127.37",
+    "emails": {
+      "A": "anna.bianchi.03501@gmail.com",
+      "B": "anna.bianco.03502@outlook.com"
+    },
+    "ok": true
+  },
+  "Q": {
+    "run": "202612010350",
+    "startedAt": "2026-12-01T03:52:28.463Z",
+    "expect": {
+      "status": "denied",
+      "score": 65,
+      "evidence": "email_handle_match"
+    },
+    "ids": [
+      {
+        "account": "A",
+        "browser": "browser1",
+        "device": "6246ddd6-5c0e-4d3a-8537-139980d09c71",
+        "local": "0784746a-13f5-4fb2-a1e4-1bca840ba726"
+      },
+      {
+        "account": "B",
+        "browser": "browser2",
+        "device": "31979964-b6f1-4618-a382-b81a714029f9",
+        "local": "b28a0fac-decf-4e1a-b9b1-75e257def28b"
+      }
+    ],
+    "redeem": {
+      "A#1": {
+        "browser": "browser1",
+        "ui": {
+          "bannerKind": "ok",
+          "bannerTitle": "No suspicious activity found",
+          "bannerText": "Promotion successfully redeemed.",
+          "detectionShown": true,
+          "riskScore": 0,
+          "riskLevel": "Low risk: below the review threshold (80).",
+          "linkedEmpty": "No correlated accounts found.",
+          "truncationNote": null,
+          "linked": [],
+          "reasonsEmpty": "No promotion abuse detected.",
+          "reasons": [],
+          "email": {
+            "flag": "Not a known disposable provider",
+            "facts": [
+              [
+                "Canonical email",
+                "niccololsobw@gmail.com"
+              ],
+              [
+                "Handle",
+                "niccololsobw"
+              ],
+              [
+                "Normalized handle",
+                "niccololsobw"
+              ],
+              [
+                "Alphabetic stem",
+                "niccololsobw"
+              ],
+              [
+                "Tokens",
+                "niccololsobw"
+              ],
+              [
+                "Numbers",
+                "—"
+              ],
+              [
+                "Token key",
+                "niccololsobw"
+              ]
+            ],
+            "summary": "0 candidate account(s) retrieved by email, 0 linked (134.813 ms)."
+          },
+          "screenshot": {
+            "file": "screenshots/Q-A-1.png",
+            "height": 962
+          }
+        },
+        "requests": 1,
+        "response": {
+          "status": 201,
+          "body": "{\"redemptionId\":\"81a5a45f-5d43-4a2b-b664-eeb915b6b79a\",\"code\":\"WELCOME20\",\"status\":\"approved\",\"detection\":{\"riskScore\":0,\"reasons\":[],\"potentialLinkedAccounts\":[],\"exploration\":{\"queries\":0,\"identifierLookups\":0,\"truncated\":false,\"elapsedMs\":0.009},\"email\":{\"features\":{\"isDisposable\":false,\"canonicalEmail\":\"niccololsobw@gmail.com\",\"domain\":\"gmail.com\",\"handle\":\"niccololsobw\",\"normalizedHandle\":\"niccololsobw\",\"alphabeticStem\":\"niccololsobw\",\"alphabeticTokens\":[\"niccololsobw\"],\"numericTokens\":[],\"tokenKey\":\"niccololsobw\"},\"retrieval\":{\"featuresMissing\":false,\"candidates\":0,\"linked\":0,\"truncated\":false,\"limit\":50,\"elapsedMs\":134.813}}}}",
+          "latencyMs": 893
+        }
+      },
+      "B#1": {
+        "browser": "browser2",
+        "ui": {
+          "bannerKind": "ok",
+          "bannerTitle": "Promotion redeemed",
+          "bannerText": "Promotion successfully redeemed. A linked account already redeemed this promotion, but the evidence linking it (indirect or email-based) stays below the review threshold.",
+          "detectionShown": true,
+          "riskScore": 65,
+          "riskLevel": "Low risk: below the review threshold (80).",
+          "linkedEmpty": null,
+          "truncationNote": null,
+          "linked": [
+            {
+              "email": "niccololsobw@gmail.com",
+              "id": "d1711460-7e4d-42ea-8ca5-90e519e16f4e",
+              "correlation": "Email only",
+              "strength": "Strength 65 / 100",
+              "families": [
+                "Email"
+              ],
+              "emailEvidence": "EmailEmail handleEmail stemSimilarity: handle 1 · stem 1Same email handle, ignoring separators, at another address. (email score 65)",
+              "signals": [
+                "Email handle",
+                "Email stem"
+              ],
+              "path": null,
+              "steps": [],
+              "promotion": "Already redeemed"
+            }
+          ],
+          "reasonsEmpty": null,
+          "reasons": [
+            {
+              "label": "Email-linked account already redeemed",
+              "code": "email_linked_account_previous_redemption",
+              "description": "An account with a matching or similar email address has already redeemed this promotion.",
+              "matched": {
+                "email": "niccololsobw@gmail.com",
+                "id": "d1711460-7e4d-42ea-8ca5-90e519e16f4e"
+              },
+              "signals": [
+                "Email handle",
+                "Email stem"
+              ],
+              "path": null,
+              "facts": [
+                [
+                  "Matched account",
+                  "niccololsobw@gmail.comID d1711460…"
+                ],
+                [
+                  "Matching signals",
+                  "Email handleEmail stem"
+                ],
+                [
+                  "Email evidence",
+                  "Similarity: handle 1 · stem 1Same email handle, ignoring separators, at another address. (email score 65)"
+                ],
+                [
+                  "Correlation score",
+                  "65 / 100"
+                ]
+              ]
+            }
+          ],
+          "email": {
+            "flag": "Not a known disposable provider",
+            "facts": [
+              [
+                "Canonical email",
+                "niccololsobw@outlook.com"
+              ],
+              [
+                "Handle",
+                "niccololsobw"
+              ],
+              [
+                "Normalized handle",
+                "niccololsobw"
+              ],
+              [
+                "Alphabetic stem",
+                "niccololsobw"
+              ],
+              [
+                "Tokens",
+                "niccololsobw"
+              ],
+              [
+                "Numbers",
+                "—"
+              ],
+              [
+                "Token key",
+                "niccololsobw"
+              ]
+            ],
+            "summary": "1 candidate account(s) retrieved by email, 1 linked (140.181 ms)."
+          },
+          "screenshot": {
+            "file": "screenshots/Q-B-1.png",
+            "height": 1393
+          }
+        },
+        "requests": 1,
+        "response": {
+          "status": 201,
+          "body": "{\"redemptionId\":\"b5ae73f6-c68b-4c30-aa82-41aeab9ca807\",\"code\":\"WELCOME20\",\"status\":\"approved\",\"detection\":{\"riskScore\":65,\"reasons\":[{\"code\":\"email_linked_account_previous_redemption\",\"description\":\"An account with a matching or similar email address has already redeemed this promotion.\",\"matchedAccountId\":\"d1711460-7e4d-42ea-8ca5-90e519e16f4e\",\"matchingSignals\":[\"email_handle_match\",\"email_stem_match\"],\"score\":65,\"emailEvidence\":{\"signals\":[\"email_handle_match\",\"email_stem_match\"],\"handleSimilarity\":1,\"stemSimilarity\":1,\"score\":65,\"explanation\":\"Same email handle, ignoring separators, at another address.\"}}],\"potentialLinkedAccounts\":[{\"accountId\":\"d1711460-7e4d-42ea-8ca5-90e519e16f4e\",\"correlationType\":\"email\",\"depth\":0,\"matchingSignals\":[\"email_handle_match\",\"email_stem_match\"],\"path\":[],\"emailEvidence\":{\"signals\":[\"email_handle_match\",\"email_stem_match\"],\"handleSimilarity\":1,\"stemSimilarity\":1,\"score\":65,\"explanation\":\"Same email handle, ignoring separators, at another address.\"},\"correlationScore\":65,\"email\":\"niccololsobw@gmail.com\"}],\"exploration\":{\"queries\":0,\"identifierLookups\":0,\"truncated\":false,\"elapsedMs\":0.032},\"email\":{\"features\":{\"isDisposable\":false,\"canonicalEmail\":\"niccololsobw@outlook.com\",\"domain\":\"outlook.com\",\"handle\":\"niccololsobw\",\"normalizedHandle\":\"niccololsobw\",\"alphabeticStem\":\"niccololsobw\",\"alphabeticTokens\":[\"niccololsobw\"],\"numericTokens\":[],\"tokenKey\":\"niccololsobw\"},\"retrieval\":{\"featuresMissing\":false,\"candidates\":1,\"linked\":1,\"truncated\":false,\"limit\":50,\"elapsedMs\":140.181}}}}",
+          "latencyMs": 1011
+        }
+      },
+      "B#2": {
+        "browser": "browser2",
+        "ui": {
+          "bannerKind": "bad",
+          "bannerTitle": "Redemption denied",
+          "bannerText": "Promotion redemption denied.",
+          "detectionShown": true,
+          "riskScore": 65,
+          "riskLevel": "Low risk: below the review threshold (80). The redemption was denied by the one-per-account rule, which does not depend on the score.",
+          "linkedEmpty": null,
+          "truncationNote": null,
+          "linked": [
+            {
+              "email": "niccololsobw@gmail.com",
+              "id": "d1711460-7e4d-42ea-8ca5-90e519e16f4e",
+              "correlation": "Email only",
+              "strength": "Strength 65 / 100",
+              "families": [
+                "Email"
+              ],
+              "emailEvidence": "EmailEmail handleEmail stemSimilarity: handle 1 · stem 1Same email handle, ignoring separators, at another address. (email score 65)",
+              "signals": [
+                "Email handle",
+                "Email stem"
+              ],
+              "path": null,
+              "steps": [],
+              "promotion": "Already redeemed"
+            }
+          ],
+          "reasonsEmpty": null,
+          "reasons": [
+            {
+              "label": "Duplicate redemption",
+              "code": "duplicate_redemption",
+              "description": "This account has already redeemed this promotion.",
+              "matched": null,
+              "signals": [],
+              "path": null,
+              "facts": []
+            },
+            {
+              "label": "Email-linked account already redeemed",
+              "code": "email_linked_account_previous_redemption",
+              "description": "An account with a matching or similar email address has already redeemed this promotion.",
+              "matched": {
+                "email": "niccololsobw@gmail.com",
+                "id": "d1711460-7e4d-42ea-8ca5-90e519e16f4e"
+              },
+              "signals": [
+                "Email handle",
+                "Email stem"
+              ],
+              "path": null,
+              "facts": [
+                [
+                  "Matched account",
+                  "niccololsobw@gmail.comID d1711460…"
+                ],
+                [
+                  "Matching signals",
+                  "Email handleEmail stem"
+                ],
+                [
+                  "Email evidence",
+                  "Similarity: handle 1 · stem 1Same email handle, ignoring separators, at another address. (email score 65)"
+                ],
+                [
+                  "Correlation score",
+                  "65 / 100"
+                ]
+              ]
+            }
+          ],
+          "email": {
+            "flag": "Not a known disposable provider",
+            "facts": [
+              [
+                "Canonical email",
+                "niccololsobw@outlook.com"
+              ],
+              [
+                "Handle",
+                "niccololsobw"
+              ],
+              [
+                "Normalized handle",
+                "niccololsobw"
+              ],
+              [
+                "Alphabetic stem",
+                "niccololsobw"
+              ],
+              [
+                "Tokens",
+                "niccololsobw"
+              ],
+              [
+                "Numbers",
+                "—"
+              ],
+              [
+                "Token key",
+                "niccololsobw"
+              ]
+            ],
+            "summary": "1 candidate account(s) retrieved by email, 1 linked (135.787 ms)."
+          },
+          "screenshot": {
+            "file": "screenshots/Q-B-2.png",
+            "height": 1464
+          }
+        },
+        "requests": 1,
+        "response": {
+          "status": 201,
+          "body": "{\"redemptionId\":\"60ce8e7e-ec3a-492a-a997-3693c5bec608\",\"code\":\"WELCOME20\",\"status\":\"denied\",\"detection\":{\"riskScore\":65,\"reasons\":[{\"code\":\"duplicate_redemption\",\"description\":\"This account has already redeemed this promotion.\"},{\"code\":\"email_linked_account_previous_redemption\",\"description\":\"An account with a matching or similar email address has already redeemed this promotion.\",\"matchedAccountId\":\"d1711460-7e4d-42ea-8ca5-90e519e16f4e\",\"matchingSignals\":[\"email_handle_match\",\"email_stem_match\"],\"score\":65,\"emailEvidence\":{\"signals\":[\"email_handle_match\",\"email_stem_match\"],\"handleSimilarity\":1,\"stemSimilarity\":1,\"score\":65,\"explanation\":\"Same email handle, ignoring separators, at another address.\"}}],\"potentialLinkedAccounts\":[{\"accountId\":\"d1711460-7e4d-42ea-8ca5-90e519e16f4e\",\"correlationType\":\"email\",\"depth\":0,\"matchingSignals\":[\"email_handle_match\",\"email_stem_match\"],\"path\":[],\"emailEvidence\":{\"signals\":[\"email_handle_match\",\"email_stem_match\"],\"handleSimilarity\":1,\"stemSimilarity\":1,\"score\":65,\"explanation\":\"Same email handle, ignoring separators, at another address.\"},\"correlationScore\":65,\"email\":\"niccololsobw@gmail.com\"}],\"exploration\":{\"queries\":0,\"identifierLookups\":0,\"truncated\":false,\"elapsedMs\":0.029},\"email\":{\"features\":{\"isDisposable\":false,\"canonicalEmail\":\"niccololsobw@outlook.com\",\"domain\":\"outlook.com\",\"handle\":\"niccololsobw\",\"normalizedHandle\":\"niccololsobw\",\"alphabeticStem\":\"niccololsobw\",\"alphabeticTokens\":[\"niccololsobw\"],\"numericTokens\":[],\"tokenKey\":\"niccololsobw\"},\"retrieval\":{\"featuresMissing\":false,\"candidates\":1,\"linked\":1,\"truncated\":false,\"limit\":50,\"elapsedMs\":135.787}}}}",
+          "latencyMs": 1112
+        }
+      }
+    },
+    "browser": "Chrome/158.0.8127.37",
+    "emails": {
+      "A": "niccololsobw@gmail.com",
+      "B": "niccololsobw@outlook.com"
+    },
+    "ok": true
+  }
+}
