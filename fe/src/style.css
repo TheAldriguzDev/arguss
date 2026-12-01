@@ -231,6 +231,11 @@ tr:last-child td { border-bottom: none; }
 .badge.bad { color: var(--bad); background: var(--bad-bg); }
 .badge.warn { color: var(--warn); background: var(--warn-bg); }
 
+.correlation { white-space: nowrap; }
+.path { display: grid; gap: 6px; }
+.path-line { overflow-wrap: anywhere; }
+.path-step { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 0.85rem; }
+
 .empty { margin: 0; color: var(--muted); }
 .empty.ok { color: var(--ok); }
 

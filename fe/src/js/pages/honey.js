@@ -36,8 +36,10 @@ const SIGNALS = {
 };
 const REASONS = {
   linked_account_previous_redemption: "Linked account already redeemed",
+  indirectly_linked_account_previous_redemption: "Indirectly linked account already redeemed",
   duplicate_redemption: "Duplicate redemption",
 };
+const CORRELATIONS = { direct: "Direct", indirect: "Indirect" };
 
 // True while a redemption request is in progress.
 let redeeming = false;
@@ -126,6 +128,41 @@ function accountCell(email, id) {
   return cell;
 }
 
+// Names an account of a correlation path: the current account (first of
+// every path) or the email of a linked account.
+function pathLabel(id, path, emails) {
+  if (id === path[0]) return "This account";
+  return emails[id] || `${id.slice(0, 8)}…`;
+}
+
+// Formats a correlation path, e.g. "This account → a@… → b@…".
+function pathText(path, emails) {
+  return (path || []).map((id) => pathLabel(id, path, emails)).join(" → ");
+}
+
+// Describes the correlation of a linked account, e.g. "Indirect · depth 2".
+function correlationText(type, depth) {
+  return `${CORRELATIONS[type] || "Direct"} · depth ${depth || 1}`;
+}
+
+// Renders the evidence of a linked account: its matching signals when
+// direct; its path and the signals of each step when indirect.
+function evidenceCell(account, emails) {
+  if (account.correlationType !== "indirect") return signalChips(account.matchingSignals);
+
+  const box = el("div", "path");
+  box.append(el("div", "path-line", pathText(account.path, emails)));
+  // One line per step; the accounts of the step are in the path above and
+  // in the tooltip, so long emails are not repeated.
+  (account.pathEvidence || []).forEach((step, i) => {
+    const row = el("div", "path-step");
+    row.title = `${pathLabel(step.fromAccountId, account.path, emails)} → ${pathLabel(step.toAccountId, account.path, emails)}`;
+    row.append(el("span", "muted", `Step ${i + 1}`), signalChips(step.matchingSignals));
+    box.append(row);
+  });
+  return box;
+}
+
 // Shows the risk score, its bar and its level. A duplicate redemption is
 // denied by policy, independently of the score, so that is stated explicitly.
 function renderScore(score, status) {
@@ -142,15 +179,23 @@ function renderScore(score, status) {
   document.querySelector("#risk-level").textContent = levelText;
 }
 
-// Shows the correlated accounts, marking those that already redeemed.
-function renderLinked(linked, redeemedIds) {
+// Warns when the graph exploration stopped at a limit: the list of
+// correlated accounts may then be incomplete.
+function truncationNote(exploration) {
+  if (!exploration?.truncated) return [];
+  return [el("p", "muted note", `Graph exploration stopped at a limit (${exploration.truncatedBy}): this list may be incomplete.`)];
+}
+
+// Shows the correlated accounts, direct then indirect, marking those that
+// already redeemed.
+function renderLinked(linked, redeemedIds, emails, exploration) {
   const container = document.querySelector("#linked");
   if (linked.length === 0) {
-    container.replaceChildren(el("p", "empty ok", "No correlated accounts found."));
+    container.replaceChildren(el("p", "empty ok", "No correlated accounts found."), ...truncationNote(exploration));
     return;
   }
 
-  const headers = ["Account", "Matching signals", "Promotion"];
+  const headers = ["Account", "Correlation", "Evidence", "Promotion"];
   const table = el("table", "linked-table");
   const head = el("tr");
   headers.forEach((h) => head.append(el("th", "", h)));
@@ -158,9 +203,11 @@ function renderLinked(linked, redeemedIds) {
 
   for (const account of linked) {
     const row = el("tr");
+    row.dataset.correlation = account.correlationType || "direct";
     const redeemed = redeemedIds.has(account.accountId);
     const badge = el("span", redeemed ? "badge bad" : "badge", redeemed ? "Already redeemed" : "Not redeemed");
-    [accountCell(account.email, account.accountId), signalChips(account.matchingSignals), badge].forEach((content, i) => {
+    const correlation = el("span", "correlation", correlationText(account.correlationType, account.depth));
+    [accountCell(account.email, account.accountId), correlation, evidenceCell(account, emails), badge].forEach((content, i) => {
       const cell = el("td");
       cell.dataset.label = headers[i]; // shown as a label on narrow screens
       cell.append(content);
@@ -171,7 +218,7 @@ function renderLinked(linked, redeemedIds) {
 
   const wrap = el("div", "table-wrap");
   wrap.append(table);
-  container.replaceChildren(wrap);
+  container.replaceChildren(wrap, ...truncationNote(exploration));
 }
 
 // Shows the reasons that raised the risk or denied the redemption.
@@ -184,7 +231,8 @@ function renderReasons(reasons, emails) {
 
   const items = el("ul", "reasons");
   for (const reason of reasons) {
-    const linkedReason = reason.code === "linked_account_previous_redemption";
+    const indirect = reason.code === "indirectly_linked_account_previous_redemption";
+    const linkedReason = indirect || reason.code === "linked_account_previous_redemption";
     const item = el("li", linkedReason ? "reason warn" : "reason");
     const header = el("div", "chips");
     header.append(el("span", linkedReason ? "badge warn" : "badge bad", REASONS[reason.code] || reason.code), el("span", "mono", reason.code));
@@ -194,8 +242,13 @@ function renderReasons(reasons, emails) {
       const facts = el("dl");
       facts.append(el("dt", "", "Matched account"), el("dd"));
       facts.lastChild.append(accountCell(emails[reason.matchedAccountId], reason.matchedAccountId));
-      facts.append(el("dt", "", "Matching signals"), el("dd"));
-      facts.lastChild.append(signalChips(reason.matchingSignals));
+      if (indirect) {
+        facts.append(el("dt", "", "Correlation"), el("dd", "", correlationText("indirect", reason.depth)));
+        facts.append(el("dt", "", "Correlation path"), el("dd", "path-line", pathText(reason.path, emails)));
+      } else {
+        facts.append(el("dt", "", "Matching signals"), el("dd"));
+        facts.lastChild.append(signalChips(reason.matchingSignals));
+      }
       item.append(facts);
     }
     items.append(item);
@@ -216,7 +269,7 @@ function renderDetection(detection, status) {
   const redeemedIds = new Set(reasons.filter((r) => r.matchedAccountId).map((r) => r.matchedAccountId));
 
   renderScore(detection.riskScore, status);
-  renderLinked(linked, redeemedIds);
+  renderLinked(linked, redeemedIds, emails, detection.exploration);
   renderReasons(reasons, emails);
   details.hidden = false;
 }
@@ -224,8 +277,11 @@ function renderDetection(detection, status) {
 // Shows the banner matching the redemption status.
 function renderOutcome({ status, detection }) {
   const linked = detection?.potentialLinkedAccounts?.length || 0;
+  const reasons = detection?.reasons?.length || 0;
 
-  if (status === "approved" && linked > 0) {
+  if (status === "approved" && reasons > 0) {
+    showBanner("ok", "Promotion redeemed", "Promotion successfully redeemed. An indirectly linked account already redeemed this promotion, but an indirect link is weak evidence and stays below the review threshold.");
+  } else if (status === "approved" && linked > 0) {
     showBanner("ok", "No promotion abuse detected", "Promotion successfully redeemed. Correlated accounts were found, but none of them has redeemed this promotion.");
   } else if (status === "approved") {
     showBanner("ok", "No suspicious activity found", "Promotion successfully redeemed.");
