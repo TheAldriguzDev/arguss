@@ -14,6 +14,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"log"
 	"strings"
 	"time"
 
@@ -44,6 +45,20 @@ type DetectionDetails struct {
 	RiskScore               int                    `json:"riskScore"`
 	Reasons                 []detection.Reason     `json:"reasons"`
 	PotentialLinkedAccounts []LinkedAccountDetails `json:"potentialLinkedAccounts"`
+	Exploration             ExplorationDetails     `json:"exploration"`
+}
+
+// ExplorationDetails is the cost and completeness of the graph exploration.
+type ExplorationDetails struct {
+	detection.Exploration
+	ElapsedMs float64 `json:"elapsedMs"`
+}
+
+// assessment is the detection result of an attempt with the cost of its
+// graph exploration.
+type assessment struct {
+	result      detection.Result
+	exploration ExplorationDetails
 }
 
 // LinkedAccountDetails adds the email to a linked account, for display.
@@ -86,12 +101,12 @@ func Redeem(c *fiber.Ctx) error {
 	var redemption *models.Redemption
 	var details *DetectionDetails
 	err = database.DB.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
-		var result detection.Result
-		redemption, result, err = redeem(tx, code, observation)
+		var outcome assessment
+		redemption, outcome, err = redeem(tx, code, observation)
 		if err != nil || !config.ExposeDetection {
 			return err
 		}
-		details, err = newDetectionDetails(tx, result)
+		details, err = newDetectionDetails(tx, outcome)
 		return err
 	})
 
@@ -154,63 +169,97 @@ func newRedeemObservation(c *fiber.Ctx) (*models.Observation, error) {
 // the stored redemption with its assessment.
 // Locking the promotion row serializes concurrent attempts on the same
 // promotion, so every check below sees the previously committed redemptions.
-func redeem(tx *gorm.DB, code string, observation *models.Observation) (*models.Redemption, detection.Result, error) {
+func redeem(tx *gorm.DB, code string, observation *models.Observation) (*models.Redemption, assessment, error) {
 	// Retrieve and lock the promotion (SELECT ... FOR UPDATE).
 	promotion, err := promotionDAO.GetPromotionByCode(tx.Clauses(clause.Locking{Strength: "UPDATE"}), code)
 	if errors.Is(err, gorm.ErrRecordNotFound) {
-		return nil, detection.Result{}, errInvalidPromotion
+		return nil, assessment{}, errInvalidPromotion
 	}
 	if err != nil {
-		return nil, detection.Result{}, err
+		return nil, assessment{}, err
 	}
 	if promotion.Active == nil || !*promotion.Active {
-		return nil, detection.Result{}, errInvalidPromotion
+		return nil, assessment{}, errInvalidPromotion
 	}
 
 	// Assess the attempt with the detection engine.
-	result, err := assess(tx, promotion.ID, observation)
+	outcome, err := assess(tx, promotion.ID, observation)
 	if err != nil {
-		return nil, detection.Result{}, err
+		return nil, assessment{}, err
 	}
 
 	// Persist the observation and the redemption with its assessment.
 	if err := observationDAO.CreateObservation(tx, observation); err != nil {
-		return nil, detection.Result{}, err
+		return nil, assessment{}, err
 	}
 
-	redemption, err := newRedemption(promotion.ID, observation, result)
+	redemption, err := newRedemption(promotion.ID, observation, outcome.result)
 	if err != nil {
-		return nil, detection.Result{}, err
+		return nil, assessment{}, err
 	}
 
-	return redemption, result, redemptionDAO.CreateRedemption(tx, redemption)
+	return redemption, outcome, redemptionDAO.CreateRedemption(tx, redemption)
 }
 
 // assess retrieves the historical data needed by the detection engine and
-// runs account correlation followed by the risk assessment.
-func assess(tx *gorm.DB, promotionID uuid.UUID, observation *models.Observation) (detection.Result, error) {
+// runs account correlation (direct, then through the account graph)
+// followed by the risk assessment.
+func assess(tx *gorm.DB, promotionID uuid.UUID, observation *models.Observation) (assessment, error) {
 	history, err := observationDAO.GetMatchingObservations(tx, *observation.DeviceCookieID, *observation.LocalStorageID)
 	if err != nil {
-		return detection.Result{}, err
+		return assessment{}, err
 	}
-	linked := detection.FindLinkedAccounts(*observation, history)
+
+	start := time.Now()
+	linked, exploration, err := detection.ExploreLinkedAccounts(*observation, history, graphLookup(tx))
+	if err != nil {
+		return assessment{}, err
+	}
+	details := ExplorationDetails{exploration, float64(time.Since(start).Microseconds()) / 1000}
+	logExploration(observation.AccountID, details)
 
 	alreadyRedeemed, err := redemptionDAO.HasApprovedRedemption(tx, observation.AccountID, promotionID)
 	if err != nil {
-		return detection.Result{}, err
+		return assessment{}, err
 	}
 
 	redemptions, err := redemptionDAO.GetApprovedRedemptionsByAccounts(tx, detection.LinkedAccountIDs(linked), promotionID)
 	if err != nil {
-		return detection.Result{}, err
+		return assessment{}, err
 	}
 
-	return detection.AssessRedemption(detection.RedemptionAttempt{
+	result := detection.AssessRedemption(detection.RedemptionAttempt{
 		PromotionID:       promotionID,
 		AlreadyRedeemed:   alreadyRedeemed,
 		LinkedAccounts:    linked,
 		LinkedRedemptions: redemptions,
-	}), nil
+	})
+	return assessment{result, details}, nil
+}
+
+// graphLookup lets the detection engine expand the account graph through
+// the observation DAO, inside the redemption transaction.
+func graphLookup(tx *gorm.DB) detection.GraphLookup {
+	return detection.GraphLookup{
+		ObservationsByAccounts: func(accountIDs []uuid.UUID) ([]models.Observation, error) {
+			return observationDAO.GetObservationsByAccountIDs(tx, accountIDs)
+		},
+		ObservationsByIdentifiers: func(deviceCookieIDs, localStorageIDs []uuid.UUID) ([]models.Observation, error) {
+			return observationDAO.GetObservationsByIdentifiers(tx, deviceCookieIDs, localStorageIDs)
+		},
+	}
+}
+
+// logExploration records the cost of the graph exploration, and warns when
+// a limit truncated it: its linked accounts are then not exhaustive.
+func logExploration(accountID uuid.UUID, e ExplorationDetails) {
+	if e.Truncated {
+		log.Printf("WARNING graph exploration truncated by %s (account %s): linked accounts are not exhaustive; queries=%d identifiers=%d elapsed=%.1fms",
+			e.TruncatedBy, accountID, e.Queries, e.IdentifierLookups, e.ElapsedMs)
+		return
+	}
+	log.Printf("graph exploration (account %s): queries=%d identifiers=%d elapsed=%.1fms",
+		accountID, e.Queries, e.IdentifierLookups, e.ElapsedMs)
 }
 
 // newRedemption converts the detection result into the Redemption model,
@@ -239,7 +288,8 @@ func newRedemption(promotionID uuid.UUID, observation *models.Observation, resul
 
 // newDetectionDetails adds the linked accounts' emails to the assessment,
 // so the honeypage can show who the current account is linked to.
-func newDetectionDetails(tx *gorm.DB, result detection.Result) (*DetectionDetails, error) {
+func newDetectionDetails(tx *gorm.DB, outcome assessment) (*DetectionDetails, error) {
+	result := outcome.result
 	accounts, err := accountDAO.GetAccountsByIDs(tx, detection.LinkedAccountIDs(result.PotentialLinkedAccounts))
 	if err != nil {
 		return nil, err
@@ -259,5 +309,6 @@ func newDetectionDetails(tx *gorm.DB, result detection.Result) (*DetectionDetail
 		RiskScore:               result.RiskScore,
 		Reasons:                 result.Reasons,
 		PotentialLinkedAccounts: linked,
+		Exploration:             outcome.exploration,
 	}, nil
 }

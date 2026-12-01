@@ -1,0 +1,17 @@
+?   	argus_be	[no test files]
+?   	argus_be/src/config	[no test files]
+?   	argus_be/src/database	[no test files]
+ok  	argus_be/src/database/DAO/account	1.436s
+ok  	argus_be/src/database/DAO/observation	4.999s
+ok  	argus_be/src/database/DAO/promotion	1.936s
+ok  	argus_be/src/database/DAO/redemption	4.814s
+?   	argus_be/src/database/models	[no test files]
+?   	argus_be/src/database/testdb	[no test files]
+ok  	argus_be/src/detection	0.769s
+?   	argus_be/src/logger	[no test files]
+?   	argus_be/src/server/handler	[no test files]
+ok  	argus_be/src/server/handler/auth	1.156s
+ok  	argus_be/src/server/handler/browser	0.974s
+?   	argus_be/src/server/handler/service	[no test files]
+ok  	argus_be/src/server/middleware	0.858s
+ok  	argus_be/src/server/route	28.574s

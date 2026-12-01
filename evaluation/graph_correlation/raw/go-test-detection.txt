@@ -1,0 +1,140 @@
+=== RUN   TestFindLinkedAccounts
+=== RUN   TestFindLinkedAccounts/no_historical_observations
+=== RUN   TestFindLinkedAccounts/no_matching_identifiers
+=== RUN   TestFindLinkedAccounts/cookie_only
+=== RUN   TestFindLinkedAccounts/local_storage_only
+=== RUN   TestFindLinkedAccounts/both_in_the_same_observation
+=== RUN   TestFindLinkedAccounts/both_across_different_observations
+=== RUN   TestFindLinkedAccounts/duplicate_observations_do_not_add_strength
+=== RUN   TestFindLinkedAccounts/current_account_is_excluded
+=== RUN   TestFindLinkedAccounts/missing_identifiers_never_match
+=== RUN   TestFindLinkedAccounts/missing_historical_identifier_does_not_match
+=== RUN   TestFindLinkedAccounts/nil_UUIDs_never_match
+=== RUN   TestFindLinkedAccounts/multiple_accounts_sorted_by_ID
+=== RUN   TestFindLinkedAccounts/identifiers_matching_different_accounts_stay_separate
+--- PASS: TestFindLinkedAccounts (0.00s)
+    --- PASS: TestFindLinkedAccounts/no_historical_observations (0.00s)
+    --- PASS: TestFindLinkedAccounts/no_matching_identifiers (0.00s)
+    --- PASS: TestFindLinkedAccounts/cookie_only (0.00s)
+    --- PASS: TestFindLinkedAccounts/local_storage_only (0.00s)
+    --- PASS: TestFindLinkedAccounts/both_in_the_same_observation (0.00s)
+    --- PASS: TestFindLinkedAccounts/both_across_different_observations (0.00s)
+    --- PASS: TestFindLinkedAccounts/duplicate_observations_do_not_add_strength (0.00s)
+    --- PASS: TestFindLinkedAccounts/current_account_is_excluded (0.00s)
+    --- PASS: TestFindLinkedAccounts/missing_identifiers_never_match (0.00s)
+    --- PASS: TestFindLinkedAccounts/missing_historical_identifier_does_not_match (0.00s)
+    --- PASS: TestFindLinkedAccounts/nil_UUIDs_never_match (0.00s)
+    --- PASS: TestFindLinkedAccounts/multiple_accounts_sorted_by_ID (0.00s)
+    --- PASS: TestFindLinkedAccounts/identifiers_matching_different_accounts_stay_separate (0.00s)
+=== RUN   TestFindLinkedAccountsDeterministic
+--- PASS: TestFindLinkedAccountsDeterministic (0.00s)
+=== RUN   TestLinkedAccountIDs
+--- PASS: TestLinkedAccountIDs (0.00s)
+=== RUN   TestAssessRedemption
+=== RUN   TestAssessRedemption/no_linked_accounts
+=== RUN   TestAssessRedemption/linked_accounts_without_redemptions
+=== RUN   TestAssessRedemption/linked_account_redeemed,_both_signals
+=== RUN   TestAssessRedemption/linked_account_redeemed,_cookie_only
+=== RUN   TestAssessRedemption/linked_account_redeemed,_local_storage_only
+=== RUN   TestAssessRedemption/redemption_of_a_different_promotion
+=== RUN   TestAssessRedemption/pending_and_denied_redemptions
+=== RUN   TestAssessRedemption/redemption_of_a_non-linked_account
+=== RUN   TestAssessRedemption/maximum_of_individual_scores,_never_summed
+=== RUN   TestAssessRedemption/two_single-signal_accounts_stay_at_80
+=== RUN   TestAssessRedemption/duplicate_redemption
+=== RUN   TestAssessRedemption/duplicate_redemption_with_abuse_evidence
+=== RUN   TestAssessRedemption/indirect_account_without_redemption
+=== RUN   TestAssessRedemption/indirect_account_redeemed:_50_and_approved
+=== RUN   TestAssessRedemption/indirect_pending,_denied_or_other_promotion_redemptions
+=== RUN   TestAssessRedemption/several_indirect_accounts_redeemed_stay_at_50
+=== RUN   TestAssessRedemption/direct_and_indirect_redeemed:_maximum,_direct_scoring_unchanged
+=== RUN   TestAssessRedemption/single-signal_direct_and_indirect_redeemed:_80
+=== RUN   TestAssessRedemption/duplicate_redemption_with_indirect_evidence
+--- PASS: TestAssessRedemption (0.00s)
+    --- PASS: TestAssessRedemption/no_linked_accounts (0.00s)
+    --- PASS: TestAssessRedemption/linked_accounts_without_redemptions (0.00s)
+    --- PASS: TestAssessRedemption/linked_account_redeemed,_both_signals (0.00s)
+    --- PASS: TestAssessRedemption/linked_account_redeemed,_cookie_only (0.00s)
+    --- PASS: TestAssessRedemption/linked_account_redeemed,_local_storage_only (0.00s)
+    --- PASS: TestAssessRedemption/redemption_of_a_different_promotion (0.00s)
+    --- PASS: TestAssessRedemption/pending_and_denied_redemptions (0.00s)
+    --- PASS: TestAssessRedemption/redemption_of_a_non-linked_account (0.00s)
+    --- PASS: TestAssessRedemption/maximum_of_individual_scores,_never_summed (0.00s)
+    --- PASS: TestAssessRedemption/two_single-signal_accounts_stay_at_80 (0.00s)
+    --- PASS: TestAssessRedemption/duplicate_redemption (0.00s)
+    --- PASS: TestAssessRedemption/duplicate_redemption_with_abuse_evidence (0.00s)
+    --- PASS: TestAssessRedemption/indirect_account_without_redemption (0.00s)
+    --- PASS: TestAssessRedemption/indirect_account_redeemed:_50_and_approved (0.00s)
+    --- PASS: TestAssessRedemption/indirect_pending,_denied_or_other_promotion_redemptions (0.00s)
+    --- PASS: TestAssessRedemption/several_indirect_accounts_redeemed_stay_at_50 (0.00s)
+    --- PASS: TestAssessRedemption/direct_and_indirect_redeemed:_maximum,_direct_scoring_unchanged (0.00s)
+    --- PASS: TestAssessRedemption/single-signal_direct_and_indirect_redeemed:_80 (0.00s)
+    --- PASS: TestAssessRedemption/duplicate_redemption_with_indirect_evidence (0.00s)
+=== RUN   TestSplitIdentifiersDoNotReachFullScore
+--- PASS: TestSplitIdentifiersDoNotReachFullScore (0.00s)
+=== RUN   TestResultJSON
+=== RUN   TestResultJSON/empty_arrays,_never_null
+=== RUN   TestResultJSON/linked_accounts_without_redemptions
+=== RUN   TestResultJSON/linked_account_redeemed
+=== RUN   TestResultJSON/indirect_account_redeemed
+=== RUN   TestResultJSON/duplicate_reason_omits_account_and_signals
+--- PASS: TestResultJSON (0.00s)
+    --- PASS: TestResultJSON/empty_arrays,_never_null (0.00s)
+    --- PASS: TestResultJSON/linked_accounts_without_redemptions (0.00s)
+    --- PASS: TestResultJSON/linked_account_redeemed (0.00s)
+    --- PASS: TestResultJSON/indirect_account_redeemed (0.00s)
+    --- PASS: TestResultJSON/duplicate_reason_omits_account_and_signals (0.00s)
+=== RUN   TestExploreLinkedAccounts
+=== RUN   TestExploreLinkedAccounts/no_linked_accounts:_no_query
+=== RUN   TestExploreLinkedAccounts/direct_only:_nothing_new_to_look_up
+=== RUN   TestExploreLinkedAccounts/indirect_through_one_intermediate_account
+=== RUN   TestExploreLinkedAccounts/multiple_indirect_accounts,_sorted
+=== RUN   TestExploreLinkedAccounts/multiple_paths:_one_shortest_path_through_the_smallest_intermediate
+=== RUN   TestExploreLinkedAccounts/direct_correlation_takes_precedence_over_indirect
+=== RUN   TestExploreLinkedAccounts/cycle_A-B-D-A_terminates_without_duplicates
+=== RUN   TestExploreLinkedAccounts/cycle_back_to_the_current_account
+=== RUN   TestExploreLinkedAccounts/missing_and_nil_identifiers_never_link
+=== RUN   TestExploreLinkedAccounts/current_observation_without_identifiers
+=== RUN   TestExploreLinkedAccounts/cookie_and_local_storage_IDs_are_never_confused
+=== RUN   TestExploreLinkedAccounts/duplicate_observations_add_no_strength_or_entries
+=== RUN   TestExploreLinkedAccounts/maximum_depth_2:_deeper_accounts_are_not_explored
+=== RUN   TestExploreLinkedAccounts/depth_3_reaches_one_more_level
+=== RUN   TestExploreLinkedAccounts/account_limit_truncates_indirect_accounts
+=== RUN   TestExploreLinkedAccounts/direct_accounts_are_never_dropped_by_the_account_limit
+=== RUN   TestExploreLinkedAccounts/identifier_limit_takes_cookies_first
+=== RUN   TestExploreLinkedAccounts/query_limit_stops_before_an_incomplete_level
+--- PASS: TestExploreLinkedAccounts (0.00s)
+    --- PASS: TestExploreLinkedAccounts/no_linked_accounts:_no_query (0.00s)
+    --- PASS: TestExploreLinkedAccounts/direct_only:_nothing_new_to_look_up (0.00s)
+    --- PASS: TestExploreLinkedAccounts/indirect_through_one_intermediate_account (0.00s)
+    --- PASS: TestExploreLinkedAccounts/multiple_indirect_accounts,_sorted (0.00s)
+    --- PASS: TestExploreLinkedAccounts/multiple_paths:_one_shortest_path_through_the_smallest_intermediate (0.00s)
+    --- PASS: TestExploreLinkedAccounts/direct_correlation_takes_precedence_over_indirect (0.00s)
+    --- PASS: TestExploreLinkedAccounts/cycle_A-B-D-A_terminates_without_duplicates (0.00s)
+    --- PASS: TestExploreLinkedAccounts/cycle_back_to_the_current_account (0.00s)
+    --- PASS: TestExploreLinkedAccounts/missing_and_nil_identifiers_never_link (0.00s)
+    --- PASS: TestExploreLinkedAccounts/current_observation_without_identifiers (0.00s)
+    --- PASS: TestExploreLinkedAccounts/cookie_and_local_storage_IDs_are_never_confused (0.00s)
+    --- PASS: TestExploreLinkedAccounts/duplicate_observations_add_no_strength_or_entries (0.00s)
+    --- PASS: TestExploreLinkedAccounts/maximum_depth_2:_deeper_accounts_are_not_explored (0.00s)
+    --- PASS: TestExploreLinkedAccounts/depth_3_reaches_one_more_level (0.00s)
+    --- PASS: TestExploreLinkedAccounts/account_limit_truncates_indirect_accounts (0.00s)
+    --- PASS: TestExploreLinkedAccounts/direct_accounts_are_never_dropped_by_the_account_limit (0.00s)
+    --- PASS: TestExploreLinkedAccounts/identifier_limit_takes_cookies_first (0.00s)
+    --- PASS: TestExploreLinkedAccounts/query_limit_stops_before_an_incomplete_level (0.00s)
+=== RUN   TestExploreLinkedAccountsDeterministic
+--- PASS: TestExploreLinkedAccountsDeterministic (0.00s)
+=== RUN   TestExploreLinkedAccountsLookupError
+--- PASS: TestExploreLinkedAccountsLookupError (0.00s)
+=== RUN   TestExplorationLimits
+--- PASS: TestExplorationLimits (0.00s)
+=== RUN   TestGraphCorrelationScoring
+=== RUN   TestGraphCorrelationScoring/no_previous_redemption
+=== RUN   TestGraphCorrelationScoring/indirect_account_redeemed
+=== RUN   TestGraphCorrelationScoring/direct_and_indirect_accounts_redeemed
+--- PASS: TestGraphCorrelationScoring (0.00s)
+    --- PASS: TestGraphCorrelationScoring/no_previous_redemption (0.00s)
+    --- PASS: TestGraphCorrelationScoring/indirect_account_redeemed (0.00s)
+    --- PASS: TestGraphCorrelationScoring/direct_and_indirect_accounts_redeemed (0.00s)
+PASS
+ok  	argus_be/src/detection	0.152s

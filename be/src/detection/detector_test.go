@@ -19,6 +19,7 @@ func id(n int) uuid.UUID {
 // Fixed accounts and identifiers.
 var (
 	current, accountA, accountB, accountC = id(1), id(2), id(3), id(4)
+	accountD, accountE, accountF          = id(5), id(6), id(7)
 	device, local                         = id(100), id(101)
 	otherDevice, otherLocal               = id(200), id(201)
 	promotion, otherPromotion             = id(300), id(301)
@@ -29,12 +30,18 @@ func obs(accountID uuid.UUID, eventType string, deviceID, localID *uuid.UUID) mo
 	return models.Observation{ID: uuid.New(), AccountID: accountID, EventType: eventType, DeviceCookieID: deviceID, LocalStorageID: localID}
 }
 
-// link builds an expected linked account.
+// link builds an expected direct linked account of the current account.
 func link(accountID uuid.UUID, signals ...Signal) LinkedAccount {
 	if signals == nil {
 		signals = []Signal{}
 	}
-	return LinkedAccount{AccountID: accountID, MatchingSignals: signals}
+	return LinkedAccount{
+		AccountID:       accountID,
+		CorrelationType: CorrelationDirect,
+		Depth:           1,
+		MatchingSignals: signals,
+		Path:            []uuid.UUID{current, accountID},
+	}
 }
 
 // redemption builds a redemption of a linked account.
@@ -168,9 +175,14 @@ func TestAssessRedemption(t *testing.T) {
 	linkedA := link(accountA, both...)
 	linkedB := link(accountB, cookieOnly...)
 	linkedC := link(accountC, localOnly...)
+	// Indirect accounts reached through A on both signals at every step.
+	indirectD := indirect(linkedA, accountD, both...)
+	indirectE := indirect(linkedA, accountE, both...)
 	duplicate := reasonSummary{code: ReasonDuplicateRedemption}
 	byA := reasonSummary{ReasonLinkedAccountPreviousRedemption, accountA, 2}
 	byB := reasonSummary{ReasonLinkedAccountPreviousRedemption, accountB, 1}
+	byD := reasonSummary{ReasonIndirectLinkedAccountRedemption, accountD, 0}
+	byE := reasonSummary{ReasonIndirectLinkedAccountRedemption, accountE, 0}
 
 	cases := []struct {
 		name        string
@@ -231,6 +243,46 @@ func TestAssessRedemption(t *testing.T) {
 			LinkedAccounts:    []LinkedAccount{linkedA, linkedB},
 			LinkedRedemptions: []models.Redemption{redemption(accountA, promotion, StatusApproved)}},
 			100, StatusDenied, []reasonSummary{duplicate, byA}},
+		{"indirect account without redemption", RedemptionAttempt{PromotionID: promotion,
+			LinkedAccounts: []LinkedAccount{linkedA, indirectD}},
+			0, StatusApproved, []reasonSummary{}},
+		{"indirect account redeemed: 50 and approved", RedemptionAttempt{PromotionID: promotion,
+			LinkedAccounts:    []LinkedAccount{linkedA, indirectD},
+			LinkedRedemptions: []models.Redemption{redemption(accountD, promotion, StatusApproved)}},
+			IndirectLinkScore, StatusApproved, []reasonSummary{byD}},
+		{"indirect pending, denied or other promotion redemptions", RedemptionAttempt{PromotionID: promotion,
+			LinkedAccounts: []LinkedAccount{linkedA, indirectD},
+			LinkedRedemptions: []models.Redemption{
+				redemption(accountD, promotion, StatusPendingReview),
+				redemption(accountD, promotion, StatusDenied),
+				redemption(accountD, otherPromotion, StatusApproved),
+			}},
+			0, StatusApproved, []reasonSummary{}},
+		{"several indirect accounts redeemed stay at 50", RedemptionAttempt{PromotionID: promotion,
+			LinkedAccounts: []LinkedAccount{linkedA, indirectD, indirectE},
+			LinkedRedemptions: []models.Redemption{
+				redemption(accountE, promotion, StatusApproved),
+				redemption(accountD, promotion, StatusApproved),
+			}},
+			IndirectLinkScore, StatusApproved, []reasonSummary{byD, byE}},
+		{"direct and indirect redeemed: maximum, direct scoring unchanged", RedemptionAttempt{PromotionID: promotion,
+			LinkedAccounts: []LinkedAccount{linkedA, indirectD},
+			LinkedRedemptions: []models.Redemption{
+				redemption(accountD, promotion, StatusApproved),
+				redemption(accountA, promotion, StatusApproved),
+			}},
+			100, StatusPendingReview, []reasonSummary{byA, byD}},
+		{"single-signal direct and indirect redeemed: 80", RedemptionAttempt{PromotionID: promotion,
+			LinkedAccounts: []LinkedAccount{linkedB, indirect(linkedB, accountD, both...)},
+			LinkedRedemptions: []models.Redemption{
+				redemption(accountB, promotion, StatusApproved),
+				redemption(accountD, promotion, StatusApproved),
+			}},
+			SingleSignalScore, StatusPendingReview, []reasonSummary{byB, byD}},
+		{"duplicate redemption with indirect evidence", RedemptionAttempt{PromotionID: promotion, AlreadyRedeemed: true,
+			LinkedAccounts:    []LinkedAccount{linkedA, indirectD},
+			LinkedRedemptions: []models.Redemption{redemption(accountD, promotion, StatusApproved)}},
+			IndirectLinkScore, StatusDenied, []reasonSummary{duplicate, byD}},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -275,6 +327,19 @@ func TestSplitIdentifiersDoNotReachFullScore(t *testing.T) {
 	}
 }
 
+// Serialized linked accounts: current -> A directly, current -> A -> B
+// indirectly, both signals on every step.
+var (
+	directJSON = `{"accountId":"` + accountA.String() + `","correlationType":"direct","depth":1,` +
+		`"matchingSignals":["device_cookie_id","local_storage_id"],` +
+		`"path":["` + current.String() + `","` + accountA.String() + `"]}`
+	indirectJSON = `{"accountId":"` + accountB.String() + `","correlationType":"indirect","depth":2,"matchingSignals":[],` +
+		`"path":["` + current.String() + `","` + accountA.String() + `","` + accountB.String() + `"],` +
+		`"pathEvidence":[` +
+		`{"fromAccountId":"` + current.String() + `","toAccountId":"` + accountA.String() + `","matchingSignals":["device_cookie_id","local_storage_id"]},` +
+		`{"fromAccountId":"` + accountA.String() + `","toAccountId":"` + accountB.String() + `","matchingSignals":["device_cookie_id","local_storage_id"]}]}`
+)
+
 func TestResultJSON(t *testing.T) {
 	cases := []struct {
 		name   string
@@ -285,15 +350,22 @@ func TestResultJSON(t *testing.T) {
 			`{"riskScore":0,"status":"approved","reasons":[],"potentialLinkedAccounts":[]}`},
 		{"linked accounts without redemptions", AssessRedemption(RedemptionAttempt{PromotionID: promotion,
 			LinkedAccounts: []LinkedAccount{link(accountA, both...)}}),
-			`{"riskScore":0,"status":"approved","reasons":[],"potentialLinkedAccounts":[` +
-				`{"accountId":"` + accountA.String() + `","matchingSignals":["device_cookie_id","local_storage_id"]}]}`},
+			`{"riskScore":0,"status":"approved","reasons":[],"potentialLinkedAccounts":[` + directJSON + `]}`},
 		{"linked account redeemed", AssessRedemption(RedemptionAttempt{PromotionID: promotion,
 			LinkedAccounts:    []LinkedAccount{link(accountA, both...)},
 			LinkedRedemptions: []models.Redemption{redemption(accountA, promotion, StatusApproved)}}),
 			`{"riskScore":100,"status":"pending_review","reasons":[{"code":"linked_account_previous_redemption",` +
 				`"description":"A potentially linked account has already redeemed this promotion.",` +
 				`"matchedAccountId":"` + accountA.String() + `","matchingSignals":["device_cookie_id","local_storage_id"]}],` +
-				`"potentialLinkedAccounts":[{"accountId":"` + accountA.String() + `","matchingSignals":["device_cookie_id","local_storage_id"]}]}`},
+				`"potentialLinkedAccounts":[` + directJSON + `]}`},
+		{"indirect account redeemed", AssessRedemption(RedemptionAttempt{PromotionID: promotion,
+			LinkedAccounts:    []LinkedAccount{link(accountA, both...), indirect(link(accountA, both...), accountB, both...)},
+			LinkedRedemptions: []models.Redemption{redemption(accountB, promotion, StatusApproved)}}),
+			`{"riskScore":50,"status":"approved","reasons":[{"code":"indirectly_linked_account_previous_redemption",` +
+				`"description":"An indirectly linked account has already redeemed this promotion.",` +
+				`"matchedAccountId":"` + accountB.String() + `","depth":2,` +
+				`"path":["` + current.String() + `","` + accountA.String() + `","` + accountB.String() + `"]}],` +
+				`"potentialLinkedAccounts":[` + directJSON + `,` + indirectJSON + `]}`},
 		{"duplicate reason omits account and signals", AssessRedemption(RedemptionAttempt{PromotionID: promotion, AlreadyRedeemed: true}),
 			`{"riskScore":0,"status":"denied","reasons":[{"code":"duplicate_redemption",` +
 				`"description":"This account has already redeemed this promotion."}],"potentialLinkedAccounts":[]}`},

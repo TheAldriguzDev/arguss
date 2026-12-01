@@ -13,17 +13,22 @@ import (
 const (
 	ReasonDuplicateRedemption             = "duplicate_redemption"
 	ReasonLinkedAccountPreviousRedemption = "linked_account_previous_redemption"
+	ReasonIndirectLinkedAccountRedemption = "indirectly_linked_account_previous_redemption"
 	duplicateRedemptionDescription        = "This account has already redeemed this promotion."
 	linkedRedemptionDescription           = "A potentially linked account has already redeemed this promotion."
+	indirectRedemptionDescription         = "An indirectly linked account has already redeemed this promotion."
 )
 
-// Reason explains a contribution to the decision. The account and signals
-// are set only for reasons involving a linked account.
+// Reason explains a contribution to the decision. The account is set only
+// for reasons involving a linked account: with its matching signals when
+// directly linked, with its depth and path when indirectly linked.
 type Reason struct {
-	Code             string     `json:"code"`
-	Description      string     `json:"description"`
-	MatchedAccountID *uuid.UUID `json:"matchedAccountId,omitempty"`
-	MatchingSignals  []Signal   `json:"matchingSignals,omitempty"`
+	Code             string      `json:"code"`
+	Description      string      `json:"description"`
+	MatchedAccountID *uuid.UUID  `json:"matchedAccountId,omitempty"`
+	MatchingSignals  []Signal    `json:"matchingSignals,omitempty"`
+	Depth            int         `json:"depth,omitempty"`
+	Path             []uuid.UUID `json:"path,omitempty"`
 }
 
 // RedemptionAttempt is the input of the risk assessment.
@@ -31,7 +36,7 @@ type RedemptionAttempt struct {
 	PromotionID uuid.UUID
 	// The current account already has an approved redemption of the promotion.
 	AlreadyRedeemed bool
-	// Output of FindLinkedAccounts.
+	// Output of ExploreLinkedAccounts (or FindLinkedAccounts).
 	LinkedAccounts []LinkedAccount
 	// Redemptions of the linked accounts. Only the approved ones of
 	// PromotionID are considered; any other redemption is ignored.
@@ -98,9 +103,19 @@ func approvedAccounts(redemptions []models.Redemption, promotionID uuid.UUID) ma
 }
 
 // linkedRedemptionReason explains the risk added by a linked account that
-// already redeemed the promotion.
+// already redeemed the promotion. An indirect reason names the path, never
+// signals, since the account shares none with the current one.
 func linkedRedemptionReason(account LinkedAccount) Reason {
 	id := account.AccountID
+	if account.CorrelationType == CorrelationIndirect {
+		return Reason{
+			Code:             ReasonIndirectLinkedAccountRedemption,
+			Description:      indirectRedemptionDescription,
+			MatchedAccountID: &id,
+			Depth:            account.Depth,
+			Path:             account.Path,
+		}
+	}
 	return Reason{
 		Code:             ReasonLinkedAccountPreviousRedemption,
 		Description:      linkedRedemptionDescription,

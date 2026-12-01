@@ -4,6 +4,9 @@ package detection
 // They apply only to linked accounts that already obtained an approved
 // redemption of the same promotion.
 const (
+	// The account is only reached through another linked account. Weaker
+	// evidence than any direct match, whatever the signals along its path.
+	IndirectLinkScore = 50
 	// One identifier (device cookie or local storage) matches the account.
 	SingleSignalScore = 80
 	// Both identifiers match the same account.
@@ -20,8 +23,12 @@ const (
 )
 
 // accountScore returns the risk contributed by a single linked account that
-// already redeemed the promotion, based on how many identifiers it shares.
+// already redeemed the promotion: a fixed score for indirect accounts, and
+// for direct ones a score based on how many identifiers it shares.
 func accountScore(account LinkedAccount) int {
+	if account.CorrelationType == CorrelationIndirect {
+		return IndirectLinkScore
+	}
 	switch len(account.MatchingSignals) {
 	case 0:
 		return 0

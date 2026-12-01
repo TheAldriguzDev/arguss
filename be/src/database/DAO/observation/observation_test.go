@@ -99,3 +99,84 @@ func TestGetMatchingObservationsNilIdentifiers(t *testing.T) {
 		t.Fatalf("got %#v err=%v, want empty slice", observations, err)
 	}
 }
+
+func TestGetObservationsByAccountIDs(t *testing.T) {
+	tx := testdb.Begin(t)
+	a, b, other := testdb.Account(t, tx), testdb.Account(t, tx), testdb.Account(t, tx)
+	signupA := testdb.Observation(t, tx, a.ID, "signup", nil, nil)
+	loginA := testdb.Observation(t, tx, a.ID, "login", nil, nil)
+	redeemB := testdb.Observation(t, tx, b.ID, "redeem", nil, nil)
+	testdb.Observation(t, tx, other.ID, "signup", nil, nil)
+
+	observations, err := GetObservationsByAccountIDs(tx, []uuid.UUID{a.ID, b.ID})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := ids(observations); len(got) != 3 || !got[signupA.ID] || !got[loginA.ID] || !got[redeemB.ID] {
+		t.Fatalf("unexpected observations: %+v", observations)
+	}
+}
+
+// An empty account list runs no query (a nil tx would panic).
+func TestGetObservationsByAccountIDsEmpty(t *testing.T) {
+	observations, err := GetObservationsByAccountIDs(nil, nil)
+	if err != nil || observations == nil || len(observations) != 0 {
+		t.Fatalf("got %#v err=%v, want empty slice", observations, err)
+	}
+}
+
+func TestGetObservationsByIdentifiers(t *testing.T) {
+	tx := testdb.Begin(t)
+	a, b, c := testdb.Account(t, tx), testdb.Account(t, tx), testdb.Account(t, tx)
+	device1, device2, local1, local2 := uuid.New(), uuid.New(), uuid.New(), uuid.New()
+	otherDevice, otherLocal := uuid.New(), uuid.New()
+
+	byDevice1 := testdb.Observation(t, tx, a.ID, "signup", &device1, &otherLocal)
+	byDevice2 := testdb.Observation(t, tx, b.ID, "login", &device2, nil)
+	byLocal1 := testdb.Observation(t, tx, c.ID, "redeem", &otherDevice, &local1)
+	byLocal2 := testdb.Observation(t, tx, c.ID, "login", nil, &local2)
+	// Must never match: unrelated identifiers and NULL identifiers.
+	unrelated := testdb.Observation(t, tx, a.ID, "login", &otherDevice, &otherLocal)
+	missing := testdb.Observation(t, tx, b.ID, "login", nil, nil)
+
+	cases := []struct {
+		name            string
+		devices, locals []uuid.UUID
+		want            []uuid.UUID
+	}{
+		{"devices and locals (OR)", []uuid.UUID{device1, device2}, []uuid.UUID{local1, local2},
+			[]uuid.UUID{byDevice1.ID, byDevice2.ID, byLocal1.ID, byLocal2.ID}},
+		{"devices only", []uuid.UUID{device1, device2}, nil, []uuid.UUID{byDevice1.ID, byDevice2.ID}},
+		{"locals only", nil, []uuid.UUID{local2}, []uuid.UUID{byLocal2.ID}},
+		{"nil UUIDs are ignored", []uuid.UUID{uuid.Nil, device1}, []uuid.UUID{uuid.Nil}, []uuid.UUID{byDevice1.ID}},
+		{"no match", []uuid.UUID{uuid.New()}, []uuid.UUID{uuid.New()}, nil},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			observations, err := GetObservationsByIdentifiers(tx, tc.devices, tc.locals)
+			if err != nil {
+				t.Fatal(err)
+			}
+			got := ids(observations)
+			if len(got) != len(tc.want) {
+				t.Fatalf("got %d observations want %d: %+v", len(got), len(tc.want), observations)
+			}
+			for _, id := range tc.want {
+				if !got[id] {
+					t.Fatalf("missing observation %s", id)
+				}
+			}
+			if got[unrelated.ID] || got[missing.ID] {
+				t.Fatal("unrelated or NULL observation matched")
+			}
+		})
+	}
+}
+
+// Only nil or no identifiers: no query is run (a nil tx would panic).
+func TestGetObservationsByIdentifiersNil(t *testing.T) {
+	observations, err := GetObservationsByIdentifiers(nil, []uuid.UUID{uuid.Nil}, nil)
+	if err != nil || observations == nil || len(observations) != 0 {
+		t.Fatalf("got %#v err=%v, want empty slice", observations, err)
+	}
+}
