@@ -1,0 +1,20 @@
+?   	argus_be	[no test files]
+ok  	argus_be/cmd/backfill-email-features	18.354s
+?   	argus_be/src/config	[no test files]
+?   	argus_be/src/database	[no test files]
+ok  	argus_be/src/database/DAO/account	2.234s
+ok  	argus_be/src/database/DAO/email	8.839s
+ok  	argus_be/src/database/DAO/observation	5.665s
+ok  	argus_be/src/database/DAO/promotion	2.625s
+ok  	argus_be/src/database/DAO/redemption	5.789s
+?   	argus_be/src/database/models	[no test files]
+?   	argus_be/src/database/testdb	[no test files]
+ok  	argus_be/src/detection	0.482s
+?   	argus_be/src/logger	[no test files]
+?   	argus_be/src/server/handler	[no test files]
+ok  	argus_be/src/server/handler/auth	4.733s
+ok  	argus_be/src/server/handler/browser	1.179s
+?   	argus_be/src/server/handler/service	[no test files]
+ok  	argus_be/src/server/middleware	1.478s
+ok  	argus_be/src/server/route	66.718s
+ok  	argus_be/src/signals/email	1.568s

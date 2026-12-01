@@ -4,6 +4,7 @@ import (
 	"argus_be/src/config"
 	"argus_be/src/database"
 	accountDAO "argus_be/src/database/DAO/account"
+	emailDAO "argus_be/src/database/DAO/email"
 	observationDAO "argus_be/src/database/DAO/observation"
 	promotionDAO "argus_be/src/database/DAO/promotion"
 	redemptionDAO "argus_be/src/database/DAO/redemption"
@@ -11,10 +12,12 @@ import (
 	"argus_be/src/detection"
 	"argus_be/src/server/handler/browser"
 	"argus_be/src/server/middleware"
+	"argus_be/src/signals/email"
 	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"log"
 	"strings"
 	"time"
 
@@ -56,6 +59,42 @@ type DetectionDetails struct {
 	RiskScore               int                    `json:"riskScore"`
 	Reasons                 []detection.Reason     `json:"reasons"`
 	PotentialLinkedAccounts []LinkedAccountDetails `json:"potentialLinkedAccounts"`
+	Exploration             ExplorationDetails     `json:"exploration"`
+	Email                   EmailDetails           `json:"email"`
+}
+
+// ExplorationDetails is the cost and completeness of the graph exploration.
+type ExplorationDetails struct {
+	detection.Exploration
+	ElapsedMs float64 `json:"elapsedMs"`
+}
+
+// EmailDetails describes the current account's email (including the
+// account-level disposable flag) and the email candidate retrieval.
+// Features is nil when the account has no stored email features.
+type EmailDetails struct {
+	Features  *email.Features `json:"features"`
+	Retrieval EmailRetrieval  `json:"retrieval"`
+}
+
+// EmailRetrieval is the outcome and cost of the email candidate retrieval.
+// Candidates were compared; only Linked of them reached the correlation
+// threshold. Truncated means weaker candidates beyond the limit were skipped.
+type EmailRetrieval struct {
+	FeaturesMissing bool    `json:"featuresMissing"`
+	Candidates      int     `json:"candidates"`
+	Linked          int     `json:"linked"`
+	Truncated       bool    `json:"truncated"`
+	Limit           int     `json:"limit"`
+	ElapsedMs       float64 `json:"elapsedMs"`
+}
+
+// assessment is the detection result of an attempt with the cost of its
+// graph exploration and email retrieval.
+type assessment struct {
+	result      detection.Result
+	exploration ExplorationDetails
+	email       EmailDetails
 }
 
 // LinkedAccountDetails adds the email to a linked account, for display.
@@ -99,12 +138,12 @@ func Redeem(c *fiber.Ctx) error {
 	var redemption *models.Redemption
 	var details *DetectionDetails
 	err = database.DB.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
-		var result detection.Result
-		redemption, result, err = redeem(tx, code, observation)
+		var outcome assessment
+		redemption, outcome, err = redeem(tx, code, observation)
 		if err != nil || !config.ExposeDetection {
 			return err
 		}
-		details, err = newDetectionDetails(tx, result)
+		details, err = newDetectionDetails(tx, outcome)
 		return err
 	})
 
@@ -177,63 +216,175 @@ func newRedeemObservation(c *fiber.Ctx, address *AddressData) (*models.Observati
 // the stored redemption with its assessment.
 // Locking the promotion row serializes concurrent attempts on the same
 // promotion, so every check below sees the previously committed redemptions.
-func redeem(tx *gorm.DB, code string, observation *models.Observation) (*models.Redemption, detection.Result, error) {
+func redeem(tx *gorm.DB, code string, observation *models.Observation) (*models.Redemption, assessment, error) {
 	// Retrieve and lock the promotion (SELECT ... FOR UPDATE).
 	promotion, err := promotionDAO.GetPromotionByCode(tx.Clauses(clause.Locking{Strength: "UPDATE"}), code)
 	if errors.Is(err, gorm.ErrRecordNotFound) {
-		return nil, detection.Result{}, errInvalidPromotion
+		return nil, assessment{}, errInvalidPromotion
 	}
 	if err != nil {
-		return nil, detection.Result{}, err
+		return nil, assessment{}, err
 	}
 	if promotion.Active == nil || !*promotion.Active {
-		return nil, detection.Result{}, errInvalidPromotion
+		return nil, assessment{}, errInvalidPromotion
 	}
 
 	// Assess the attempt with the detection engine.
-	result, err := assess(tx, promotion.ID, observation)
+	outcome, err := assess(tx, promotion.ID, observation)
 	if err != nil {
-		return nil, detection.Result{}, err
+		return nil, assessment{}, err
 	}
 
 	// Persist the observation and the redemption with its assessment.
 	if err := observationDAO.CreateObservation(tx, observation); err != nil {
-		return nil, detection.Result{}, err
+		return nil, assessment{}, err
 	}
 
-	redemption, err := newRedemption(promotion.ID, observation, result)
+	redemption, err := newRedemption(promotion.ID, observation, outcome.result)
 	if err != nil {
-		return nil, detection.Result{}, err
+		return nil, assessment{}, err
 	}
 
-	return redemption, result, redemptionDAO.CreateRedemption(tx, redemption)
+	return redemption, outcome, redemptionDAO.CreateRedemption(tx, redemption)
 }
 
 // assess retrieves the historical data needed by the detection engine and
-// runs account correlation followed by the risk assessment.
-func assess(tx *gorm.DB, promotionID uuid.UUID, observation *models.Observation) (detection.Result, error) {
+// runs account correlation (email: candidate retrieval and pairwise
+// comparison; then the account graph, whose edges are browser identifiers and
+// exact canonical emails), merges both, then runs the risk assessment with the
+// linked accounts' previous redemption statuses. Weaker email links are never
+// graph edges.
+func assess(tx *gorm.DB, promotionID uuid.UUID, observation *models.Observation) (assessment, error) {
+	currentEmail, err := currentEmailFeatures(tx, observation.AccountID)
+	if err != nil {
+		return assessment{}, err
+	}
+
+	emailLinked, emailDetails, err := findEmailLinkedAccounts(tx, observation.AccountID, currentEmail)
+	if err != nil {
+		return assessment{}, err
+	}
+	logEmailRetrieval(observation.AccountID, emailDetails.Retrieval)
+
 	history, err := observationDAO.GetMatchingObservations(tx, *observation)
 	if err != nil {
-		return detection.Result{}, err
+		return assessment{}, err
 	}
-	linked := detection.FindLinkedAccounts(*observation, history)
+
+	seed := detection.EmailSeed{Linked: emailLinked}
+	if currentEmail != nil {
+		seed.CanonicalEmail = currentEmail.CanonicalEmail
+	}
+	start := time.Now()
+	linked, exploration, err := detection.ExploreLinkedAccounts(*observation, history, seed, graphLookup(tx))
+	if err != nil {
+		return assessment{}, err
+	}
+	details := ExplorationDetails{exploration, float64(time.Since(start).Microseconds()) / 1000}
+	logExploration(observation.AccountID, details)
+	linked = detection.MergeLinkedAccounts(linked, emailLinked)
 
 	alreadyRedeemed, err := redemptionDAO.HasApprovedRedemption(tx, observation.AccountID, promotionID)
 	if err != nil {
-		return detection.Result{}, err
+		return assessment{}, err
 	}
 
-	redemptions, err := redemptionDAO.GetApprovedRedemptionsByAccounts(tx, detection.LinkedAccountIDs(linked), promotionID)
+	redemptions, err := redemptionDAO.GetRedemptionStatusesByAccounts(tx, detection.LinkedAccountIDs(linked), promotionID)
 	if err != nil {
-		return detection.Result{}, err
+		return assessment{}, err
 	}
 
-	return detection.AssessRedemption(detection.RedemptionAttempt{
+	result := detection.AssessRedemption(detection.RedemptionAttempt{
 		PromotionID:       promotionID,
 		AlreadyRedeemed:   alreadyRedeemed,
 		LinkedAccounts:    linked,
 		LinkedRedemptions: redemptions,
-	}), nil
+	})
+	return assessment{result, details, emailDetails}, nil
+}
+
+// currentEmailFeatures returns the stored email features of the account, or
+// nil when it has none (account created before the backfill).
+func currentEmailFeatures(tx *gorm.DB, accountID uuid.UUID) (*models.AccountEmailFeature, error) {
+	features, err := emailDAO.GetEmailFeaturesByAccountID(tx, accountID)
+	if errors.Is(err, gorm.ErrRecordNotFound) {
+		return nil, nil
+	}
+	return features, err
+}
+
+// findEmailLinkedAccounts retrieves the email candidates of the current
+// account and keeps those the detection engine links. Without stored
+// features, email correlation is skipped (and reported).
+func findEmailLinkedAccounts(tx *gorm.DB, accountID uuid.UUID, current *models.AccountEmailFeature) ([]detection.LinkedAccount, EmailDetails, error) {
+	retrieval := EmailRetrieval{FeaturesMissing: current == nil, Limit: detection.MaxEmailCandidates}
+	if current == nil {
+		return []detection.LinkedAccount{}, EmailDetails{Retrieval: retrieval}, nil
+	}
+
+	start := time.Now()
+	stored, truncated, err := emailDAO.GetEmailCandidates(tx, current, detection.MaxEmailCandidates)
+	if err != nil {
+		return nil, EmailDetails{}, err
+	}
+
+	candidates := make([]detection.EmailCandidate, 0, len(stored))
+	for _, c := range stored {
+		candidates = append(candidates, detection.EmailCandidate{AccountID: c.AccountID, Features: emailDAO.ToFeatures(c)})
+	}
+	features := emailDAO.ToFeatures(*current)
+	linked := detection.FindEmailLinkedAccounts(accountID, features, candidates)
+
+	retrieval.Candidates, retrieval.Linked, retrieval.Truncated = len(candidates), len(linked), truncated
+	retrieval.ElapsedMs = float64(time.Since(start).Microseconds()) / 1000
+	return linked, EmailDetails{Features: &features, Retrieval: retrieval}, nil
+}
+
+// logEmailRetrieval records the email candidate retrieval, and warns when
+// the limit truncated it: weaker candidates were then not compared.
+func logEmailRetrieval(accountID uuid.UUID, r EmailRetrieval) {
+	switch {
+	case r.FeaturesMissing:
+		log.Printf("WARNING email correlation skipped (account %s): no email features stored; run the backfill", accountID)
+	case r.Truncated:
+		log.Printf("WARNING email candidate retrieval truncated at %d weaker candidates (account %s): candidates are not exhaustive; candidates=%d linked=%d elapsed=%.1fms",
+			r.Limit, accountID, r.Candidates, r.Linked, r.ElapsedMs)
+	default:
+		log.Printf("email candidate retrieval (account %s): candidates=%d linked=%d elapsed=%.1fms",
+			accountID, r.Candidates, r.Linked, r.ElapsedMs)
+	}
+}
+
+// graphLookup lets the detection engine expand the account graph through
+// the observation and email DAOs (batch queries), inside the redemption
+// transaction.
+func graphLookup(tx *gorm.DB) detection.GraphLookup {
+	return detection.GraphLookup{
+		ObservationsByAccounts: func(accountIDs []uuid.UUID) ([]models.Observation, error) {
+			return observationDAO.GetObservationsByAccountIDs(tx, accountIDs)
+		},
+		ObservationsByIdentifiers: func(deviceCookieIDs, localStorageIDs []uuid.UUID) ([]models.Observation, error) {
+			return observationDAO.GetObservationsByIdentifiers(tx, deviceCookieIDs, localStorageIDs)
+		},
+		EmailsByAccounts: func(accountIDs []uuid.UUID) ([]models.AccountEmailFeature, error) {
+			return emailDAO.GetCanonicalEmailsByAccountIDs(tx, accountIDs)
+		},
+		AccountsByEmails: func(canonicalEmails []string) ([]models.AccountEmailFeature, error) {
+			return emailDAO.GetAccountsByCanonicalEmails(tx, canonicalEmails)
+		},
+	}
+}
+
+// logExploration records the cost of the graph exploration, and warns when
+// a limit truncated it: its linked accounts are then not exhaustive.
+func logExploration(accountID uuid.UUID, e ExplorationDetails) {
+	if e.Truncated {
+		log.Printf("WARNING graph exploration truncated by %s (account %s): linked accounts are not exhaustive; queries=%d identifiers=%d canonical_emails=%d elapsed=%.1fms",
+			e.TruncatedBy, accountID, e.Queries, e.IdentifierLookups, e.CanonicalEmailLookups, e.ElapsedMs)
+		return
+	}
+	log.Printf("graph exploration (account %s): queries=%d identifiers=%d canonical_emails=%d elapsed=%.1fms",
+		accountID, e.Queries, e.IdentifierLookups, e.CanonicalEmailLookups, e.ElapsedMs)
 }
 
 // newRedemption converts the detection result into the Redemption model,
@@ -262,7 +413,8 @@ func newRedemption(promotionID uuid.UUID, observation *models.Observation, resul
 
 // newDetectionDetails adds the linked accounts' emails to the assessment,
 // so the honeypage can show who the current account is linked to.
-func newDetectionDetails(tx *gorm.DB, result detection.Result) (*DetectionDetails, error) {
+func newDetectionDetails(tx *gorm.DB, outcome assessment) (*DetectionDetails, error) {
+	result := outcome.result
 	accounts, err := accountDAO.GetAccountsByIDs(tx, detection.LinkedAccountIDs(result.PotentialLinkedAccounts))
 	if err != nil {
 		return nil, err
@@ -282,5 +434,7 @@ func newDetectionDetails(tx *gorm.DB, result detection.Result) (*DetectionDetail
 		RiskScore:               result.RiskScore,
 		Reasons:                 result.Reasons,
 		PotentialLinkedAccounts: linked,
+		Exploration:             outcome.exploration,
+		Email:                   outcome.email,
 	}, nil
 }

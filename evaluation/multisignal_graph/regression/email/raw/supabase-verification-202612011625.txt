@@ -1,0 +1,57 @@
+== accounts of the run, with stored email features
+ accounts | with_features | disposable 
+----------+---------------+------------
+       35 |            35 |          1
+(1 row)
+
+== redemptions referencing their own redeem observation (both identifiers set)
+ redemptions | ok 
+-------------+----
+          33 | 33
+(1 row)
+
+== linked account entries by correlation type (and invariants)
+   type   | entries | with_email_evidence | score_ge_email | email_invariants_ok | path_invariants_ok | self_links 
+----------+---------+---------------------+----------------+---------------------+--------------------+------------
+ direct   |       4 |                   1 |              4 |                   0 |                  4 |          0
+ email    |      13 |                  13 |             13 |                   8 |                  0 |          0
+ indirect |       1 |                   1 |              1 |                   0 |                  1 |          0
+(3 rows)
+
+== duplicate linked accounts within one redemption (must be 0)
+ duplicates 
+------------
+          0
+(1 row)
+
+== reason codes stored by the run
+                   code                   | n  | with_email_evidence 
+------------------------------------------+----+---------------------
+ duplicate_redemption                     |  1 |                   0
+ email_linked_account_previous_redemption | 13 |                  13
+ linked_account_previous_redemption       |  1 |                   1
+(3 rows)
+
+== accounts sharing a canonical email inside the run
+         canonical_email         | accounts 
+---------------------------------+----------
+ lucabruniiyuvoieo@gmail.com     |        2
+ marco.rossizxafptyw@outlook.com |        2
+ marcodaimxcbf@gmail.com         |        2
+ marcofyeyuild@gmail.com         |        2
+ marcoptjpjurq@gmail.com         |        2
+ saracontijomeohff@gmail.com     |        2
+(6 rows)
+
+== accounts with more than one approved redemption of a promotion (whole table, must be 0)
+ violations 
+------------
+          0
+(1 row)
+
+== trigram threshold of this session (set_config is transaction-local: default expected)
+ similarity_threshold 
+----------------------
+ 
+(1 row)
+

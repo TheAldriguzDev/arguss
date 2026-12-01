@@ -1,0 +1,11 @@
+#!/bin/sh
+# psql shim for the original V1/graph CSV builders, which pass DATABASE_URL as
+# psql's first argument. Run them with DATABASE_URL set to a placeholder and
+# this directory first in PATH: the shim drops that argument and runs the
+# real psql through ../safe_psql.mjs (connection via PG* variables only,
+# redacted output). This directory is removed from PATH to avoid recursion.
+shift
+DIR=$(cd "$(dirname "$0")" && pwd)
+PATH=$(printf '%s' "$PATH" | tr ':' '\n' | grep -vx "$DIR" | paste -sd: -)
+export PATH
+exec node "$DIR/../safe_psql.mjs" "$@"

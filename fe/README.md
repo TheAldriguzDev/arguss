@@ -79,16 +79,36 @@ While a redemption is in progress every Redeem button is disabled, so double
 clicks send a single request. The result appears below the promotions:
 
 - **Banner** with the outcome: green "No suspicious activity found" (or "No
-  promotion abuse detected" when correlated accounts exist but none redeemed),
-  amber "Possible promotion abuse" (`pending_review`), red "Redemption denied".
+  promotion abuse detected" when correlated accounts exist but none has an
+  approved or pending redemption of the promotion), amber "Possible promotion
+  abuse" (`pending_review`), red "Redemption denied".
 - **Risk score** (0–100) with a bar and the review threshold (80).
-- **Correlated accounts**: email, short ID, matching signals (Device cookie /
-  Local storage) and whether the account already redeemed the promotion.
-- **Promotion abuse reasons**: reason, code, description, matched account and
-  signals.
+- **Correlated accounts**: email, short ID and a "Correlation and risk" column:
+  the correlation (Direct / Indirect · mixed-signal / Email · depth 1
+  (canonical, graph edge) / Email only (pairwise), "+ email" when both apply)
+  with its **correlation strength**, then, separately, the account's
+  **previous redemption** of this promotion ("Previously redeemed (approved)",
+  "Previous attempt pending review", "Previous attempt denied", "No previous
+  redemption") and its **risk contribution** = correlation × status weight
+  (1.0 / 0.9 / 0). The evidence column groups the families: Browser
+  identifiers, Graph or **Mixed-signal graph** path (accounts, each step's
+  signals and edge strength, the resulting indirect strength and its rule),
+  and Email signals. A note under the panel title explains that correlation
+  is not abuse, that only previous redemptions add risk, and that a pending
+  review is a previous suspicious attempt, not confirmed abuse.
+- **Email analysis**: whether the account's email uses a disposable provider,
+  its extracted features (canonical email, handle, stem, tokens, numbers,
+  token key) and how many accounts were retrieved by email and linked.
+- **Promotion abuse reasons**: reason (approved / pending review and direct /
+  indirect / mixed-signal / email family), code, description, matched account,
+  correlation path with the evidence and strength of each step, signals,
+  email evidence, correlation strength, previous redemption, status weight and
+  risk contribution. Pending-review reasons add a note that the earlier
+  attempt is weighted 0.9 as a suspicious attempt, not as confirmed abuse.
 
 The detection panels are shown only when the backend returns `detection`
-(development mode); in production the page shows the banner only. Errors use
+(development mode, synthetic demonstration accounts); in production the page
+shows the banner only. Errors use
 `errorMessage()`; a `401` asks the user to log in again. Backend strings are
 rendered with `textContent` only.
 

@@ -1,0 +1,89 @@
+== GetCanonicalEmailsByAccountIDs (account_id IN ...)
+                                                     QUERY PLAN                                                     
+--------------------------------------------------------------------------------------------------------------------
+ Sort (actual rows=2 loops=1)
+   Sort Key: account_email_features.account_id
+   Sort Method: quicksort  Memory: 25kB
+   ->  Hash Join (actual rows=2 loops=1)
+         Hash Cond: (account_email_features.account_id = (((e.value ->> 'accountId'::text))::uuid))
+         ->  Seq Scan on account_email_features (actual rows=410 loops=1)
+         ->  Hash (actual rows=2 loops=1)
+               Buckets: 1024  Batches: 1  Memory Usage: 9kB
+               ->  HashAggregate (actual rows=2 loops=1)
+                     Group Key: ((e.value ->> 'accountId'::text))::uuid
+                     Batches: 1  Memory Usage: 24kB
+                     ->  Nested Loop (actual rows=2 loops=1)
+                           ->  Index Scan using redemptions_account_id_idx on redemptions r (actual rows=1 loops=1)
+                                 Index Cond: (account_id = '502528ca-82ef-46fe-990f-f9cd09655842'::uuid)
+                           ->  Function Scan on jsonb_array_elements e (actual rows=2 loops=1)
+(15 rows)
+
+== GetAccountsByCanonicalEmails (canonical_email IN ...)
+                                                           QUERY PLAN                                                           
+--------------------------------------------------------------------------------------------------------------------------------
+ Sort (actual rows=3 loops=1)
+   Sort Key: account_email_features.account_id
+   Sort Method: quicksort  Memory: 25kB
+   ->  Hash Semi Join (actual rows=3 loops=1)
+         Hash Cond: (account_email_features.canonical_email = account_email_features_1.canonical_email)
+         ->  Seq Scan on account_email_features (actual rows=410 loops=1)
+         ->  Hash (actual rows=2 loops=1)
+               Buckets: 1024  Batches: 1  Memory Usage: 9kB
+               ->  Hash Join (actual rows=2 loops=1)
+                     Hash Cond: (account_email_features_1.account_id = (((e.value ->> 'accountId'::text))::uuid))
+                     ->  Seq Scan on account_email_features account_email_features_1 (actual rows=410 loops=1)
+                     ->  Hash (actual rows=2 loops=1)
+                           Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                           ->  HashAggregate (actual rows=2 loops=1)
+                                 Group Key: ((e.value ->> 'accountId'::text))::uuid
+                                 Batches: 1  Memory Usage: 24kB
+                                 ->  Nested Loop (actual rows=2 loops=1)
+                                       ->  Index Scan using redemptions_account_id_idx on redemptions r (actual rows=1 loops=1)
+                                             Index Cond: (account_id = '502528ca-82ef-46fe-990f-f9cd09655842'::uuid)
+                                       ->  Function Scan on jsonb_array_elements e (actual rows=2 loops=1)
+(20 rows)
+
+== GetRedemptionStatusesByAccounts (DISTINCT account_id, promotion_id, status)
+                                                        QUERY PLAN                                                        
+--------------------------------------------------------------------------------------------------------------------------
+ Unique (actual rows=2 loops=1)
+   InitPlan 1
+     ->  Seq Scan on promotions (actual rows=1 loops=1)
+           Filter: (code = 'WELCOME20'::text)
+   ->  Sort (actual rows=2 loops=1)
+         Sort Key: redemptions.account_id, redemptions.status
+         Sort Method: quicksort  Memory: 25kB
+         ->  Hash Join (actual rows=2 loops=1)
+               Hash Cond: (redemptions.account_id = (((e.value ->> 'accountId'::text))::uuid))
+               ->  Seq Scan on redemptions (actual rows=365 loops=1)
+                     Filter: (promotion_id = (InitPlan 1).col1)
+               ->  Hash (actual rows=2 loops=1)
+                     Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                     ->  HashAggregate (actual rows=2 loops=1)
+                           Group Key: ((e.value ->> 'accountId'::text))::uuid
+                           Batches: 1  Memory Usage: 24kB
+                           ->  Nested Loop (actual rows=2 loops=1)
+                                 ->  Index Scan using redemptions_account_id_idx on redemptions r (actual rows=1 loops=1)
+                                       Index Cond: (account_id = '502528ca-82ef-46fe-990f-f9cd09655842'::uuid)
+                                 ->  Function Scan on jsonb_array_elements e (actual rows=2 loops=1)
+(20 rows)
+
+== same, sequential scans disabled (shows the indexes can serve the queries)
+                                      QUERY PLAN                                       
+---------------------------------------------------------------------------------------
+ Bitmap Heap Scan on account_email_features
+   Recheck Cond: (canonical_email = ANY ('{a@example.com,b@example.com}'::text[]))
+   ->  Bitmap Index Scan on account_email_canonical_idx
+         Index Cond: (canonical_email = ANY ('{a@example.com,b@example.com}'::text[]))
+(4 rows)
+
+                                       QUERY PLAN                                        
+-----------------------------------------------------------------------------------------
+ Unique
+   ->  Sort
+         Sort Key: status
+         ->  Index Scan using redemptions_promotion_id_idx on redemptions
+               Index Cond: (promotion_id = '00000000-0000-0000-0000-000000000002'::uuid)
+               Filter: (account_id = '00000000-0000-0000-0000-000000000001'::uuid)
+(6 rows)
+

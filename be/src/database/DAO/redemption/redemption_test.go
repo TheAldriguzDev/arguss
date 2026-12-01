@@ -113,37 +113,65 @@ func TestHasApprovedRedemption(t *testing.T) {
 	}
 }
 
-func TestGetApprovedRedemptionsByAccounts(t *testing.T) {
+// statusRow is the comparable part of a status row.
+type statusRow struct {
+	account uuid.UUID
+	status  string
+}
+
+func TestGetRedemptionStatusesByAccounts(t *testing.T) {
 	tx := testdb.Begin(t)
-	a, b, c, outsider := testdb.Account(t, tx), testdb.Account(t, tx), testdb.Account(t, tx), testdb.Account(t, tx)
-	promotion, other := testdb.Promotion(t, tx, true), testdb.Promotion(t, tx, true)
+	approved, pending, denied, both, other, none, outsider :=
+		testdb.Account(t, tx), testdb.Account(t, tx), testdb.Account(t, tx), testdb.Account(t, tx),
+		testdb.Account(t, tx), testdb.Account(t, tx), testdb.Account(t, tx)
+	promotion, otherPromotion := testdb.Promotion(t, tx, true), testdb.Promotion(t, tx, true)
 
-	want := redeem(t, tx, a.ID, promotion.ID, "approved")
-	redeem(t, tx, b.ID, promotion.ID, "denied")          // wrong status
-	redeem(t, tx, c.ID, other.ID, "approved")            // wrong promotion
-	redeem(t, tx, outsider.ID, promotion.ID, "approved") // account not requested
+	redeem(t, tx, approved.ID, promotion.ID, "approved")
+	// Repeated suspicious attempts collapse into one row.
+	redeem(t, tx, pending.ID, promotion.ID, "pending_review")
+	redeem(t, tx, pending.ID, promotion.ID, "pending_review")
+	redeem(t, tx, pending.ID, promotion.ID, "pending_review")
+	redeem(t, tx, denied.ID, promotion.ID, "denied")
+	// Both statuses are returned; precedence is the engine's decision.
+	redeem(t, tx, both.ID, promotion.ID, "pending_review")
+	redeem(t, tx, both.ID, promotion.ID, "approved")
+	redeem(t, tx, other.ID, otherPromotion.ID, "approved")     // wrong promotion
+	redeem(t, tx, outsider.ID, promotion.ID, "pending_review") // account not requested
 
-	redemptions, err := GetApprovedRedemptionsByAccounts(tx, []uuid.UUID{a.ID, b.ID, c.ID}, promotion.ID)
+	requested := []uuid.UUID{approved.ID, pending.ID, denied.ID, both.ID, other.ID, none.ID}
+	rows, err := GetRedemptionStatusesByAccounts(tx, requested, promotion.ID)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(redemptions) != 1 || redemptions[0].ID != want.ID {
-		t.Fatalf("got %+v want only %s", redemptions, want.ID)
+
+	got := map[statusRow]int{}
+	for _, r := range rows {
+		if r.PromotionID != promotion.ID || r.ID != uuid.Nil {
+			t.Fatalf("unexpected row %+v", r)
+		}
+		got[statusRow{r.AccountID, r.Status}]++
+	}
+	want := map[statusRow]int{
+		{approved.ID, "approved"}: 1, {pending.ID, "pending_review"}: 1, {denied.ID, "denied"}: 1,
+		{both.ID, "pending_review"}: 1, {both.ID, "approved"}: 1,
+	}
+	if !reflect.DeepEqual(got, want) || len(rows) != len(want) {
+		t.Fatalf("got %v want %v", got, want)
 	}
 
-	// Accounts without approved redemptions return an empty slice.
-	redemptions, err = GetApprovedRedemptionsByAccounts(tx, []uuid.UUID{b.ID, uuid.New()}, promotion.ID)
-	if err != nil || redemptions == nil || len(redemptions) != 0 {
-		t.Fatalf("got %#v err=%v, want empty slice", redemptions, err)
+	// Accounts without redemptions of the promotion return an empty slice.
+	rows, err = GetRedemptionStatusesByAccounts(tx, []uuid.UUID{none.ID, other.ID}, promotion.ID)
+	if err != nil || rows == nil || len(rows) != 0 {
+		t.Fatalf("got %#v err=%v, want empty slice", rows, err)
 	}
 }
 
 // An empty account list must not query all redemptions (a nil tx would panic).
-func TestGetApprovedRedemptionsByAccountsEmptyInput(t *testing.T) {
+func TestGetRedemptionStatusesByAccountsEmptyInput(t *testing.T) {
 	for _, accountIDs := range [][]uuid.UUID{nil, {}} {
-		redemptions, err := GetApprovedRedemptionsByAccounts(nil, accountIDs, uuid.New())
-		if err != nil || redemptions == nil || len(redemptions) != 0 {
-			t.Fatalf("got %#v err=%v, want empty slice", redemptions, err)
+		rows, err := GetRedemptionStatusesByAccounts(nil, accountIDs, uuid.New())
+		if err != nil || rows == nil || len(rows) != 0 {
+			t.Fatalf("got %#v err=%v, want empty slice", rows, err)
 		}
 	}
 }

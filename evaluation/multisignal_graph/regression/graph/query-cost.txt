@@ -1,0 +1,11 @@
+matched attempts: 10; graph queries changed in 6
+attempt | queries before -> after | graph ms before -> after | latency ms before -> after
+A|B#1 | 1 -> 3 | 73 -> 193 | 1122 -> 1010
+A|C#1 | 2 -> 4 | 138 -> 288 | 1224 -> 1102
+B|C#1 | 2 -> 4 | 141 -> 259 | 1474 -> 1063
+C|B#1 | 1 -> 3 | 76 -> 192 | 1096 -> 1041
+C|C#1 | 2 -> 4 | 131 -> 336 | 1268 -> 1280
+D|C#1 | 2 -> 4 | 127 -> 270 | 1317 -> 1088
+changed (6): mean added graph queries 2.00, graph ms 115 -> 256, latency ms 1250 -> 1097
+unchanged (4): mean added graph queries 0.00, graph ms 0 -> 0, latency ms 924 -> 715
+all (10): mean added graph queries 1.20, graph ms 69 -> 154, latency ms 1120 -> 945

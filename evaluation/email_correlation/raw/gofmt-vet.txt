@@ -1,0 +1,4 @@
+$ gofmt -l .
+(no output = all files formatted)
+$ go vet ./...
+go vet: ok

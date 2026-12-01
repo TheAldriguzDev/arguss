@@ -1,0 +1,4 @@
+
+2026/11/30 21:38:53 [32m/Users/teo/Desktop/University/UIC/Lectures/BSCS/startup/argus/be/cmd/backfill-email-features/main.go:97 [33mSLOW SQL >= 200ms
+[0m[31;1m[251.095ms] [33m[rows:91][35m SELECT "id","email" FROM "accounts" WHERE id > '00000000-0000-0000-0000-000000000000' ORDER BY id LIMIT 100[0m
+processed=91 upserted=0 batches=1 failures=0 dry_run=true

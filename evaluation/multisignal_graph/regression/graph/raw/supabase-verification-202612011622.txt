@@ -1,0 +1,95 @@
+=== Observations: identifiers per account and event (shortened) ===
+ label | event_type |  cookie  |  local   
+-------+------------+----------+----------
+ A/A   | signup     | 6faea116 | d820cfaa
+ A/A   | login      | 78ce89ff | ec972cd8
+ A/B   | signup     | 6faea116 | d820cfaa
+ A/B   | redeem     | 6faea116 | d820cfaa
+ A/C   | signup     | 78ce89ff | ec972cd8
+ A/C   | redeem     | 78ce89ff | ec972cd8
+ B/A   | signup     | f2007f84 | 284812b3
+ B/A   | login      | 5cdda45a | 985bf34b
+ B/B   | signup     | f2007f84 | 284812b3
+ B/C   | signup     | 5cdda45a | 985bf34b
+ B/C   | redeem     | 5cdda45a | 985bf34b
+ C/A   | signup     | d91aaac1 | c4ea5f83
+ C/A   | login      | 20f5e2c3 | 59cf466f
+ C/A   | redeem     | 20f5e2c3 | 59cf466f
+ C/B   | signup     | d91aaac1 | c4ea5f83
+ C/B   | redeem     | d91aaac1 | c4ea5f83
+ C/C   | signup     | 20f5e2c3 | 59cf466f
+ C/C   | redeem     | 20f5e2c3 | 59cf466f
+ D/A   | signup     | 5bc9cc93 | 4f4128b1
+ D/A   | login      | 3a167cfc | 121fedd9
+ D/B   | signup     | 5f6211c7 | a96b119c
+ D/B   | login      | 5bc9cc93 | 4f4128b1
+ D/C   | signup     | 3a167cfc | 121fedd9
+ D/C   | redeem     | 3a167cfc | 121fedd9
+ D/E   | signup     | 5f6211c7 | a96b119c
+ D/E   | redeem     | 5f6211c7 | a96b119c
+ E/A   | signup     | 5f71a02c | 18744725
+ E/A   | redeem     | 5f71a02c | 18744725
+ E/B   | signup     | cbe270a5 | 2a2803f8
+ E/B   | redeem     | cbe270a5 | 2a2803f8
+(30 rows)
+
+=== Redemptions: status, score, linked accounts (type, depth, path) and reason codes ===
+ label |     status     | risk_score |                               linked                               |                                          reasons                                          
+-------+----------------+------------+--------------------------------------------------------------------+-------------------------------------------------------------------------------------------
+ A/B   | approved       |          0 | A/A direct d1 path A/B > A/A                                       | -
+ A/C   | approved       |         50 | A/A direct d1 path A/C > A/A; A/B indirect d2 path A/C > A/A > A/B | indirectly_linked_account_previous_redemption A/B
+ B/C   | approved       |          0 | B/A direct d1 path B/C > B/A; B/B indirect d2 path B/C > B/A > B/B | -
+ C/A   | approved       |          0 | -                                                                  | -
+ C/B   | approved       |          0 | C/A direct d1 path C/B > C/A                                       | -
+ C/C   | pending_review |        100 | C/A direct d1 path C/C > C/A; C/B indirect d2 path C/C > C/A > C/B | linked_account_previous_redemption C/A; indirectly_linked_account_previous_redemption C/B
+ D/C   | approved       |          0 | D/A direct d1 path D/C > D/A; D/B indirect d2 path D/C > D/A > D/B | -
+ D/E   | approved       |          0 | -                                                                  | -
+ E/A   | approved       |          0 | -                                                                  | -
+ E/B   | approved       |          0 | -                                                                  | -
+(10 rows)
+
+=== Integrity: every redemption references its own redeem observation of the same account ===
+ redemptions | own_redeem_observation | both_ids_present 
+-------------+------------------------+------------------
+          10 |                     10 |               10
+(1 row)
+
+=== Indirect entries never claim signals shared with the current account; direct ones always do ===
+   type   | entries | without_signals | with_path_evidence | path_length_ok 
+----------+---------+-----------------+--------------------+----------------
+ direct   |       6 |               0 |                  0 |              6
+ indirect |       4 |               4 |                  4 |              4
+(2 rows)
+
+=== No duplicate or self links ===
+ label | entries | distinct_accounts | self_links 
+-------+---------+-------------------+------------
+ A/B   |       1 |                 1 |          0
+ A/C   |       2 |                 2 |          0
+ B/C   |       2 |                 2 |          0
+ C/B   |       1 |                 1 |          0
+ C/C   |       2 |                 2 |          0
+ D/C   |       2 |                 2 |          0
+(6 rows)
+
+=== At most one approved redemption per account and promotion (whole table) ===
+ account_id | promotion_id | count 
+------------+--------------+-------
+(0 rows)
+
+=== Distinct reason codes stored in this run ===
+                     code                      
+-----------------------------------------------
+ indirectly_linked_account_previous_redemption
+ linked_account_previous_redemption
+(2 rows)
+
+=== Raw JSONB of the attempts with an indirect link ===
+ label |     status     | risk_score |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        reasons                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        potential_linked_accounts                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        
+-------+----------------+------------+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ A/C   | approved       |         50 | [{"code": "indirectly_linked_account_previous_redemption", "path": ["86ee7dcb-3064-463a-a1af-1f1563d1eafb", "f236eece-afd7-4732-8cb3-489bcceacbaf", "0909c179-343b-4c42-9dda-1046c9d0a0b8"], "depth": 2, "score": 50, "pathScore": 50, "description": "An indirectly linked account has already redeemed this promotion.", "pathEvidence": [{"score": 100, "toAccountId": "f236eece-afd7-4732-8cb3-489bcceacbaf", "fromAccountId": "86ee7dcb-3064-463a-a1af-1f1563d1eafb", "matchingSignals": ["device_cookie_id", "local_storage_id"]}, {"score": 100, "toAccountId": "0909c179-343b-4c42-9dda-1046c9d0a0b8", "fromAccountId": "f236eece-afd7-4732-8cb3-489bcceacbaf", "matchingSignals": ["device_cookie_id", "local_storage_id"]}], "statusWeight": 1, "matchedAccountId": "0909c179-343b-4c42-9dda-1046c9d0a0b8", "riskContribution": 50, "previousRedemptionStatus": "approved"}]                                                                                                                                                                                                                                                                                                                                                                | [{"path": ["86ee7dcb-3064-463a-a1af-1f1563d1eafb", "f236eece-afd7-4732-8cb3-489bcceacbaf"], "depth": 1, "accountId": "f236eece-afd7-4732-8cb3-489bcceacbaf", "statusWeight": 0, "correlationType": "direct", "matchingSignals": ["device_cookie_id", "local_storage_id"], "correlationScore": 100, "riskContribution": 0, "previousRedemptionStatus": "none"}, {"path": ["86ee7dcb-3064-463a-a1af-1f1563d1eafb", "f236eece-afd7-4732-8cb3-489bcceacbaf", "0909c179-343b-4c42-9dda-1046c9d0a0b8"], "depth": 2, "accountId": "0909c179-343b-4c42-9dda-1046c9d0a0b8", "pathScore": 50, "pathEvidence": [{"score": 100, "toAccountId": "f236eece-afd7-4732-8cb3-489bcceacbaf", "fromAccountId": "86ee7dcb-3064-463a-a1af-1f1563d1eafb", "matchingSignals": ["device_cookie_id", "local_storage_id"]}, {"score": 100, "toAccountId": "0909c179-343b-4c42-9dda-1046c9d0a0b8", "fromAccountId": "f236eece-afd7-4732-8cb3-489bcceacbaf", "matchingSignals": ["device_cookie_id", "local_storage_id"]}], "statusWeight": 1, "correlationType": "indirect", "matchingSignals": [], "correlationScore": 50, "riskContribution": 50, "previousRedemptionStatus": "approved"}]
+ B/C   | approved       |          0 | []                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | [{"path": ["cd7e6a6b-6564-4f13-bd75-5adb91faefe3", "88319f34-26a4-4339-9514-338c7a6dc5eb"], "depth": 1, "accountId": "88319f34-26a4-4339-9514-338c7a6dc5eb", "statusWeight": 0, "correlationType": "direct", "matchingSignals": ["device_cookie_id", "local_storage_id"], "correlationScore": 100, "riskContribution": 0, "previousRedemptionStatus": "none"}, {"path": ["cd7e6a6b-6564-4f13-bd75-5adb91faefe3", "88319f34-26a4-4339-9514-338c7a6dc5eb", "a2cb6040-10a9-4c3f-b8e0-8aa3bfaa2ff0"], "depth": 2, "accountId": "a2cb6040-10a9-4c3f-b8e0-8aa3bfaa2ff0", "pathScore": 50, "pathEvidence": [{"score": 100, "toAccountId": "88319f34-26a4-4339-9514-338c7a6dc5eb", "fromAccountId": "cd7e6a6b-6564-4f13-bd75-5adb91faefe3", "matchingSignals": ["device_cookie_id", "local_storage_id"]}, {"score": 100, "toAccountId": "a2cb6040-10a9-4c3f-b8e0-8aa3bfaa2ff0", "fromAccountId": "88319f34-26a4-4339-9514-338c7a6dc5eb", "matchingSignals": ["device_cookie_id", "local_storage_id"]}], "statusWeight": 0, "correlationType": "indirect", "matchingSignals": [], "correlationScore": 50, "riskContribution": 0, "previousRedemptionStatus": "none"}]
+ C/C   | pending_review |        100 | [{"code": "linked_account_previous_redemption", "score": 100, "description": "A potentially linked account has already redeemed this promotion.", "statusWeight": 1, "matchingSignals": ["device_cookie_id", "local_storage_id"], "matchedAccountId": "444c8228-4ae6-4204-b7af-417d2c3db5fe", "riskContribution": 100, "previousRedemptionStatus": "approved"}, {"code": "indirectly_linked_account_previous_redemption", "path": ["b044a19c-9985-45d5-a076-f505ea918d96", "444c8228-4ae6-4204-b7af-417d2c3db5fe", "5719583b-df3b-4003-9901-8a33d5f02b20"], "depth": 2, "score": 50, "pathScore": 50, "description": "An indirectly linked account has already redeemed this promotion.", "pathEvidence": [{"score": 100, "toAccountId": "444c8228-4ae6-4204-b7af-417d2c3db5fe", "fromAccountId": "b044a19c-9985-45d5-a076-f505ea918d96", "matchingSignals": ["device_cookie_id", "local_storage_id"]}, {"score": 100, "toAccountId": "5719583b-df3b-4003-9901-8a33d5f02b20", "fromAccountId": "444c8228-4ae6-4204-b7af-417d2c3db5fe", "matchingSignals": ["device_cookie_id", "local_storage_id"]}], "statusWeight": 1, "matchedAccountId": "5719583b-df3b-4003-9901-8a33d5f02b20", "riskContribution": 50, "previousRedemptionStatus": "approved"}] | [{"path": ["b044a19c-9985-45d5-a076-f505ea918d96", "444c8228-4ae6-4204-b7af-417d2c3db5fe"], "depth": 1, "accountId": "444c8228-4ae6-4204-b7af-417d2c3db5fe", "statusWeight": 1, "correlationType": "direct", "matchingSignals": ["device_cookie_id", "local_storage_id"], "correlationScore": 100, "riskContribution": 100, "previousRedemptionStatus": "approved"}, {"path": ["b044a19c-9985-45d5-a076-f505ea918d96", "444c8228-4ae6-4204-b7af-417d2c3db5fe", "5719583b-df3b-4003-9901-8a33d5f02b20"], "depth": 2, "accountId": "5719583b-df3b-4003-9901-8a33d5f02b20", "pathScore": 50, "pathEvidence": [{"score": 100, "toAccountId": "444c8228-4ae6-4204-b7af-417d2c3db5fe", "fromAccountId": "b044a19c-9985-45d5-a076-f505ea918d96", "matchingSignals": ["device_cookie_id", "local_storage_id"]}, {"score": 100, "toAccountId": "5719583b-df3b-4003-9901-8a33d5f02b20", "fromAccountId": "444c8228-4ae6-4204-b7af-417d2c3db5fe", "matchingSignals": ["device_cookie_id", "local_storage_id"]}], "statusWeight": 1, "correlationType": "indirect", "matchingSignals": [], "correlationScore": 50, "riskContribution": 50, "previousRedemptionStatus": "approved"}]
+ D/C   | approved       |          0 | []                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | [{"path": ["582cd384-f70b-4efd-9152-1282f11a888f", "5502c50d-2335-41e2-9b0b-b6d3f244a335"], "depth": 1, "accountId": "5502c50d-2335-41e2-9b0b-b6d3f244a335", "statusWeight": 0, "correlationType": "direct", "matchingSignals": ["device_cookie_id", "local_storage_id"], "correlationScore": 100, "riskContribution": 0, "previousRedemptionStatus": "none"}, {"path": ["582cd384-f70b-4efd-9152-1282f11a888f", "5502c50d-2335-41e2-9b0b-b6d3f244a335", "3d756dbe-7f22-4967-9cf6-6d52e2f1df8a"], "depth": 2, "accountId": "3d756dbe-7f22-4967-9cf6-6d52e2f1df8a", "pathScore": 50, "pathEvidence": [{"score": 100, "toAccountId": "5502c50d-2335-41e2-9b0b-b6d3f244a335", "fromAccountId": "582cd384-f70b-4efd-9152-1282f11a888f", "matchingSignals": ["device_cookie_id", "local_storage_id"]}, {"score": 100, "toAccountId": "3d756dbe-7f22-4967-9cf6-6d52e2f1df8a", "fromAccountId": "5502c50d-2335-41e2-9b0b-b6d3f244a335", "matchingSignals": ["device_cookie_id", "local_storage_id"]}], "statusWeight": 0, "correlationType": "indirect", "matchingSignals": [], "correlationScore": 50, "riskContribution": 0, "previousRedemptionStatus": "none"}]
+(4 rows)
+

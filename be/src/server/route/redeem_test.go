@@ -309,13 +309,97 @@ func TestRedeemPersistsAssessment(t *testing.T) {
 				}
 				return
 			}
-			wantLinked := []detection.LinkedAccount{{AccountID: a.ID, MatchingSignals: tc.wantSignals}}
+			wantLinked := []detection.LinkedAccount{{AccountID: a.ID, CorrelationType: detection.CorrelationDirect,
+				Depth: 1, MatchingSignals: tc.wantSignals, Path: []uuid.UUID{b.ID, a.ID}, CorrelationScore: tc.wantScore,
+				PreviousRedemptionStatus: detection.StatusApproved, StatusWeight: 1, RiskContribution: tc.wantScore}}
 			if !equalJSON(t, linked, wantLinked) {
 				t.Fatalf("linked %s", r.PotentialLinkedAccounts)
 			}
 			if len(reasons) != 1 || reasons[0].Code != detection.ReasonLinkedAccountPreviousRedemption ||
 				reasons[0].MatchedAccountID == nil || *reasons[0].MatchedAccountID != a.ID || !equalJSON(t, reasons[0].MatchingSignals, tc.wantSignals) {
 				t.Fatalf("reasons %s", r.Reasons)
+			}
+		})
+	}
+}
+
+// Account A used two browsers: B redeemed from the first, C redeems from the
+// second. C is linked to A directly and to B indirectly, through A.
+func TestRedeemIndirectCorrelation(t *testing.T) {
+	app := newApp(t)
+	device1, local1, device2, local2 := uuid.New(), uuid.New(), uuid.New(), uuid.New()
+	both := []detection.Signal{detection.SignalDeviceCookieID, detection.SignalLocalStorageID}
+
+	cases := []struct {
+		name        string
+		aRedeems    bool
+		wantScore   int
+		wantStatus  string
+		wantReasons []string
+	}{
+		{"indirect account redeemed", false, detection.IndirectLinkScore, "approved",
+			[]string{detection.ReasonIndirectLinkedAccountRedemption}},
+		{"direct and indirect accounts redeemed", true, 100, "pending_review",
+			[]string{detection.ReasonLinkedAccountPreviousRedemption, detection.ReasonIndirectLinkedAccountRedemption}},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			useTransaction(t)
+			db := database.DB
+			promotion := testdb.Promotion(t, db, true)
+			a, b, c := testdb.Account(t, db), testdb.Account(t, db), testdb.Account(t, db)
+
+			// Browser 1: A and B sign up, B redeems.
+			testdb.Observation(t, db, a.ID, "signup", &device1, &local1)
+			testdb.Observation(t, db, b.ID, "signup", &device1, &local1)
+			if res := redeemCode(t, app, newClient(t, b.ID, device1, local1), promotion.Code); res.Status != "approved" {
+				t.Fatalf("B: %+v", res)
+			}
+			// Browser 2: A logs in (and may redeem), C signs up and redeems.
+			testdb.Observation(t, db, a.ID, "login", &device2, &local2)
+			if tc.aRedeems {
+				if res := redeemCode(t, app, newClient(t, a.ID, device2, local2), promotion.Code); res.Status != "approved" {
+					t.Fatalf("A: %+v", res)
+				}
+			}
+			testdb.Observation(t, db, c.ID, "signup", &device2, &local2)
+			res := redeemCode(t, app, newClient(t, c.ID, device2, local2), promotion.Code)
+
+			r := storedRedemptions(t, db, c.ID)[0]
+			if res.Status != tc.wantStatus || r.Status != tc.wantStatus || r.RiskScore != tc.wantScore {
+				t.Fatalf("response %+v, stored score=%d status=%s", res, r.RiskScore, r.Status)
+			}
+			reasons, linked := decodeAssessment(t, r)
+			aStatus, aWeight, aContribution, aSignals := detection.StatusNone, 0.0, 0, both
+			if tc.aRedeems {
+				// A's redemption came from the same IP as C's (all test requests do).
+				aStatus, aWeight, aContribution = detection.StatusApproved, 1, 100
+				aSignals = []detection.Signal{detection.SignalDeviceCookieID, detection.SignalLocalStorageID, detection.SignalIPAddress}
+			}
+			wantLinked := []detection.LinkedAccount{
+				{AccountID: a.ID, CorrelationType: detection.CorrelationDirect, Depth: 1, MatchingSignals: aSignals, Path: []uuid.UUID{c.ID, a.ID},
+					CorrelationScore: 100, PreviousRedemptionStatus: aStatus, StatusWeight: aWeight, RiskContribution: aContribution},
+				{AccountID: b.ID, CorrelationType: detection.CorrelationIndirect, Depth: 2, MatchingSignals: []detection.Signal{},
+					Path: []uuid.UUID{c.ID, a.ID, b.ID}, PathEvidence: []detection.PathStep{
+						{FromAccountID: c.ID, ToAccountID: a.ID, MatchingSignals: aSignals, Score: 100},
+						{FromAccountID: a.ID, ToAccountID: b.ID, MatchingSignals: both, Score: 100},
+					}, PathScore: detection.IndirectLinkScore, CorrelationScore: detection.IndirectLinkScore,
+					PreviousRedemptionStatus: detection.StatusApproved, StatusWeight: 1, RiskContribution: detection.IndirectLinkScore},
+			}
+			if !equalJSON(t, linked, wantLinked) {
+				t.Fatalf("linked %s", r.PotentialLinkedAccounts)
+			}
+			if len(reasons) != len(tc.wantReasons) {
+				t.Fatalf("reasons %s", r.Reasons)
+			}
+			for i, code := range tc.wantReasons {
+				if reasons[i].Code != code {
+					t.Fatalf("reasons %s", r.Reasons)
+				}
+			}
+			last := reasons[len(reasons)-1]
+			if *last.MatchedAccountID != b.ID || last.Depth != 2 || !equalJSON(t, last.Path, []uuid.UUID{c.ID, a.ID, b.ID}) || last.MatchingSignals != nil {
+				t.Fatalf("indirect reason %s", r.Reasons)
 			}
 		})
 	}

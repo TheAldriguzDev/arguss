@@ -1,0 +1,4 @@
+$ gofmt -l .
+(no output = formatted)
+$ go vet ./...
+(no issues)

@@ -1,0 +1,6 @@
+        suite         | redemptions | linked_entries | entries_with_email_evidence | email_only_entries | redemptions_with_email_reasons 
+----------------------+-------------+----------------+-----------------------------+--------------------+--------------------------------
+ graph (202612010353) |          10 |             10 |                           0 |                  0 |                              0
+ v1 (202612010352)    |          12 |              5 |                           0 |                  0 |                              0
+(2 rows)
+

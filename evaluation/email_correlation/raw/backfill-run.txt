@@ -1,0 +1,21 @@
+## run 1
+
+processed=91 upserted=91 batches=1 failures=0 dry_run=false
+ rows |           content_md5            |         last_update          
+------+----------------------------------+------------------------------
+   91 | bf178bba2a5e293e7fec36c5fea1a3aa | 2026-12-01 03:39:02.77186+00
+(1 row)
+
+## run 2 (idempotency)
+
+processed=91 upserted=91 batches=1 failures=0 dry_run=false
+ rows |           content_md5            |          last_update          
+------+----------------------------------+-------------------------------
+   91 | bf178bba2a5e293e7fec36c5fea1a3aa | 2026-12-01 03:39:05.371679+00
+(1 row)
+
+ accounts | without_features | disposable | null_handle | null_token_key | shared_canonical | legacy_canonical_set 
+----------+------------------+------------+-------------+----------------+------------------+----------------------
+       91 |                0 |          0 |           0 |              0 |                1 |                    0
+(1 row)
+

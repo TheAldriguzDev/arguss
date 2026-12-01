@@ -234,6 +234,11 @@ tr:last-child td { border-bottom: none; }
 .badge.bad { color: var(--bad); background: var(--bad-bg); }
 .badge.warn { color: var(--warn); background: var(--warn-bg); }
 
+.correlation { white-space: nowrap; }
+.path { display: grid; gap: 6px; }
+.path-line { overflow-wrap: anywhere; }
+.path-step { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 0.85rem; }
+
 .empty { margin: 0; color: var(--muted); }
 .empty.ok { color: var(--ok); }
 
@@ -247,4 +252,19 @@ tr:last-child td { border-bottom: none; }
 .reason dd { margin: 0; }
 
 .note { margin-top: 16px; }
+/* Evidence families and email analysis */
+.evidence { display: grid; gap: 4px; }
+.family { color: var(--muted); font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
+.strength { display: block; margin-top: 4px; font-weight: 600; white-space: nowrap; }
+.strength.ok { color: var(--ok); }
+.strength.warn { color: var(--warn); }
+.strength.bad { color: var(--bad); }
+.previous { margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--border); }
+.previous .muted { font-size: 0.85rem; }
+.email-panel { margin-bottom: 16px; }
+.facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 16px; margin: 12px 0 0; font-size: 0.9rem; }
+@media (max-width: 520px) { .facts { grid-template-columns: minmax(0, 1fr); } }
+.facts dt { color: var(--muted); }
+.facts dd { margin: 0; overflow-wrap: anywhere; }
+.mono-value { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.85rem; }
 [hidden] { display: none !important; }

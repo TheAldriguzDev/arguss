@@ -1,0 +1,598 @@
+{
+  "A": {
+    "run": "202611302253",
+    "browser": "Chrome/158.0.8127.37",
+    "viewport": {
+      "width": 1280,
+      "height": 900,
+      "deviceScaleFactor": 2
+    },
+    "startedAt": "2026-11-30T22:53:57.212Z",
+    "deleted": {
+      "deviceCookie": false,
+      "localStorage": false
+    },
+    "ids": {
+      "A": {
+        "device": "895b9408-d323-4098-ba38-9dce08151adf",
+        "deviceHttpOnly": true,
+        "local": "fea2e10a-2f78-4249-8df4-fcd49f2b68aa"
+      }
+    },
+    "redeem": {
+      "A#1": {
+        "ui": {
+          "bannerKind": "ok",
+          "bannerTitle": "No suspicious activity found",
+          "bannerText": "Promotion successfully redeemed.",
+          "detectionShown": true,
+          "riskScore": 0,
+          "riskLevel": "Low risk: below the review threshold (80).",
+          "linkedEmpty": "No correlated accounts found.",
+          "linked": [],
+          "reasonsEmpty": "No promotion abuse detected.",
+          "reasons": [],
+          "screenshot": {
+            "file": "screenshots/A-A-1.png",
+            "resultHeight": 529,
+            "clipped": false
+          }
+        },
+        "requests": 1,
+        "response": {
+          "status": 201,
+          "body": "{\"redemptionId\":\"223b2f78-0f83-4715-bb5d-f1be7c707b4e\",\"code\":\"WELCOME20\",\"status\":\"approved\",\"detection\":{\"riskScore\":0,\"reasons\":[],\"potentialLinkedAccounts\":[],\"exploration\":{\"queries\":0,\"identifierLookups\":0,\"truncated\":false,\"elapsedMs\":0.004}}}"
+        }
+      }
+    },
+    "ok": true
+  },
+  "B": {
+    "run": "202611302253",
+    "browser": "Chrome/158.0.8127.37",
+    "viewport": {
+      "width": 1280,
+      "height": 900,
+      "deviceScaleFactor": 2
+    },
+    "startedAt": "2026-11-30T22:53:59.916Z",
+    "deleted": {
+      "deviceCookie": false,
+      "localStorage": false
+    },
+    "ids": {
+      "A": {
+        "device": "bdbb82ca-ecc9-4b31-b393-89facd4bdd3b",
+        "deviceHttpOnly": true,
+        "local": "55a7fd9f-654f-483a-af63-fc9fa3df060a"
+      },
+      "B": {
+        "device": "bdbb82ca-ecc9-4b31-b393-89facd4bdd3b",
+        "deviceHttpOnly": true,
+        "local": "55a7fd9f-654f-483a-af63-fc9fa3df060a"
+      },
+      "C": {
+        "device": "bdbb82ca-ecc9-4b31-b393-89facd4bdd3b",
+        "deviceHttpOnly": true,
+        "local": "55a7fd9f-654f-483a-af63-fc9fa3df060a"
+      }
+    },
+    "redeem": {
+      "C#1": {
+        "ui": {
+          "bannerKind": "ok",
+          "bannerTitle": "No promotion abuse detected",
+          "bannerText": "Promotion successfully redeemed. Correlated accounts were found, but none of them has redeemed this promotion.",
+          "detectionShown": true,
+          "riskScore": 0,
+          "riskLevel": "Low risk: below the review threshold (80).",
+          "linkedEmpty": null,
+          "linked": [
+            {
+              "email": "e2e-b-b-202611302253@argus.test",
+              "id": "4150ea4c-5335-4dcc-ad9f-55a650e2fff2",
+              "signals": [
+                "Device cookie",
+                "Local storage"
+              ],
+              "promotion": "Not redeemed"
+            },
+            {
+              "email": "e2e-b-a-202611302253@argus.test",
+              "id": "8dd1b7bf-61c1-417f-9cc5-abb7db50b182",
+              "signals": [
+                "Device cookie",
+                "Local storage"
+              ],
+              "promotion": "Not redeemed"
+            }
+          ],
+          "reasonsEmpty": "No promotion abuse detected.",
+          "reasons": [],
+          "screenshot": {
+            "file": "screenshots/B-C-1.png",
+            "resultHeight": 699,
+            "clipped": false
+          }
+        },
+        "requests": 1,
+        "response": {
+          "status": 201,
+          "body": "{\"redemptionId\":\"e59fc55b-2a6b-4e5e-acaa-67a50a95bb1b\",\"code\":\"WELCOME20\",\"status\":\"approved\",\"detection\":{\"riskScore\":0,\"reasons\":[],\"potentialLinkedAccounts\":[{\"accountId\":\"4150ea4c-5335-4dcc-ad9f-55a650e2fff2\",\"correlationType\":\"direct\",\"depth\":1,\"matchingSignals\":[\"device_cookie_id\",\"local_storage_id\"],\"path\":[\"7aadb2e2-d4d9-47d9-81ac-a72c25d9bc76\",\"4150ea4c-5335-4dcc-ad9f-55a650e2fff2\"],\"email\":\"e2e-b-b-202611302253@argus.test\"},{\"accountId\":\"8dd1b7bf-61c1-417f-9cc5-abb7db50b182\",\"correlationType\":\"direct\",\"depth\":1,\"matchingSignals\":[\"device_cookie_id\",\"local_storage_id\"],\"path\":[\"7aadb2e2-d4d9-47d9-81ac-a72c25d9bc76\",\"8dd1b7bf-61c1-417f-9cc5-abb7db50b182\"],\"email\":\"e2e-b-a-202611302253@argus.test\"}],\"exploration\":{\"queries\":1,\"identifierLookups\":0,\"truncated\":false,\"elapsedMs\":132.547}}}"
+        }
+      }
+    },
+    "ok": true
+  },
+  "C": {
+    "run": "202611302253",
+    "browser": "Chrome/158.0.8127.37",
+    "viewport": {
+      "width": 1280,
+      "height": 900,
+      "deviceScaleFactor": 2
+    },
+    "startedAt": "2026-11-30T22:54:04.604Z",
+    "deleted": {
+      "deviceCookie": false,
+      "localStorage": false
+    },
+    "ids": {
+      "A": {
+        "device": "de4b4677-0b4a-4b8f-ae39-3d9209088e2b",
+        "deviceHttpOnly": true,
+        "local": "d87e4624-c9a4-4251-abe8-669ba8f1c561"
+      },
+      "B": {
+        "device": "de4b4677-0b4a-4b8f-ae39-3d9209088e2b",
+        "deviceHttpOnly": true,
+        "local": "d87e4624-c9a4-4251-abe8-669ba8f1c561"
+      }
+    },
+    "redeem": {
+      "A#1": {
+        "ui": {
+          "bannerKind": "ok",
+          "bannerTitle": "No suspicious activity found",
+          "bannerText": "Promotion successfully redeemed.",
+          "detectionShown": true,
+          "riskScore": 0,
+          "riskLevel": "Low risk: below the review threshold (80).",
+          "linkedEmpty": "No correlated accounts found.",
+          "linked": [],
+          "reasonsEmpty": "No promotion abuse detected.",
+          "reasons": [],
+          "screenshot": {
+            "file": "screenshots/C-A-1.png",
+            "resultHeight": 529,
+            "clipped": false
+          }
+        },
+        "requests": 1,
+        "response": {
+          "status": 201,
+          "body": "{\"redemptionId\":\"ddb5a846-34ad-4544-9e04-3a3ec9fac9ab\",\"code\":\"WELCOME20\",\"status\":\"approved\",\"detection\":{\"riskScore\":0,\"reasons\":[],\"potentialLinkedAccounts\":[],\"exploration\":{\"queries\":0,\"identifierLookups\":0,\"truncated\":false,\"elapsedMs\":0.008}}}"
+        }
+      },
+      "B#1": {
+        "ui": {
+          "bannerKind": "warn",
+          "bannerTitle": "Possible promotion abuse",
+          "bannerText": "Your redemption is pending review.",
+          "detectionShown": true,
+          "riskScore": 100,
+          "riskLevel": "High risk: at or above the review threshold (80).",
+          "linkedEmpty": null,
+          "linked": [
+            {
+              "email": "e2e-c-a-202611302253@argus.test",
+              "id": "8af70e83-8c2f-49e6-b19f-95b861123fec",
+              "signals": [
+                "Device cookie",
+                "Local storage"
+              ],
+              "promotion": "Already redeemed"
+            }
+          ],
+          "reasonsEmpty": null,
+          "reasons": [
+            {
+              "label": "Linked account already redeemed",
+              "code": "linked_account_previous_redemption",
+              "description": "A potentially linked account has already redeemed this promotion.",
+              "matched": {
+                "email": "e2e-c-a-202611302253@argus.test",
+                "id": "8af70e83-8c2f-49e6-b19f-95b861123fec"
+              },
+              "signals": [
+                "Device cookie",
+                "Local storage"
+              ]
+            }
+          ],
+          "screenshot": {
+            "file": "screenshots/C-B-1.png",
+            "resultHeight": 734,
+            "clipped": false
+          }
+        },
+        "requests": 1,
+        "response": {
+          "status": 201,
+          "body": "{\"redemptionId\":\"92b89c9d-ae6c-49dd-a7a6-f9589245ef95\",\"code\":\"WELCOME20\",\"status\":\"pending_review\",\"detection\":{\"riskScore\":100,\"reasons\":[{\"code\":\"linked_account_previous_redemption\",\"description\":\"A potentially linked account has already redeemed this promotion.\",\"matchedAccountId\":\"8af70e83-8c2f-49e6-b19f-95b861123fec\",\"matchingSignals\":[\"device_cookie_id\",\"local_storage_id\"]}],\"potentialLinkedAccounts\":[{\"accountId\":\"8af70e83-8c2f-49e6-b19f-95b861123fec\",\"correlationType\":\"direct\",\"depth\":1,\"matchingSignals\":[\"device_cookie_id\",\"local_storage_id\"],\"path\":[\"e22607d9-e23d-4b3d-8772-9961dcdb5918\",\"8af70e83-8c2f-49e6-b19f-95b861123fec\"],\"email\":\"e2e-c-a-202611302253@argus.test\"}],\"exploration\":{\"queries\":1,\"identifierLookups\":0,\"truncated\":false,\"elapsedMs\":61.628}}}"
+        }
+      }
+    },
+    "ok": true
+  },
+  "D": {
+    "run": "202611302253",
+    "browser": "Chrome/158.0.8127.37",
+    "viewport": {
+      "width": 1280,
+      "height": 900,
+      "deviceScaleFactor": 2
+    },
+    "startedAt": "2026-11-30T22:54:09.919Z",
+    "deleted": {
+      "deviceCookie": true,
+      "localStorage": false
+    },
+    "ids": {
+      "A": {
+        "device": "e087df87-28ab-44fe-8744-a7fca41e2bd9",
+        "deviceHttpOnly": true,
+        "local": "0955d1ce-ce0f-4302-b155-eb63e80dc217"
+      },
+      "B": {
+        "device": "ac607977-39a3-48b1-94ac-c1ebf1bdb544",
+        "deviceHttpOnly": true,
+        "local": "0955d1ce-ce0f-4302-b155-eb63e80dc217"
+      }
+    },
+    "redeem": {
+      "A#1": {
+        "ui": {
+          "bannerKind": "ok",
+          "bannerTitle": "No suspicious activity found",
+          "bannerText": "Promotion successfully redeemed.",
+          "detectionShown": true,
+          "riskScore": 0,
+          "riskLevel": "Low risk: below the review threshold (80).",
+          "linkedEmpty": "No correlated accounts found.",
+          "linked": [],
+          "reasonsEmpty": "No promotion abuse detected.",
+          "reasons": [],
+          "screenshot": {
+            "file": "screenshots/D-A-1.png",
+            "resultHeight": 529,
+            "clipped": false
+          }
+        },
+        "requests": 1,
+        "response": {
+          "status": 201,
+          "body": "{\"redemptionId\":\"b289bc4f-a383-4a4a-948c-7837a48f8f8d\",\"code\":\"WELCOME20\",\"status\":\"approved\",\"detection\":{\"riskScore\":0,\"reasons\":[],\"potentialLinkedAccounts\":[],\"exploration\":{\"queries\":0,\"identifierLookups\":0,\"truncated\":false,\"elapsedMs\":0.042}}}"
+        }
+      },
+      "B#1": {
+        "ui": {
+          "bannerKind": "warn",
+          "bannerTitle": "Possible promotion abuse",
+          "bannerText": "Your redemption is pending review.",
+          "detectionShown": true,
+          "riskScore": 80,
+          "riskLevel": "High risk: at or above the review threshold (80).",
+          "linkedEmpty": null,
+          "linked": [
+            {
+              "email": "e2e-d-a-202611302253@argus.test",
+              "id": "403063ad-fd00-40bf-93b5-9aa9104f24ce",
+              "signals": [
+                "Local storage"
+              ],
+              "promotion": "Already redeemed"
+            }
+          ],
+          "reasonsEmpty": null,
+          "reasons": [
+            {
+              "label": "Linked account already redeemed",
+              "code": "linked_account_previous_redemption",
+              "description": "A potentially linked account has already redeemed this promotion.",
+              "matched": {
+                "email": "e2e-d-a-202611302253@argus.test",
+                "id": "403063ad-fd00-40bf-93b5-9aa9104f24ce"
+              },
+              "signals": [
+                "Local storage"
+              ]
+            }
+          ],
+          "screenshot": {
+            "file": "screenshots/D-B-1.png",
+            "resultHeight": 734,
+            "clipped": false
+          }
+        },
+        "requests": 1,
+        "response": {
+          "status": 201,
+          "body": "{\"redemptionId\":\"c7a5b2cb-c6dd-4cc2-83f7-bc28a3f0c4d7\",\"code\":\"WELCOME20\",\"status\":\"pending_review\",\"detection\":{\"riskScore\":80,\"reasons\":[{\"code\":\"linked_account_previous_redemption\",\"description\":\"A potentially linked account has already redeemed this promotion.\",\"matchedAccountId\":\"403063ad-fd00-40bf-93b5-9aa9104f24ce\",\"matchingSignals\":[\"local_storage_id\"]}],\"potentialLinkedAccounts\":[{\"accountId\":\"403063ad-fd00-40bf-93b5-9aa9104f24ce\",\"correlationType\":\"direct\",\"depth\":1,\"matchingSignals\":[\"local_storage_id\"],\"path\":[\"c154e4ef-8ed2-4339-947b-f323718f63de\",\"403063ad-fd00-40bf-93b5-9aa9104f24ce\"],\"email\":\"e2e-d-a-202611302253@argus.test\"}],\"exploration\":{\"queries\":2,\"identifierLookups\":1,\"truncated\":false,\"elapsedMs\":184.008}}}"
+        }
+      }
+    },
+    "afterDeletion": {
+      "device": null,
+      "deviceHttpOnly": null,
+      "local": "0955d1ce-ce0f-4302-b155-eb63e80dc217"
+    },
+    "ok": true
+  },
+  "E": {
+    "run": "202611302253",
+    "browser": "Chrome/158.0.8127.37",
+    "viewport": {
+      "width": 1280,
+      "height": 900,
+      "deviceScaleFactor": 2
+    },
+    "startedAt": "2026-11-30T22:54:15.266Z",
+    "deleted": {
+      "deviceCookie": false,
+      "localStorage": true
+    },
+    "ids": {
+      "A": {
+        "device": "a2c1ed40-234c-4975-b0fe-0ebe9fc55fd7",
+        "deviceHttpOnly": true,
+        "local": "0a47e2be-e8db-494f-9f54-36fd2b419b23"
+      },
+      "B": {
+        "device": "a2c1ed40-234c-4975-b0fe-0ebe9fc55fd7",
+        "deviceHttpOnly": true,
+        "local": "c9791a94-1a92-4c6d-85e9-b3f86c56da5b"
+      }
+    },
+    "redeem": {
+      "A#1": {
+        "ui": {
+          "bannerKind": "ok",
+          "bannerTitle": "No suspicious activity found",
+          "bannerText": "Promotion successfully redeemed.",
+          "detectionShown": true,
+          "riskScore": 0,
+          "riskLevel": "Low risk: below the review threshold (80).",
+          "linkedEmpty": "No correlated accounts found.",
+          "linked": [],
+          "reasonsEmpty": "No promotion abuse detected.",
+          "reasons": [],
+          "screenshot": {
+            "file": "screenshots/E-A-1.png",
+            "resultHeight": 529,
+            "clipped": false
+          }
+        },
+        "requests": 1,
+        "response": {
+          "status": 201,
+          "body": "{\"redemptionId\":\"8c94674e-153f-4078-87df-b7f9b3fd3bb4\",\"code\":\"WELCOME20\",\"status\":\"approved\",\"detection\":{\"riskScore\":0,\"reasons\":[],\"potentialLinkedAccounts\":[],\"exploration\":{\"queries\":0,\"identifierLookups\":0,\"truncated\":false,\"elapsedMs\":0.006}}}"
+        }
+      },
+      "B#1": {
+        "ui": {
+          "bannerKind": "warn",
+          "bannerTitle": "Possible promotion abuse",
+          "bannerText": "Your redemption is pending review.",
+          "detectionShown": true,
+          "riskScore": 80,
+          "riskLevel": "High risk: at or above the review threshold (80).",
+          "linkedEmpty": null,
+          "linked": [
+            {
+              "email": "e2e-e-a-202611302253@argus.test",
+              "id": "3fc14fa1-38bd-497d-98f8-8add6ffd67c4",
+              "signals": [
+                "Device cookie"
+              ],
+              "promotion": "Already redeemed"
+            }
+          ],
+          "reasonsEmpty": null,
+          "reasons": [
+            {
+              "label": "Linked account already redeemed",
+              "code": "linked_account_previous_redemption",
+              "description": "A potentially linked account has already redeemed this promotion.",
+              "matched": {
+                "email": "e2e-e-a-202611302253@argus.test",
+                "id": "3fc14fa1-38bd-497d-98f8-8add6ffd67c4"
+              },
+              "signals": [
+                "Device cookie"
+              ]
+            }
+          ],
+          "screenshot": {
+            "file": "screenshots/E-B-1.png",
+            "resultHeight": 734,
+            "clipped": false
+          }
+        },
+        "requests": 1,
+        "response": {
+          "status": 201,
+          "body": "{\"redemptionId\":\"2ecbf414-8b64-409a-80a2-306b7d0ef6c8\",\"code\":\"WELCOME20\",\"status\":\"pending_review\",\"detection\":{\"riskScore\":80,\"reasons\":[{\"code\":\"linked_account_previous_redemption\",\"description\":\"A potentially linked account has already redeemed this promotion.\",\"matchedAccountId\":\"3fc14fa1-38bd-497d-98f8-8add6ffd67c4\",\"matchingSignals\":[\"device_cookie_id\"]}],\"potentialLinkedAccounts\":[{\"accountId\":\"3fc14fa1-38bd-497d-98f8-8add6ffd67c4\",\"correlationType\":\"direct\",\"depth\":1,\"matchingSignals\":[\"device_cookie_id\"],\"path\":[\"b6c20fea-280e-4587-8580-55ea035b51a3\",\"3fc14fa1-38bd-497d-98f8-8add6ffd67c4\"],\"email\":\"e2e-e-a-202611302253@argus.test\"}],\"exploration\":{\"queries\":2,\"identifierLookups\":1,\"truncated\":false,\"elapsedMs\":194.541}}}"
+        }
+      }
+    },
+    "afterDeletion": {
+      "device": "a2c1ed40-234c-4975-b0fe-0ebe9fc55fd7",
+      "deviceHttpOnly": true,
+      "local": null
+    },
+    "ok": true
+  },
+  "F": {
+    "run": "202611302253",
+    "browser": "Chrome/158.0.8127.37",
+    "viewport": {
+      "width": 1280,
+      "height": 900,
+      "deviceScaleFactor": 2
+    },
+    "startedAt": "2026-11-30T22:54:20.388Z",
+    "deleted": {
+      "deviceCookie": true,
+      "localStorage": true
+    },
+    "ids": {
+      "A": {
+        "device": "0c88daf7-fedc-4a08-aceb-14db8884ca98",
+        "deviceHttpOnly": true,
+        "local": "c1010153-3396-444e-b969-c85a19679b78"
+      },
+      "B": {
+        "device": "471394e9-7b7d-487f-a580-46dadb286a9a",
+        "deviceHttpOnly": true,
+        "local": "6b7b2b6f-b4e6-4910-9b2d-23aa0eeb9235"
+      }
+    },
+    "redeem": {
+      "A#1": {
+        "ui": {
+          "bannerKind": "ok",
+          "bannerTitle": "No suspicious activity found",
+          "bannerText": "Promotion successfully redeemed.",
+          "detectionShown": true,
+          "riskScore": 0,
+          "riskLevel": "Low risk: below the review threshold (80).",
+          "linkedEmpty": "No correlated accounts found.",
+          "linked": [],
+          "reasonsEmpty": "No promotion abuse detected.",
+          "reasons": [],
+          "screenshot": {
+            "file": "screenshots/F-A-1.png",
+            "resultHeight": 529,
+            "clipped": false
+          }
+        },
+        "requests": 1,
+        "response": {
+          "status": 201,
+          "body": "{\"redemptionId\":\"8545ea15-56fd-44cc-90e6-8971d1c7493f\",\"code\":\"WELCOME20\",\"status\":\"approved\",\"detection\":{\"riskScore\":0,\"reasons\":[],\"potentialLinkedAccounts\":[],\"exploration\":{\"queries\":0,\"identifierLookups\":0,\"truncated\":false,\"elapsedMs\":0.004}}}"
+        }
+      },
+      "B#1": {
+        "ui": {
+          "bannerKind": "ok",
+          "bannerTitle": "No suspicious activity found",
+          "bannerText": "Promotion successfully redeemed.",
+          "detectionShown": true,
+          "riskScore": 0,
+          "riskLevel": "Low risk: below the review threshold (80).",
+          "linkedEmpty": "No correlated accounts found.",
+          "linked": [],
+          "reasonsEmpty": "No promotion abuse detected.",
+          "reasons": [],
+          "screenshot": {
+            "file": "screenshots/F-B-1.png",
+            "resultHeight": 529,
+            "clipped": false
+          }
+        },
+        "requests": 1,
+        "response": {
+          "status": 201,
+          "body": "{\"redemptionId\":\"6ea89a56-2951-4fbd-b66d-f668c48a1876\",\"code\":\"WELCOME20\",\"status\":\"approved\",\"detection\":{\"riskScore\":0,\"reasons\":[],\"potentialLinkedAccounts\":[],\"exploration\":{\"queries\":0,\"identifierLookups\":0,\"truncated\":false,\"elapsedMs\":0.016}}}"
+        }
+      }
+    },
+    "afterDeletion": {
+      "device": null,
+      "deviceHttpOnly": null,
+      "local": null
+    },
+    "ok": true
+  },
+  "G": {
+    "run": "202611302253",
+    "browser": "Chrome/158.0.8127.37",
+    "viewport": {
+      "width": 1280,
+      "height": 900,
+      "deviceScaleFactor": 2
+    },
+    "startedAt": "2026-11-30T22:54:25.532Z",
+    "deleted": {
+      "deviceCookie": false,
+      "localStorage": false
+    },
+    "ids": {
+      "A": {
+        "device": "0afe2977-73bb-4f23-a44f-ff2c1150fae4",
+        "deviceHttpOnly": true,
+        "local": "5044b4bb-5fce-4d16-94b7-0f3d6b9b0382"
+      }
+    },
+    "redeem": {
+      "A#1": {
+        "ui": {
+          "bannerKind": "ok",
+          "bannerTitle": "No suspicious activity found",
+          "bannerText": "Promotion successfully redeemed.",
+          "detectionShown": true,
+          "riskScore": 0,
+          "riskLevel": "Low risk: below the review threshold (80).",
+          "linkedEmpty": "No correlated accounts found.",
+          "linked": [],
+          "reasonsEmpty": "No promotion abuse detected.",
+          "reasons": [],
+          "screenshot": {
+            "file": "screenshots/G-A-1.png",
+            "resultHeight": 529,
+            "clipped": false
+          }
+        },
+        "requests": 1,
+        "response": {
+          "status": 201,
+          "body": "{\"redemptionId\":\"9d91f68e-9f0a-4e1f-9ad6-1d72dd13d94c\",\"code\":\"WELCOME20\",\"status\":\"approved\",\"detection\":{\"riskScore\":0,\"reasons\":[],\"potentialLinkedAccounts\":[],\"exploration\":{\"queries\":0,\"identifierLookups\":0,\"truncated\":false,\"elapsedMs\":0.004}}}"
+        }
+      },
+      "A#2": {
+        "ui": {
+          "bannerKind": "bad",
+          "bannerTitle": "Redemption denied",
+          "bannerText": "Promotion redemption denied.",
+          "detectionShown": true,
+          "riskScore": 0,
+          "riskLevel": "Low risk: below the review threshold (80). The redemption was denied by the one-per-account rule, which does not depend on the score.",
+          "linkedEmpty": "No correlated accounts found.",
+          "linked": [],
+          "reasonsEmpty": null,
+          "reasons": [
+            {
+              "label": "Duplicate redemption",
+              "code": "duplicate_redemption",
+              "description": "This account has already redeemed this promotion.",
+              "matched": null,
+              "signals": []
+            }
+          ],
+          "screenshot": {
+            "file": "screenshots/G-A-2.png",
+            "resultHeight": 653,
+            "clipped": false
+          }
+        },
+        "requests": 1,
+        "response": {
+          "status": 201,
+          "body": "{\"redemptionId\":\"92d688af-3bdc-40a5-8c2a-f42996edbd6f\",\"code\":\"WELCOME20\",\"status\":\"denied\",\"detection\":{\"riskScore\":0,\"reasons\":[{\"code\":\"duplicate_redemption\",\"description\":\"This account has already redeemed this promotion.\"}],\"potentialLinkedAccounts\":[],\"exploration\":{\"queries\":0,\"identifierLookups\":0,\"truncated\":false,\"elapsedMs\":0.004}}}"
+        }
+      }
+    },
+    "ok": true
+  }
+}

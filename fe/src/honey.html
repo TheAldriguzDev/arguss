@@ -61,10 +61,17 @@
 
           <article class="panel">
             <h3>Correlated accounts</h3>
-            <p class="muted">Accounts sharing a signal with this one.</p>
+            <p class="muted">Accounts sharing a browser, device, network or address signal or the exact canonical email with this one (depth 1), reached through one of those accounts (indirect, depth 2), or with a similar email address (pairwise email evidence, never expanded).</p>
+            <p class="muted note">Correlation strength measures how likely two accounts are related; it is not abuse. An account adds risk only through a previous redemption of this promotion: risk contribution = correlation × status weight (approved 1.0, pending review 0.9, denied or none 0). A pending review is a previous suspicious attempt, not confirmed abuse. The risk score is the highest single contribution, never a sum.</p>
             <div id="linked"></div>
           </article>
         </div>
+
+        <article class="panel email-panel">
+          <h3>Email analysis</h3>
+          <p class="muted">Features of this account's email used to find accounts with matching or similar addresses.</p>
+          <div id="email"></div>
+        </article>
 
         <article class="panel">
           <h3>Promotion abuse reasons</h3>
