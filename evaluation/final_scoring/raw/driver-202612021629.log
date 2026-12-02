@@ -1,0 +1,17 @@
+A: pending_review 100 OK
+Aiso: pending_review 98 OK
+B: approved 67 OK
+C: pending_review 95 OK
+D: pending_review 90 OK
+E: pending_review 90 OK
+Fa: approved 75 OK
+Fb: approved 67 OK
+Fc: pending_review 99 OK
+Fd: pending_review 100 OK
+G1: pending_review 95 OK
+G3: pending_review 100 OK
+G10: pending_review 100 OK
+H1: approved 0 OK
+H2: approved 45 OK
+H3: approved 40 OK
+run 202612021629: 16 cases, 16 met every expectation -> /private/tmp/claude-501/s/382277948156/scratchpad/fs/run/results-202612021629.json

@@ -168,3 +168,101 @@ complete after normalization. Direct retrieval is tiered (identifiers 500,
 fingerprint 100, address 100 rows, newest first) and graph batch queries
 return at most 1000 rows; reaching a limit is reported. Details in
 `be/README.md`; evaluation in `evaluation/integration_validation/`.
+
+## Version 6 - Final scoring function (`weighted-logistic-v1`)
+Replaces the additive signal weights (Version 5), the max(browser, email)
+fusion and the fixed indirect score of 50. Candidate retrieval, graph
+traversal, eligibility rules and the decision policy are unchanged. All
+parameters are named constants in `model.go` (pairwise model) and
+`scoring.go` (edges, paths, multiplicity); they are chosen by hand, not
+trained, and the scores are heuristic correlation strengths, not calibrated
+probabilities.
+
+**1. Family features** (`familyFeatures`, each in [0, 1]); dependent signals
+are combined inside their family first:
+
+| Family | Feature |
+|---|---|
+| Persistent identifiers | none 0, cookie **or** local storage 0.75, both 1 |
+| Device fingerprint | none 0, device hash only 0.4, visitor ID only 0.8, both 1 (version and validation rules unchanged) |
+| Email | strongest email evidence / 95 (canonical 1, handle 0.68, stem + numbers 0.63, tokens 0.53, stem 0.47, fuzzy 0.32-0.53); never summed |
+| Network | 0.5 per signal (IP, identical User-Agent + Accept-Language) |
+| Shipping address | 1 when the normalized addresses match |
+
+**2. Pairwise correlation** (`correlate`):
+
+```text
+z = bias + sum(weight[k] * feature[k])      bias = -3
+direct = 100 * sigmoid(z)                   sigmoid(z) = 1 / (1 + e^-z)
+weights: persistent 6.5, email 6.0, device 3.5, address 2.6, network 0.4
+```
+
+If no family other than network is present, the direct score is 0 (not the
+sigmoid baseline of 4.7). All weights are positive, so more evidence never
+lowers the score; the output is bounded by 100.
+
+| Evidence | z | Score |
+|---|---:|---:|
+| Both persistent IDs | 3.50 | 97.07 |
+| One persistent ID | 1.875 | 86.70 |
+| Canonical email | 3.00 | 95.26 |
+| Email handle / stem + numbers / tokens / stem | 1.11 / 0.79 / 0.16 / -0.16 | 75.1 / 68.8 / 53.9 / 46.1 |
+| Fuzzy email | -1.11 to 0.16 | 24.9-53.9 |
+| Visitor ID + hash / visitor only / hash only | 0.5 / -0.2 / -1.6 | 62.2 / 45.0 / 16.8 |
+| Fingerprint + headers (fresh profile, same machine) | 0.70 | 66.8 |
+| Fingerprint + IP + headers | 0.90 | 71.1 |
+| Address / address + IP + headers | -0.4 / 0.0 | 40.1 / 50.0 |
+| Email handle + headers | 1.305 | 78.7 |
+| Email handle + fingerprint + headers | 4.805 | 99.2 |
+| Address + fingerprint + headers (household on a shared computer) | 3.30 | 96.4 |
+| Same browser (both IDs, fingerprint, headers) | 7.20 | 99.93 |
+| IP and/or headers only | - | 0 (never linked) |
+
+**3. Graph paths** (`edgeScore`, `pathScore`). Edge = strongest traversable
+evidence: both persistent IDs 100, canonical email 95, one persistent ID 80
+(fingerprint, network, address and weaker email never strengthen an edge).
+Every indirect path, browser-only or mixed:
+
+```text
+pathScore = 0.9^(depth - 1) * min(edge scores)
+cookie + local -> cookie + local    0.9 * min(100, 100) = 90
+canonical email -> cookie + local   0.9 * min(95, 100)  = 85.5
+canonical email -> one identifier   0.9 * min(95, 80)   = 72
+```
+
+An indirect account's correlation is max(direct pairwise score, path score),
+never their sum (`CorrelationBreakdown.Selected` names the kept one).
+
+**4. Risk.** `riskContribution = correlation * statusWeight` (approved 1.0,
+pending_review 0.9, denied or none 0; same promotion only; approved takes
+precedence; each account once). Then (`scoreRisk`):
+
+```text
+baseRisk          = strongest contribution
+effectiveCount    = sum(contribution / 100) over the OTHER accounts whose
+                    correlation >= 80 (MultiplicityMinCorrelation)
+multiplicityBonus = min(15, 5 * log2(1 + effectiveCount))
+finalRisk         = min(100, baseRisk + multiplicityBonus)
+```
+
+Example: probe with Gmail aliases of n accounts (first approved, the others
+pending review): n = 1 → 95.26; n = 3 → 95.26 + 7.20 → 100; n = 10 → 95.26 +
+15 (cap) → 100. Clusters linked only by fingerprint, address or network stay
+below 80 and never add a bonus. Decision unchanged: duplicate approval by the
+same account → denied; final risk ≥ 80 → pending_review; otherwise approved.
+
+**Explanation.** Each linked account carries `correlation` (policy, family
+features, weights, contributions, bias, z, direct, indirect, selected,
+score); the result carries `scoring` (policy, base risk and account,
+qualifying accounts, effective count, alpha, max bonus, threshold, bonus,
+final risk). Both are stored in the existing JSONB columns
+(`potential_linked_accounts`; the `multiple_linked_accounts_previous_redemption`
+reason carries `scoring` when a bonus applies). No schema change.
+
+**Known limitations.** Weights are hand-picked (no labelled data); the graph
+keeps one path per account at its shortest depth, so an account already linked
+directly (e.g. by a weak fingerprint) is never re-scored through a stronger
+indirect path; same-machine fresh profiles share one fingerprint (66.8, below
+review); households sharing a computer and an address reach review (96.4).
+Evaluation: `evaluation/final_scoring/`.
+

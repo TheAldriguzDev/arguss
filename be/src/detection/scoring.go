@@ -9,28 +9,12 @@ import (
 
 // Heuristic correlation scores (0-100), not calibrated probabilities. A
 // linked account adds promotion abuse risk only through a previous redemption
-// of the same promotion (see the status weights below).
-
-// weights is the correlation added by each signal shared with a linked
-// account. Either persistent identifier alone reaches the review threshold;
-// fingerprint, address and network signals must corroborate each other.
-var weights = map[Signal]int{
-	SignalDeviceCookieID:  80,
-	SignalLocalStorageID:  80,
-	SignalFingerprintID:   50,
-	SignalDeviceHash:      30,
-	SignalShippingAddress: 40,
-	SignalIPAddress:       15,
-	SignalHTTPHeaders:     10,
-}
+// of the same promotion (see the status weights below). Pairwise evidence is
+// scored by the weighted model in model.go.
 
 const (
 	// Upper bound of every score.
 	MaxScore = 100
-	// The account is only reached through other linked accounts by browser
-	// identifiers. Weaker evidence than any direct match, whatever the signals
-	// along its path. Paths with a canonical email edge use pathScore instead.
-	IndirectLinkScore = 50
 	// Scores from this value on are sent to manual review.
 	ReviewThreshold = 80
 )
@@ -69,10 +53,20 @@ const (
 	noEmailExplanation        = "No email evidence."
 )
 
-// Hop penalty of an indirect path with at least one canonical email edge:
-// weakest link times MixedPathHopPenalty per hop beyond the first, i.e.
-// 0.9 * min(edge scores) at depth 2. A heuristic, not a calibrated probability.
-const MixedPathHopPenalty = 0.9
+// Graph edge scores: only persistent identifiers and exact canonical emails
+// are traversable edges. Fingerprint, network, address and weaker email
+// evidence never strengthen an edge. An edge supported by several signals
+// keeps the strongest score, never a sum.
+const (
+	BothIdentifiersEdgeScore  = 100
+	SingleIdentifierEdgeScore = 80
+	CanonicalEmailEdgeScore   = CanonicalEmailScore
+)
+
+// Hop penalty of an indirect path: pathScore = PathHopPenalty^(depth-1) *
+// min(edge scores), i.e. 0.9 * weakest edge at depth 2. A heuristic, not a
+// calibrated probability.
+const PathHopPenalty = 0.9
 
 // Redemption statuses, matching the redemptions_status_check constraint, and
 // StatusNone for a linked account without previous redemption.
@@ -90,6 +84,25 @@ const (
 const (
 	ApprovedStatusWeight      = 1.0
 	PendingReviewStatusWeight = 0.9
+)
+
+// Account multiplicity: several distinct correlated accounts with a relevant
+// previous redemption raise the risk above the strongest one, with
+// diminishing returns:
+//
+//	effectiveCount    = sum(riskContribution / 100) over the other qualifying accounts
+//	multiplicityBonus = min(MaxMultiplicityBonus, MultiplicityAlpha * log2(1 + effectiveCount))
+//	finalRisk         = min(100, baseRisk + multiplicityBonus)
+//
+// An account qualifies only with an approved or pending_review redemption of
+// the promotion and a correlation of at least MultiplicityMinCorrelation: the
+// same strength that sends an attempt to review on its own. Clusters linked
+// only by fingerprint, address or network evidence stay below it (at most
+// 71 for visitor ID + device hash + IP + headers), so they never add a bonus.
+const (
+	MultiplicityAlpha          = 5.0
+	MaxMultiplicityBonus       = 15.0
+	MultiplicityMinCorrelation = ReviewThreshold
 )
 
 // statusWeight returns the weight of a previous redemption status.
@@ -117,65 +130,45 @@ func statusRank(status string) int {
 	return 0
 }
 
-// correlationScore returns the correlation score of a linked account, in
-// full precision: the maximum of its graph and email scores, never a sum.
-func correlationScore(account LinkedAccount) float64 {
-	return max(graphScore(account), float64(emailEvidenceScore(account)))
-}
-
-// graphScore is the score of the account's graph evidence: for direct
-// accounts, the weighted sum of the signals they share; for indirect
-// ones, the path score. Email accounts have no browser evidence (their
-// canonical email edge is scored as email evidence).
-func graphScore(account LinkedAccount) float64 {
-	switch account.CorrelationType {
-	case CorrelationIndirect:
-		if len(account.PathEvidence) == 0 {
-			return IndirectLinkScore
-		}
-		return pathScore(account.PathEvidence)
-	case CorrelationEmail:
-		return 0
-	}
-	return float64(weightedScore(account.MatchingSignals))
-}
-
-// weightedScore is the sum of the weights of the signals, capped at
-// MaxScore. Email signals have no weight: they are scored as email evidence.
-func weightedScore(signals []Signal) int {
-	score := 0
-	for _, signal := range signals {
-		score += weights[signal]
-	}
-	return min(score, MaxScore)
-}
-
 // edgeScore is the correlation strength of a graph edge: its strongest
-// family (browser identifiers or exact canonical email), never a sum.
+// traversable evidence (both identifiers 100, canonical email 95, one
+// identifier 80), 0 when it has none. Same rule at every hop.
 func edgeScore(signals []Signal) int {
-	score := weightedScore(signals)
+	score := 0
+	switch countIdentifiers(signals) {
+	case 2:
+		score = BothIdentifiersEdgeScore
+	case 1:
+		score = SingleIdentifierEdgeScore
+	}
 	if slices.Contains(signals, SignalCanonicalEmail) {
-		score = max(score, CanonicalEmailScore)
+		score = max(score, CanonicalEmailEdgeScore)
 	}
 	return score
 }
 
-// pathScore is the indirect correlation score of a path. Browser-only paths
-// keep the fixed IndirectLinkScore. Paths with a canonical email edge use the
-// conservative weakest link with a hop penalty:
-// MixedPathHopPenalty^(hops-1) * min(edge scores).
+// countIdentifiers counts the persistent identifiers among the signals.
+func countIdentifiers(signals []Signal) int {
+	count := 0
+	for _, signal := range signals {
+		if signal == SignalDeviceCookieID || signal == SignalLocalStorageID {
+			count++
+		}
+	}
+	return count
+}
+
+// pathScore is the indirect correlation score of a path, the same for every
+// edge type: PathHopPenalty^(hops-1) * min(edge scores). 0 without steps.
 func pathScore(steps []PathStep) float64 {
 	if len(steps) == 0 {
 		return 0
-	}
-	if !isMixedPath(steps) {
-		return IndirectLinkScore
 	}
 	weakest := steps[0].Score
 	for _, step := range steps[1:] {
 		weakest = min(weakest, step.Score)
 	}
-	return math.Pow(MixedPathHopPenalty, float64(len(steps)-1)) * float64(weakest)
+	return math.Pow(PathHopPenalty, float64(len(steps)-1)) * float64(weakest)
 }
 
 // isMixedPath reports whether a path has a canonical email edge.

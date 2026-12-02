@@ -66,22 +66,24 @@ const (
 // evidence is the MatchingSignals). PathScore is the indirect correlation
 // strength of the path. EmailEvidence is set when the emails match.
 //
-// CorrelationScore (strongest applicable evidence), PreviousRedemptionStatus,
-// StatusWeight and RiskContribution are set by AssessRedemption: the
-// correlation is kept separate from the promotion abuse risk it adds.
+// CorrelationScore (rounded Correlation.Score), Correlation (the weighted
+// model and path breakdown), PreviousRedemptionStatus, StatusWeight and
+// RiskContribution are set by AssessRedemption: the correlation is kept
+// separate from the promotion abuse risk it adds.
 type LinkedAccount struct {
-	AccountID                uuid.UUID       `json:"accountId"`
-	CorrelationType          CorrelationType `json:"correlationType"`
-	Depth                    int             `json:"depth"`
-	MatchingSignals          []Signal        `json:"matchingSignals"`
-	Path                     []uuid.UUID     `json:"path"`
-	PathEvidence             []PathStep      `json:"pathEvidence,omitempty"`
-	PathScore                int             `json:"pathScore,omitempty"`
-	EmailEvidence            *EmailEvidence  `json:"emailEvidence,omitempty"`
-	CorrelationScore         int             `json:"correlationScore,omitempty"`
-	PreviousRedemptionStatus string          `json:"previousRedemptionStatus,omitempty"`
-	StatusWeight             float64         `json:"statusWeight"`
-	RiskContribution         int             `json:"riskContribution"`
+	AccountID                uuid.UUID             `json:"accountId"`
+	CorrelationType          CorrelationType       `json:"correlationType"`
+	Depth                    int                   `json:"depth"`
+	MatchingSignals          []Signal              `json:"matchingSignals"`
+	Path                     []uuid.UUID           `json:"path"`
+	PathEvidence             []PathStep            `json:"pathEvidence,omitempty"`
+	PathScore                int                   `json:"pathScore,omitempty"`
+	EmailEvidence            *EmailEvidence        `json:"emailEvidence,omitempty"`
+	CorrelationScore         int                   `json:"correlationScore,omitempty"`
+	Correlation              *CorrelationBreakdown `json:"correlation,omitempty"`
+	PreviousRedemptionStatus string                `json:"previousRedemptionStatus,omitempty"`
+	StatusWeight             float64               `json:"statusWeight"`
+	RiskContribution         int                   `json:"riskContribution"`
 }
 
 // PathStep is one edge of a correlation path: two accounts sharing browser

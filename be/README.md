@@ -19,8 +19,9 @@ redemption handler retrieves the data, the engine returns a deterministic result
 | `address.go`     | `NormalizeAddress`, `CompleteAddress` and fuzzy address matching |
 | `graph.go`       | Indirect correlation: bounded BFS `ExploreLinkedAccounts` over browser identifiers and exact canonical emails, limits |
 | `email.go`       | Email correlation: `FindEmailLinkedAccounts`, `MergeLinkedAccounts`, email signals |
-| `scoring.go`     | Signal weights (weighted browser score), email and mixed-path scores, previous redemption status weights, redemption decision |
-| `detector.go`    | Risk assessment: `AssessRedemption`, result and reason types |
+| `model.go`       | Pairwise correlation model: signal families, family features, weighted logistic score (`correlate`), correlation breakdown |
+| `scoring.go`     | Email scores, graph edge and path scores, previous redemption status weights, multiplicity parameters, redemption decision |
+| `detector.go`    | Risk assessment: `AssessRedemption`, multiplicity (`scoreRisk`), result and reason types |
 
 ```go
 FindLinkedAccounts(current models.Observation, history []models.Observation) []LinkedAccount
@@ -45,15 +46,17 @@ carries the current account's canonical email and the output of
 
 **Signals.** Every observation (signup, login, redeem) records:
 
-| Signal             | Source                                                          | Weight |
-|--------------------|-----------------------------------------------------------------|-------:|
-| `device_cookie_id` | HttpOnly cookie `argus-device-id`                               |     80 |
-| `local_storage_id` | `X-Argus-Local-ID` header                                       |     80 |
-| `fingerprint_id`   | FingerprintJS visitor ID, same library version only (`X-Argus-Fingerprint`) | 50 |
-| `device_hash`      | SHA-256 of ≥ 5 validated device components (see below)         |     30 |
-| `shipping_address` | Redeem body; same country, postal code, number, similar street  |     40 |
-| `ip_address`       | Reliable public client address only (supporting, see below)     |     15 |
-| `http_headers`     | Same `User-Agent` and `Accept-Language` (supporting)            |     10 |
+| Signal             | Source                                                          | Family |
+|--------------------|-----------------------------------------------------------------|--------|
+| `device_cookie_id` | HttpOnly cookie `argus-device-id`                               | persistent identifiers |
+| `local_storage_id` | `X-Argus-Local-ID` header                                       | persistent identifiers |
+| `fingerprint_id`   | FingerprintJS visitor ID, same library version only (`X-Argus-Fingerprint`) | device fingerprint |
+| `device_hash`      | SHA-256 of ≥ 5 validated device components (see below)         | device fingerprint |
+| `shipping_address` | Redeem body; same country, postal code, number, similar street  | shipping address |
+| `ip_address`       | Reliable public client address only (supporting, see below)     | network |
+| `http_headers`     | Same `User-Agent` and `Accept-Language` (supporting)            | network |
+
+Families and their weights are described under **Promotion abuse** below.
 
 The fingerprint, the IP address and the shipping address are optional: a
 missing, invalid or unreliable value is not recorded and never rejects the
@@ -350,23 +353,34 @@ account]`, in the graph order), weaker matches keep `depth: 0` and an empty
 ```
 
 **Promotion abuse.** Being linked is not abuse. Each linked account first gets
-a **correlation score** (strongest applicable evidence, never a sum):
+a **correlation score** (policy `weighted-logistic-v1`, `model.go`). Its
+signals are grouped into five families, each with a feature in [0, 1]:
 
-| Evidence for that account         | Correlation score |
-|-----------------------------------|------:|
-| none                              |     0 |
-| indirect, browser-only path       |    50 |
-| indirect, mixed-signal path (≥ 1 canonical email edge) | 0.9 × weakest edge |
-| direct: sum of the weights of the shared signals (table above), capped at 100 | 0–100 |
-| email (table above; canonical 95) | 30–95 |
+| Family | Feature | Weight |
+|---|---|---:|
+| persistent identifiers | one of cookie / local storage 0.75, both 1 | 6.5 |
+| email | strongest email score / 95 (canonical 1, handle 0.68, …, fuzzy 0.32–0.53) | 6.0 |
+| device fingerprint | device hash only 0.4, visitor ID only 0.8, both 1 | 3.5 |
+| shipping address | 1 when the addresses match | 2.6 |
+| network | 0.5 per signal (IP, headers) | 0.4 |
 
-Edge scores: weighted sum of the browser signals (both identifiers 100, single
-identifier 80), canonical email 95
-(an edge with several families takes its strongest). Mixed paths: canonical
-email + both identifiers (either order) → 0.9 × 95 = 85.5 → **86**; canonical
-email + single identifier → 0.9 × 80 = **72**. The hop penalty generalizes as
-0.9^(hops − 1) for deeper test configurations. Browser-only indirect paths
-keep their fixed 50.
+    z = −3 + Σ weight[k] × feature[k]
+    direct = 100 × sigmoid(z) = 100 / (1 + e^−z)     (0 when only network evidence or none)
+
+Indirect accounts also get a **path score**: every edge takes its strongest
+traversable evidence (both identifiers 100, canonical email 95, one identifier
+80; nothing else strengthens an edge), and
+
+    pathScore = 0.9^(depth − 1) × min(edge scores)
+
+(cookie + local → cookie + local: **90**; canonical email → both identifiers:
+**85.5**; canonical email → one identifier: **72**). The correlation score is
+max(direct, path), never a sum. Selected values: both identifiers 97.1, one
+identifier 86.7, canonical email 95.3, email handle 75.1, visitor ID + device
+hash 62.2 (66.8 with identical headers, 71.1 with IP too), address 40.1,
+handle + fingerprint + headers 99.2. The weights are hand-set to reproduce
+this ordering; they are not trained, and the scores are heuristic
+correlation strengths, not calibrated probabilities.
 
 A linked account adds **promotion abuse risk** only through a previous
 redemption of the **same** promotion:
@@ -381,31 +395,38 @@ redemption of the **same** promotion:
 | none | 0 |
 
 Per account, approved takes precedence over pending_review (then denied);
-several pending attempts count once. Other promotions are ignored. The
-current attempt is not stored yet, so it is never part of its own assessment.
-A pending review is a **previous suspicious attempt, not proof of abuse**:
-only its status is used, never its stored risk score or reasons, so
-pending reviews cannot propagate or amplify earlier scores (a chain of
-accounts each sent to review stays at 0.9 × its own correlation).
+several pending attempts count once; each account counts once. Other
+promotions are ignored. The current attempt is not stored yet, so it is never
+part of its own assessment. A pending review is a **previous suspicious
+attempt, not proof of abuse**: only its status is used, never its stored risk
+score or reasons, so pending reviews cannot propagate or amplify earlier
+scores.
 
-The final risk score is the **maximum** single contribution, kept in full
-precision and rounded only at the end (never a sum across accounts,
-observations, paths, edges or evidence families). Examples: 100 approved → 100;
-100 pending → 90; 95 approved → 95; 95 pending → 86; 80 pending → 72;
-65 pending → 59; 95 denied or none → 0. A cookie matching one account and a
-local storage ID matching another stay at 80, and a browser-only indirect
-account stays at 50. Scores are heuristic indicators, not calibrated
-probabilities. Constants live in `scoring.go`.
+The final risk score is the **strongest single contribution plus a bounded
+multiplicity bonus** (`scoreRisk`), kept in full precision and rounded only
+at the end:
 
-Direct browser examples, against an account with an approved redemption:
+    baseRisk          = strongest contribution
+    effectiveCount    = Σ contribution / 100 over the other accounts with correlation ≥ 80
+    multiplicityBonus = min(15, 5 × log2(1 + effectiveCount))
+    finalRisk         = min(100, baseRisk + multiplicityBonus)
+
+Examples: one canonical alias approved → 95; three aliases (one approved, two
+pending) → 95.3 + 7.2 → 100; ten → 95.3 + 15 (cap) → 100. Clusters linked only
+by fingerprint, address or network evidence stay below 80 and add no bonus.
+Constants live in `model.go` and `scoring.go`.
+
+Direct examples, against an account with an approved redemption:
 
 | Shared with an account that redeemed                   | Score | Decision |
 |--------------------------------------------------------|------:|----------|
-| one persistent identifier                              |    80 | review   |
-| fingerprint + device + IP + headers (storage deleted)  |   100 | review   |
-| fingerprint + device + headers (also changed network)  |    90 | review   |
-| device + IP (another browser, same machine)            |    45 | approve  |
-| device + address + IP                                  |    85 | review   |
+| both persistent identifiers                            |    97 | review   |
+| one persistent identifier                              |    87 | review   |
+| canonical email                                        |    95 | review   |
+| fingerprint + device + headers (fresh profile, same machine) |  67 | approve  |
+| fingerprint + device + IP + headers                    |    71 | approve  |
+| address + headers (same household)                     |    45 | approve  |
+| email handle + fingerprint + device + headers          |    99 | review   |
 
 **Decision.** `denied` if the current account already has an approved
 redemption of the promotion (policy violation, takes precedence); otherwise
@@ -417,7 +438,7 @@ Arrays are never `null`:
 
 ```json
 {
-  "riskScore": 86,
+  "riskScore": 90,
   "status": "pending_review",
   "reasons": [{
     "code": "email_linked_account_previous_pending_review",
@@ -431,14 +452,24 @@ Arrays are never `null`:
     "matchedAccountId": "A", "depth": 2, "path": ["C", "B", "A"],
     "pathEvidence": [ /* as above, with edge scores */ ], "pathScore": 86, "score": 86,
     "previousRedemptionStatus": "approved", "statusWeight": 1, "riskContribution": 86
+  }, {
+    "code": "multiple_linked_accounts_previous_redemption",
+    "description": "Several distinct correlated accounts have redeemed this promotion or have an attempt pending review: …",
+    "scoring": { "policy": "weighted-logistic-v1", "baseRisk": 85.73, "baseAccountId": "B", "qualifyingAccounts": 1,
+                 "qualifyingAccountIds": ["A"], "effectiveCount": 0.855, "alpha": 5, "maxBonus": 15,
+                 "minCorrelation": 80, "multiplicityBonus": 4.46, "finalRisk": 90.19 }
   }],
-  "potentialLinkedAccounts": [ /* as above */ ]
+  "potentialLinkedAccounts": [ /* as above, each with its "correlation" breakdown:
+    { "policy", "families": [{ "family", "feature", "weight", "contribution" }], "bias", "z",
+      "directScore", "indirectScore", "selected": "direct" | "indirect", "score" } */ ],
+  "scoring": { /* as in the multiplicity reason; always present */ }
 }
 ```
 
 Reason codes: `duplicate_redemption` (no account or signals), then, in linked
 account order, one reason per linked account with an approved or pending
-previous redemption. The code names the evidence family giving the
+previous redemption, then `multiple_linked_accounts_previous_redemption`
+(with the `scoring` summary) when a multiplicity bonus applies. The code names the evidence family giving the
 correlation score and the previous status:
 
 | Family | Approved | Pending review |
@@ -446,7 +477,7 @@ correlation score and the previous status:
 | direct browser (account, signals) | `linked_account_previous_redemption` | `linked_account_previous_pending_review` |
 | indirect, browser-only path (depth, path, path evidence) | `indirectly_linked_account_previous_redemption` | `indirectly_linked_account_previous_pending_review` |
 | indirect, mixed-signal path (depth, path, path evidence) | `mixed_signal_linked_account_previous_redemption` | `mixed_signal_linked_account_previous_pending_review` |
-| email score above the graph score (signals, email evidence) | `email_linked_account_previous_redemption` | `email_linked_account_previous_pending_review` |
+| direct score selected and only email evidence (signals, email evidence) | `email_linked_account_previous_redemption` | `email_linked_account_previous_pending_review` |
 
 Linked-account reasons carry the correlation `score`, the
 `previousRedemptionStatus`, `statusWeight` and `riskContribution`, and when the
@@ -591,7 +622,12 @@ cd be && go test ./...
   canonical email edges (both directions, path selection, fuzzy links not
   traversed, cycles, limits, lookup errors, determinism), mixed path scores,
   status weights and precedence, non-amplification of pending reviews, and the
-  three-account scenario.
+  three-account scenario; `model_test.go` covers the final scoring function
+  (family features, sigmoid, documented scores, boundedness and monotonicity
+  over every signal combination, missing and network-only evidence,
+  fingerprint double counting, complementary evidence, indirect selection,
+  multiplicity, its saturation, eligibility, status weighting, deduplication
+  and duplicate redemptions).
 - `src/database/DAO/email`: persistence, text arrays, upsert, exact and trigram
   candidate retrieval, limit, NULL features, transaction-local threshold.
 - `src/server/handler/auth`: signup persistence and rollback (features or
@@ -663,16 +699,16 @@ Browser and graph correlation:
   browsers' accounts (it finds nothing until another account shares this browser).
 - Depth is capped at 2; longer chains are not detected.
 - Graph connectivity is not identity: shared or public computers create
-  indirect links between unrelated people. Browser-only indirect evidence
-  never exceeds 50 and is never sent to review; a mixed-signal path (with a
-  canonical email edge) reaches 86 with both identifiers, enough for review.
-- The scores are not monotone in the evidence: a browser-only path with both
-  identifiers on both edges scores 50, while a canonical email + single
-  identifier path scores 72. This preserves the previous browser-only
-  behaviour by design.
+  indirect links between unrelated people. Since `weighted-logistic-v1` a
+  browser-only path with both identifiers on both edges scores 90 and is sent
+  to review (it scored a fixed 50 before).
 - An account found at depth 1 keeps its direct score even when a stronger
-  indirect path exists (e.g. single cookie 80 vs. mixed path 86): BFS keeps
-  the shortest depth.
+  indirect path exists (e.g. a fresh profile linked by fingerprint, 66.8, is
+  never re-scored through a 90 storage path): BFS keeps the shortest depth
+  and one path per account.
+- The pairwise model treats families as complementary: a household sharing a
+  computer and an address reaches 96.4 (review); same-machine fresh profiles
+  share one fingerprint (66.8, approved).
 - A pending review counts (0.9) even if a reviewer later finds it legitimate,
   until its status is changed; denied attempts count 0.
 - The graph queries (up to 4) run inside the redemption transaction, while
@@ -683,4 +719,5 @@ Browser and graph correlation:
 - `GetMatchingObservations` and the graph batch queries are row-limited
   (newest first): a widely shared signal (a common device profile or postal
   code) can push older matches out; this is reported, not exhaustive.
-- Scores are hand-set heuristics, not calibrated.
+- Scores, weights, bias and multiplicity parameters are hand-set heuristics,
+  not trained or calibrated.

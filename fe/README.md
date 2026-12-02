@@ -84,20 +84,26 @@ clicks send a single request. The result appears below the promotions:
   promotion abuse detected" when correlated accounts exist but none has an
   approved or pending redemption of the promotion), amber "Possible promotion
   abuse" (`pending_review`), red "Redemption denied".
-- **Risk score** (0–100) with a bar and the review threshold (80).
+- **Risk score** (0–100) with a bar and the review threshold (80), and its
+  explanation from `detection.scoring`: strongest contribution, multiplicity
+  bonus (additional qualifying accounts, effective count) and scoring policy.
 - Under the correlated accounts, a note when the graph exploration or the
   direct candidate retrieval (`detection.observations.truncated`) stopped at
   a limit: the list may then be incomplete.
 - **Correlated accounts**: email, short ID and a "Correlation and risk" column:
   the correlation (Direct / Indirect · mixed-signal / Email · depth 1
   (canonical, graph edge) / Email only (pairwise), "+ email" when both apply)
-  with its **correlation strength**, then, separately, the account's
+  with its **correlation strength** and its model line from
+  `correlation` (bias + feature × weight per family present = z → direct
+  score, the indirect path score if any, and which one is kept), then,
+  separately, the account's
   **previous redemption** of this promotion ("Previously redeemed (approved)",
   "Previous attempt pending review", "Previous attempt denied", "No previous
   redemption") and its **risk contribution** = correlation × status weight
   (1.0 / 0.9 / 0). The evidence column groups the families: Browser
   identifiers, Graph or **Mixed-signal graph** path (accounts, each step's
-  signals and edge strength, the resulting indirect strength and its rule),
+  signals and edge strength, the resulting indirect strength and its rule,
+  0.9^(depth − 1) × weakest edge),
   and Email signals. A note under the panel title explains that correlation
   is not abuse, that only previous redemptions add risk, and that a pending
   review is a previous suspicious attempt, not confirmed abuse.
@@ -110,6 +116,8 @@ clicks send a single request. The result appears below the promotions:
   email evidence, correlation strength, previous redemption, status weight and
   risk contribution. Pending-review reasons add a note that the earlier
   attempt is weighted 0.9 as a suspicious attempt, not as confirmed abuse.
+  The multiplicity reason ("Several correlated accounts redeemed") shows the
+  scoring summary.
 
 The detection panels are shown only when the backend returns `detection`
 (development mode, synthetic demonstration accounts); in production the page

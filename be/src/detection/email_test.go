@@ -188,12 +188,18 @@ func TestAssessEmailRedemption(t *testing.T) {
 		}
 		return r
 	}
-	// Cookie on A plus canonical email on A: max(80, 95), never 175.
+	// Cookie on A plus canonical email on A: complementary families,
+	// combined by the weighted model (99.96), bounded by 100.
 	cookieAndEmail := MergeLinkedAccounts([]LinkedAccount{link(accountA, cookieOnly...)}, []LinkedAccount{canonical})
-	// Both identifiers on A plus canonical email: max(100, 95).
+	// Both identifiers on A plus canonical email.
 	bothAndEmail := MergeLinkedAccounts([]LinkedAccount{link(accountA, both...)}, []LinkedAccount{canonical})
-	// Indirect B (50) with a handle match (65): the email gives the score.
+	// Indirect B through both identifiers (90) with a handle match (75.1):
+	// the path gives the score, never their sum.
 	indirectAndEmail := MergeLinkedAccounts([]LinkedAccount{link(accountA, both...), indirect(link(accountA, both...), accountB, both...)},
+		[]LinkedAccount{handle})
+	// Indirect B through single identifiers (72) with the same handle
+	// match: the email gives the score.
+	weakIndirectAndEmail := MergeLinkedAccounts([]LinkedAccount{link(accountA, cookieOnly...), indirect(link(accountA, cookieOnly...), accountB, cookieOnly...)},
 		[]LinkedAccount{handle})
 
 	cases := []struct {
@@ -210,22 +216,29 @@ func TestAssessEmailRedemption(t *testing.T) {
 			CanonicalEmailScore, StatusPendingReview, []string{ReasonEmailLinkedAccountRedemption}},
 		{"cross-provider handle, prior approved redemption", RedemptionAttempt{PromotionID: promotion,
 			LinkedAccounts: []LinkedAccount{handle}, LinkedRedemptions: redeemed(accountB)},
-			EmailHandleScore, StatusApproved, []string{ReasonEmailLinkedAccountRedemption}},
+			75, StatusApproved, []string{ReasonEmailLinkedAccountRedemption}},
 		{"fuzzy, prior approved redemption", RedemptionAttempt{PromotionID: promotion,
 			LinkedAccounts: []LinkedAccount{fuzzy}, LinkedRedemptions: redeemed(accountC)},
-			41, StatusApproved, []string{ReasonEmailLinkedAccountRedemption}},
-		{"browser and email on the same account: maximum", RedemptionAttempt{PromotionID: promotion,
+			40, StatusApproved, []string{ReasonEmailLinkedAccountRedemption}},
+		// Intentional change: complementary browser and email evidence is
+		// combined (it was max(80, 95) = 95).
+		{"browser and email on the same account: complementary", RedemptionAttempt{PromotionID: promotion,
 			LinkedAccounts: cookieAndEmail, LinkedRedemptions: redeemed(accountA)},
-			CanonicalEmailScore, StatusPendingReview, []string{ReasonEmailLinkedAccountRedemption}},
+			100, StatusPendingReview, []string{ReasonLinkedAccountPreviousRedemption}},
 		{"browser stronger than email", RedemptionAttempt{PromotionID: promotion,
 			LinkedAccounts: bothAndEmail, LinkedRedemptions: redeemed(accountA)},
 			100, StatusPendingReview, []string{ReasonLinkedAccountPreviousRedemption}},
-		{"indirect with stronger email evidence", RedemptionAttempt{PromotionID: promotion,
+		{"indirect path stronger than email evidence", RedemptionAttempt{PromotionID: promotion,
 			LinkedAccounts: indirectAndEmail, LinkedRedemptions: redeemed(accountB)},
-			EmailHandleScore, StatusApproved, []string{ReasonEmailLinkedAccountRedemption}},
-		{"email accounts never summed", RedemptionAttempt{PromotionID: promotion,
+			90, StatusPendingReview, []string{ReasonIndirectLinkedAccountRedemption}},
+		{"indirect with stronger email evidence", RedemptionAttempt{PromotionID: promotion,
+			LinkedAccounts: weakIndirectAndEmail, LinkedRedemptions: redeemed(accountB)},
+			75, StatusApproved, []string{ReasonEmailLinkedAccountRedemption}},
+		// Weak email accounts (below the multiplicity threshold) are never
+		// summed and add no multiplicity bonus.
+		{"weak email accounts never summed", RedemptionAttempt{PromotionID: promotion,
 			LinkedAccounts: []LinkedAccount{handle, fuzzy}, LinkedRedemptions: redeemed(accountB, accountC)},
-			EmailHandleScore, StatusApproved, []string{ReasonEmailLinkedAccountRedemption, ReasonEmailLinkedAccountRedemption}},
+			75, StatusApproved, []string{ReasonEmailLinkedAccountRedemption, ReasonEmailLinkedAccountRedemption}},
 		{"duplicate redemption still denied", RedemptionAttempt{PromotionID: promotion, AlreadyRedeemed: true,
 			LinkedAccounts: []LinkedAccount{canonical}, LinkedRedemptions: redeemed(accountA)},
 			CanonicalEmailScore, StatusDenied, []string{ReasonDuplicateRedemption, ReasonEmailLinkedAccountRedemption}},
@@ -249,9 +262,9 @@ func TestAssessEmailRedemption(t *testing.T) {
 
 	// The indirect reason with stronger email evidence keeps the graph path
 	// and lists only the email signals.
-	reason := AssessRedemption(RedemptionAttempt{PromotionID: promotion, LinkedAccounts: indirectAndEmail,
+	reason := AssessRedemption(RedemptionAttempt{PromotionID: promotion, LinkedAccounts: weakIndirectAndEmail,
 		LinkedRedemptions: redeemed(accountB)}).Reasons[0]
-	if reason.Depth != 2 || len(reason.Path) != 3 || reason.Score != EmailHandleScore ||
+	if reason.Depth != 2 || len(reason.Path) != 3 || reason.Score != 75 || reason.PathScore != 72 ||
 		reason.EmailEvidence == nil || !reflect.DeepEqual(reason.MatchingSignals, handle.EmailEvidence.Signals) {
 		t.Fatalf("reason %+v", reason)
 	}
@@ -261,7 +274,7 @@ func TestAssessEmailRedemption(t *testing.T) {
 		[]LinkedAccount{fuzzy})
 	reason = AssessRedemption(RedemptionAttempt{PromotionID: promotion, LinkedAccounts: weak,
 		LinkedRedemptions: redeemed(accountC)}).Reasons[0]
-	if reason.Code != ReasonIndirectLinkedAccountRedemption || reason.Score != IndirectLinkScore ||
+	if reason.Code != ReasonIndirectLinkedAccountRedemption || reason.Score != 90 ||
 		reason.MatchingSignals != nil || reason.EmailEvidence == nil {
 		t.Fatalf("reason %+v", reason)
 	}
@@ -272,19 +285,25 @@ func TestEmailLinkedAccountJSON(t *testing.T) {
 	result := AssessRedemption(RedemptionAttempt{PromotionID: promotion, LinkedAccounts: []LinkedAccount{linked},
 		LinkedRedemptions: []models.Redemption{redemption(accountA, promotion, StatusApproved)}})
 
-	got, err := json.Marshal(result)
+	scoring, err := json.Marshal(result.Scoring)
 	if err != nil {
 		t.Fatal(err)
 	}
+	got, err := json.Marshal(withoutBreakdowns(result))
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Email score 41 (the email hierarchy, unchanged) gives a correlation of
+	// 40 under the weighted model.
 	evidence := `{"signals":["email_handle_similarity","email_stem_similarity"],"handleSimilarity":0.909,"stemSimilarity":0.909,` +
 		`"score":41,"explanation":"` + fuzzyEmailExplanation + `"}`
-	want := `{"riskScore":41,"status":"approved","reasons":[{"code":"email_linked_account_previous_redemption",` +
+	want := `{"riskScore":40,"status":"approved","reasons":[{"code":"email_linked_account_previous_redemption",` +
 		`"description":"` + emailFamily.subject + approvedDescription + `","matchedAccountId":"` + accountA.String() + `",` +
-		`"matchingSignals":["email_handle_similarity","email_stem_similarity"],"score":41,"emailEvidence":` + evidence + `,` +
-		`"previousRedemptionStatus":"approved","statusWeight":1,"riskContribution":41}],` +
+		`"matchingSignals":["email_handle_similarity","email_stem_similarity"],"score":40,"emailEvidence":` + evidence + `,` +
+		`"previousRedemptionStatus":"approved","statusWeight":1,"riskContribution":40}],` +
 		`"potentialLinkedAccounts":[{"accountId":"` + accountA.String() + `","correlationType":"email","depth":0,` +
-		`"matchingSignals":["email_handle_similarity","email_stem_similarity"],"path":[],"emailEvidence":` + evidence + `,"correlationScore":41,` +
-		`"previousRedemptionStatus":"approved","statusWeight":1,"riskContribution":41}]}`
+		`"matchingSignals":["email_handle_similarity","email_stem_similarity"],"path":[],"emailEvidence":` + evidence + `,"correlationScore":40,` +
+		`"previousRedemptionStatus":"approved","statusWeight":1,"riskContribution":40}],"scoring":` + string(scoring) + `}`
 	if string(got) != want {
 		t.Fatalf("got  %s\nwant %s", got, want)
 	}

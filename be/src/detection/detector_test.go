@@ -4,6 +4,8 @@ import (
 	"encoding/json"
 	"fmt"
 	"reflect"
+	"slices"
+	"strings"
 	"testing"
 
 	"argus_be/src/database/models"
@@ -158,7 +160,7 @@ func TestLinkedAccountIDs(t *testing.T) {
 func withoutScores(linked []LinkedAccount) []LinkedAccount {
 	stripped := []LinkedAccount{}
 	for _, account := range linked {
-		account.CorrelationScore, account.PreviousRedemptionStatus = 0, ""
+		account.CorrelationScore, account.Correlation, account.PreviousRedemptionStatus = 0, nil, ""
 		account.StatusWeight, account.RiskContribution = 0, 0
 		stripped = append(stripped, account)
 	}
@@ -205,6 +207,7 @@ func TestAssessRedemption(t *testing.T) {
 	byB := reasonSummary{ReasonLinkedAccountPreviousRedemption, accountB, 1}
 	byD := reasonSummary{ReasonIndirectLinkedAccountRedemption, accountD, 0}
 	byE := reasonSummary{ReasonIndirectLinkedAccountRedemption, accountE, 0}
+	multiple := reasonSummary{code: ReasonMultipleLinkedAccounts}
 
 	cases := []struct {
 		name        string
@@ -221,15 +224,15 @@ func TestAssessRedemption(t *testing.T) {
 		{"linked account redeemed, both signals", RedemptionAttempt{PromotionID: promotion,
 			LinkedAccounts:    []LinkedAccount{linkedA},
 			LinkedRedemptions: []models.Redemption{redemption(accountA, promotion, StatusApproved)}},
-			100, StatusPendingReview, []reasonSummary{byA}},
+			97, StatusPendingReview, []reasonSummary{byA}},
 		{"linked account redeemed, cookie only", RedemptionAttempt{PromotionID: promotion,
 			LinkedAccounts:    []LinkedAccount{linkedB},
 			LinkedRedemptions: []models.Redemption{redemption(accountB, promotion, StatusApproved)}},
-			80, StatusPendingReview, []reasonSummary{byB}},
+			87, StatusPendingReview, []reasonSummary{byB}},
 		{"linked account redeemed, local storage only", RedemptionAttempt{PromotionID: promotion,
 			LinkedAccounts:    []LinkedAccount{linkedC},
 			LinkedRedemptions: []models.Redemption{redemption(accountC, promotion, StatusApproved)}},
-			80, StatusPendingReview, []reasonSummary{{ReasonLinkedAccountPreviousRedemption, accountC, 1}}},
+			87, StatusPendingReview, []reasonSummary{{ReasonLinkedAccountPreviousRedemption, accountC, 1}}},
 		{"redemption of a different promotion", RedemptionAttempt{PromotionID: promotion,
 			LinkedAccounts:    []LinkedAccount{linkedA},
 			LinkedRedemptions: []models.Redemption{redemption(accountA, otherPromotion, StatusApproved)}},
@@ -242,7 +245,7 @@ func TestAssessRedemption(t *testing.T) {
 				redemption(accountA, promotion, StatusPendingReview),
 				redemption(accountA, promotion, StatusDenied),
 			}},
-			90, StatusPendingReview, []reasonSummary{{ReasonLinkedAccountPendingReview, accountA, 2}}},
+			87, StatusPendingReview, []reasonSummary{{ReasonLinkedAccountPendingReview, accountA, 2}}},
 		{"denied redemptions only", RedemptionAttempt{PromotionID: promotion,
 			LinkedAccounts:    []LinkedAccount{linkedA},
 			LinkedRedemptions: []models.Redemption{redemption(accountA, promotion, StatusDenied)}},
@@ -251,34 +254,39 @@ func TestAssessRedemption(t *testing.T) {
 			LinkedAccounts:    []LinkedAccount{linkedA},
 			LinkedRedemptions: []models.Redemption{redemption(accountB, promotion, StatusApproved)}},
 			0, StatusApproved, []reasonSummary{}},
-		{"maximum of individual scores, never summed", RedemptionAttempt{PromotionID: promotion,
+		// Intentional change: the strongest contribution (97.1) plus the
+		// multiplicity bonus of B (5 * log2(1 + 0.867) = 4.5), capped at 100.
+		{"strongest contribution plus bounded multiplicity bonus", RedemptionAttempt{PromotionID: promotion,
 			LinkedAccounts: []LinkedAccount{linkedA, linkedB},
 			LinkedRedemptions: []models.Redemption{
 				redemption(accountB, promotion, StatusApproved),
 				redemption(accountA, promotion, StatusApproved),
 			}},
-			100, StatusPendingReview, []reasonSummary{byA, byB}},
-		{"two single-signal accounts stay at 80", RedemptionAttempt{PromotionID: promotion,
+			100, StatusPendingReview, []reasonSummary{byA, byB, multiple}},
+		// Intentional change: 86.7 + 4.5, no longer the maximum alone.
+		{"two single-signal accounts: 86.7 plus multiplicity", RedemptionAttempt{PromotionID: promotion,
 			LinkedAccounts: []LinkedAccount{linkedB, linkedC},
 			LinkedRedemptions: []models.Redemption{
 				redemption(accountB, promotion, StatusApproved),
 				redemption(accountC, promotion, StatusApproved),
 			}},
-			80, StatusPendingReview, []reasonSummary{byB, {ReasonLinkedAccountPreviousRedemption, accountC, 1}}},
+			91, StatusPendingReview, []reasonSummary{byB, {ReasonLinkedAccountPreviousRedemption, accountC, 1}, multiple}},
 		{"duplicate redemption", RedemptionAttempt{PromotionID: promotion, AlreadyRedeemed: true},
 			0, StatusDenied, []reasonSummary{duplicate}},
 		{"duplicate redemption with abuse evidence", RedemptionAttempt{PromotionID: promotion, AlreadyRedeemed: true,
 			LinkedAccounts:    []LinkedAccount{linkedA, linkedB},
 			LinkedRedemptions: []models.Redemption{redemption(accountA, promotion, StatusApproved)}},
-			100, StatusDenied, []reasonSummary{duplicate, byA}},
+			97, StatusDenied, []reasonSummary{duplicate, byA}},
 		{"indirect account without redemption", RedemptionAttempt{PromotionID: promotion,
 			LinkedAccounts: []LinkedAccount{linkedA, indirectD}},
 			0, StatusApproved, []reasonSummary{}},
-		{"indirect account redeemed: 50 and approved", RedemptionAttempt{PromotionID: promotion,
+		// Intentional change: browser-only paths use 0.9 * weakest edge (90
+		// here) instead of a fixed 50, so they reach the review threshold.
+		{"indirect account redeemed: 90 and pending review", RedemptionAttempt{PromotionID: promotion,
 			LinkedAccounts:    []LinkedAccount{linkedA, indirectD},
 			LinkedRedemptions: []models.Redemption{redemption(accountD, promotion, StatusApproved)}},
-			IndirectLinkScore, StatusApproved, []reasonSummary{byD}},
-		// Intentional change: the indirect pending review now adds 50 * 0.9.
+			90, StatusPendingReview, []reasonSummary{byD}},
+		// The indirect pending review adds 90 * 0.9.
 		{"indirect pending, denied or other promotion redemptions", RedemptionAttempt{PromotionID: promotion,
 			LinkedAccounts: []LinkedAccount{linkedA, indirectD},
 			LinkedRedemptions: []models.Redemption{
@@ -286,7 +294,7 @@ func TestAssessRedemption(t *testing.T) {
 				redemption(accountD, promotion, StatusDenied),
 				redemption(accountD, otherPromotion, StatusApproved),
 			}},
-			45, StatusApproved, []reasonSummary{{ReasonIndirectLinkedAccountPendingReview, accountD, 0}}},
+			81, StatusPendingReview, []reasonSummary{{ReasonIndirectLinkedAccountPendingReview, accountD, 0}}},
 		{"indirect denied or other promotion redemptions", RedemptionAttempt{PromotionID: promotion,
 			LinkedAccounts: []LinkedAccount{linkedA, indirectD},
 			LinkedRedemptions: []models.Redemption{
@@ -294,31 +302,34 @@ func TestAssessRedemption(t *testing.T) {
 				redemption(accountD, otherPromotion, StatusApproved),
 			}},
 			0, StatusApproved, []reasonSummary{}},
-		{"several indirect accounts redeemed stay at 50", RedemptionAttempt{PromotionID: promotion,
+		// 90 + 5 * log2(1 + 0.9) = 94.6.
+		{"several indirect accounts redeemed: multiplicity", RedemptionAttempt{PromotionID: promotion,
 			LinkedAccounts: []LinkedAccount{linkedA, indirectD, indirectE},
 			LinkedRedemptions: []models.Redemption{
 				redemption(accountE, promotion, StatusApproved),
 				redemption(accountD, promotion, StatusApproved),
 			}},
-			IndirectLinkScore, StatusApproved, []reasonSummary{byD, byE}},
-		{"direct and indirect redeemed: maximum, direct scoring unchanged", RedemptionAttempt{PromotionID: promotion,
+			95, StatusPendingReview, []reasonSummary{byD, byE, multiple}},
+		{"direct and indirect redeemed: strongest plus multiplicity", RedemptionAttempt{PromotionID: promotion,
 			LinkedAccounts: []LinkedAccount{linkedA, indirectD},
 			LinkedRedemptions: []models.Redemption{
 				redemption(accountD, promotion, StatusApproved),
 				redemption(accountA, promotion, StatusApproved),
 			}},
-			100, StatusPendingReview, []reasonSummary{byA, byD}},
-		{"single-signal direct and indirect redeemed: 80", RedemptionAttempt{PromotionID: promotion,
+			100, StatusPendingReview, []reasonSummary{byA, byD, multiple}},
+		// D's path is 0.9 * min(80, 100) = 72, below the multiplicity
+		// threshold: it adds no bonus to B's 86.7.
+		{"single-signal direct and weaker indirect redeemed: 87", RedemptionAttempt{PromotionID: promotion,
 			LinkedAccounts: []LinkedAccount{linkedB, indirect(linkedB, accountD, both...)},
 			LinkedRedemptions: []models.Redemption{
 				redemption(accountB, promotion, StatusApproved),
 				redemption(accountD, promotion, StatusApproved),
 			}},
-			80, StatusPendingReview, []reasonSummary{byB, byD}},
+			87, StatusPendingReview, []reasonSummary{byB, byD}},
 		{"duplicate redemption with indirect evidence", RedemptionAttempt{PromotionID: promotion, AlreadyRedeemed: true,
 			LinkedAccounts:    []LinkedAccount{linkedA, indirectD},
 			LinkedRedemptions: []models.Redemption{redemption(accountD, promotion, StatusApproved)}},
-			IndirectLinkScore, StatusDenied, []reasonSummary{duplicate, byD}},
+			90, StatusDenied, []reasonSummary{duplicate, byD}},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -342,7 +353,8 @@ func TestAssessRedemption(t *testing.T) {
 }
 
 // Cookie and local storage matching two different accounts that both redeemed
-// the promotion must not be combined into a score of 100.
+// the promotion must not be combined into one "both identifiers" link: each
+// scores 86.7, and the second only adds a bounded multiplicity bonus (91).
 func TestSplitIdentifiersDoNotReachFullScore(t *testing.T) {
 	currentObs := obs(current, "redeem", new(device), new(local))
 	linked := FindLinkedAccounts(currentObs, []models.Observation{
@@ -358,7 +370,7 @@ func TestSplitIdentifiersDoNotReachFullScore(t *testing.T) {
 			redemption(accountB, promotion, StatusApproved),
 		},
 	})
-	if result.RiskScore != 80 || result.Status != StatusPendingReview || len(result.Reasons) != 2 {
+	if result.RiskScore != 91 || result.Status != StatusPendingReview || len(result.Reasons) != 3 {
 		t.Fatalf("got %+v", result)
 	}
 }
@@ -368,16 +380,30 @@ func TestSplitIdentifiersDoNotReachFullScore(t *testing.T) {
 var (
 	directJSON = `{"accountId":"` + accountA.String() + `","correlationType":"direct","depth":1,` +
 		`"matchingSignals":["device_cookie_id","local_storage_id"],` +
-		`"path":["` + current.String() + `","` + accountA.String() + `"],"correlationScore":100,`
+		`"path":["` + current.String() + `","` + accountA.String() + `"],"correlationScore":97,`
 	indirectPathJSON = `"path":["` + current.String() + `","` + accountA.String() + `","` + accountB.String() + `"],` +
 		`"pathEvidence":[` +
 		`{"fromAccountId":"` + current.String() + `","toAccountId":"` + accountA.String() + `","matchingSignals":["device_cookie_id","local_storage_id"],"score":100},` +
 		`{"fromAccountId":"` + accountA.String() + `","toAccountId":"` + accountB.String() + `","matchingSignals":["device_cookie_id","local_storage_id"],"score":100}],` +
-		`"pathScore":50`
+		`"pathScore":90`
 	indirectJSON = `{"accountId":"` + accountB.String() + `","correlationType":"indirect","depth":2,"matchingSignals":[],` +
-		indirectPathJSON + `,"correlationScore":50,`
+		indirectPathJSON + `,"correlationScore":90,`
 	noRedemptionJSON = `"previousRedemptionStatus":"none","statusWeight":0,"riskContribution":0}`
 )
+
+// scoringEnd marks the end of an expected result, where its scoring summary
+// goes.
+const scoringEnd = "<scoring>"
+
+// withoutBreakdowns returns a copy of the result without the correlation
+// breakdowns of its linked accounts.
+func withoutBreakdowns(result Result) Result {
+	result.PotentialLinkedAccounts = slices.Clone(result.PotentialLinkedAccounts)
+	for i := range result.PotentialLinkedAccounts {
+		result.PotentialLinkedAccounts[i].Correlation = nil
+	}
+	return result
+}
 
 func TestResultJSON(t *testing.T) {
 	cases := []struct {
@@ -386,47 +412,53 @@ func TestResultJSON(t *testing.T) {
 		want   string
 	}{
 		{"empty arrays, never null", AssessRedemption(RedemptionAttempt{PromotionID: promotion}),
-			`{"riskScore":0,"status":"approved","reasons":[],"potentialLinkedAccounts":[]}`},
+			`{"riskScore":0,"status":"approved","reasons":[],"potentialLinkedAccounts":[]` + scoringEnd},
 		{"linked accounts without redemptions", AssessRedemption(RedemptionAttempt{PromotionID: promotion,
 			LinkedAccounts: []LinkedAccount{link(accountA, both...)}}),
-			`{"riskScore":0,"status":"approved","reasons":[],"potentialLinkedAccounts":[` + directJSON + noRedemptionJSON + `]}`},
+			`{"riskScore":0,"status":"approved","reasons":[],"potentialLinkedAccounts":[` + directJSON + noRedemptionJSON + `]` + scoringEnd},
 		{"linked account redeemed", AssessRedemption(RedemptionAttempt{PromotionID: promotion,
 			LinkedAccounts:    []LinkedAccount{link(accountA, both...)},
 			LinkedRedemptions: []models.Redemption{redemption(accountA, promotion, StatusApproved)}}),
-			`{"riskScore":100,"status":"pending_review","reasons":[{"code":"linked_account_previous_redemption",` +
+			`{"riskScore":97,"status":"pending_review","reasons":[{"code":"linked_account_previous_redemption",` +
 				`"description":"A potentially linked account has already redeemed this promotion.",` +
-				`"matchedAccountId":"` + accountA.String() + `","matchingSignals":["device_cookie_id","local_storage_id"],"score":100,` +
-				`"previousRedemptionStatus":"approved","statusWeight":1,"riskContribution":100}],` +
-				`"potentialLinkedAccounts":[` + directJSON + `"previousRedemptionStatus":"approved","statusWeight":1,"riskContribution":100}]}`},
+				`"matchedAccountId":"` + accountA.String() + `","matchingSignals":["device_cookie_id","local_storage_id"],"score":97,` +
+				`"previousRedemptionStatus":"approved","statusWeight":1,"riskContribution":97}],` +
+				`"potentialLinkedAccounts":[` + directJSON + `"previousRedemptionStatus":"approved","statusWeight":1,"riskContribution":97}]` + scoringEnd},
 		{"linked account pending review", AssessRedemption(RedemptionAttempt{PromotionID: promotion,
 			LinkedAccounts:    []LinkedAccount{link(accountA, both...)},
 			LinkedRedemptions: []models.Redemption{redemption(accountA, promotion, StatusPendingReview)}}),
-			`{"riskScore":90,"status":"pending_review","reasons":[{"code":"linked_account_previous_pending_review",` +
+			`{"riskScore":87,"status":"pending_review","reasons":[{"code":"linked_account_previous_pending_review",` +
 				`"description":"A potentially linked account has a previous attempt to redeem this promotion pending review (a suspicious attempt, not confirmed abuse).",` +
-				`"matchedAccountId":"` + accountA.String() + `","matchingSignals":["device_cookie_id","local_storage_id"],"score":100,` +
-				`"previousRedemptionStatus":"pending_review","statusWeight":0.9,"riskContribution":90}],` +
-				`"potentialLinkedAccounts":[` + directJSON + `"previousRedemptionStatus":"pending_review","statusWeight":0.9,"riskContribution":90}]}`},
+				`"matchedAccountId":"` + accountA.String() + `","matchingSignals":["device_cookie_id","local_storage_id"],"score":97,` +
+				`"previousRedemptionStatus":"pending_review","statusWeight":0.9,"riskContribution":87}],` +
+				`"potentialLinkedAccounts":[` + directJSON + `"previousRedemptionStatus":"pending_review","statusWeight":0.9,"riskContribution":87}]` + scoringEnd},
 		{"indirect account redeemed", AssessRedemption(RedemptionAttempt{PromotionID: promotion,
 			LinkedAccounts:    []LinkedAccount{link(accountA, both...), indirect(link(accountA, both...), accountB, both...)},
 			LinkedRedemptions: []models.Redemption{redemption(accountB, promotion, StatusApproved)}}),
-			`{"riskScore":50,"status":"approved","reasons":[{"code":"indirectly_linked_account_previous_redemption",` +
+			`{"riskScore":90,"status":"pending_review","reasons":[{"code":"indirectly_linked_account_previous_redemption",` +
 				`"description":"An indirectly linked account has already redeemed this promotion.",` +
-				`"matchedAccountId":"` + accountB.String() + `","depth":2,` + indirectPathJSON + `,"score":50,` +
-				`"previousRedemptionStatus":"approved","statusWeight":1,"riskContribution":50}],` +
+				`"matchedAccountId":"` + accountB.String() + `","depth":2,` + indirectPathJSON + `,"score":90,` +
+				`"previousRedemptionStatus":"approved","statusWeight":1,"riskContribution":90}],` +
 				`"potentialLinkedAccounts":[` + directJSON + noRedemptionJSON + `,` + indirectJSON +
-				`"previousRedemptionStatus":"approved","statusWeight":1,"riskContribution":50}]}`},
+				`"previousRedemptionStatus":"approved","statusWeight":1,"riskContribution":90}]` + scoringEnd},
 		{"duplicate reason omits account and signals", AssessRedemption(RedemptionAttempt{PromotionID: promotion, AlreadyRedeemed: true}),
 			`{"riskScore":0,"status":"denied","reasons":[{"code":"duplicate_redemption",` +
-				`"description":"This account has already redeemed this promotion."}],"potentialLinkedAccounts":[]}`},
+				`"description":"This account has already redeemed this promotion."}],"potentialLinkedAccounts":[]` + scoringEnd},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			got, err := json.Marshal(tc.result)
+			// The breakdown and scoring values are checked in model_test.go;
+			// here only their place in the document.
+			scoring, err := json.Marshal(tc.result.Scoring)
 			if err != nil {
 				t.Fatal(err)
 			}
-			if string(got) != tc.want {
-				t.Fatalf("got  %s\nwant %s", got, tc.want)
+			got, err := json.Marshal(withoutBreakdowns(tc.result))
+			if err != nil {
+				t.Fatal(err)
+			}
+			if want := strings.Replace(tc.want, scoringEnd, `,"scoring":`+string(scoring)+`}`, 1); string(got) != want {
+				t.Fatalf("got  %s\nwant %s", got, want)
 			}
 		})
 	}
@@ -455,30 +487,5 @@ func TestFindLinkedAccountsSignals(t *testing.T) {
 	}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("got %+v\nwant %+v", got, want)
-	}
-}
-
-func TestWeightedScore(t *testing.T) {
-	cases := []struct {
-		signals []Signal
-		want    int
-	}{
-		{nil, 0},
-		{cookieOnly, 80},
-		{both, MaxScore},
-		{[]Signal{SignalFingerprintID}, 50},
-		// Storage deleted, same browser: caught.
-		{[]Signal{SignalFingerprintID, SignalDeviceHash, SignalIPAddress, SignalHTTPHeaders}, MaxScore},
-		// Another browser on the same device and network: not enough alone...
-		{[]Signal{SignalDeviceHash, SignalIPAddress}, 45},
-		// ...but caught with the same shipping address.
-		{[]Signal{SignalDeviceHash, SignalShippingAddress, SignalIPAddress}, 85},
-		// Email signals are scored as email evidence, not summed.
-		{[]Signal{SignalDeviceCookieID, SignalCanonicalEmail}, 80},
-	}
-	for _, tc := range cases {
-		if got := weightedScore(tc.signals); got != tc.want {
-			t.Errorf("%v: got %d want %d", tc.signals, got, tc.want)
-		}
 	}
 }

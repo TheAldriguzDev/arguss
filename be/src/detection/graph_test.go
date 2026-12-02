@@ -404,10 +404,14 @@ func TestGraphCorrelationScoring(t *testing.T) {
 		wantReasons []reasonSummary
 	}{
 		{"no previous redemption", nil, 0, StatusApproved, []reasonSummary{}},
-		{"indirect account redeemed", []uuid.UUID{accountB}, IndirectLinkScore, StatusApproved,
+		// Intentional change: 0.9 * min(100, 100) = 90 (a fixed 50 before),
+		// at the review threshold.
+		{"indirect account redeemed", []uuid.UUID{accountB}, 90, StatusPendingReview,
 			[]reasonSummary{{ReasonIndirectLinkedAccountRedemption, accountB, 0}}},
+		// 97.1 + 5 * log2(1 + 0.9), capped at 100.
 		{"direct and indirect accounts redeemed", []uuid.UUID{accountA, accountB}, 100, StatusPendingReview,
-			[]reasonSummary{{ReasonLinkedAccountPreviousRedemption, accountA, 2}, {ReasonIndirectLinkedAccountRedemption, accountB, 0}}},
+			[]reasonSummary{{ReasonLinkedAccountPreviousRedemption, accountA, 2}, {ReasonIndirectLinkedAccountRedemption, accountB, 0},
+				{code: ReasonMultipleLinkedAccounts}}},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -425,7 +429,7 @@ func TestGraphCorrelationScoring(t *testing.T) {
 			if !reflect.DeepEqual(withoutScores(result.PotentialLinkedAccounts), linked) {
 				t.Fatalf("linked accounts not reported: %+v", result.PotentialLinkedAccounts)
 			}
-			if scores := correlationScores(result.PotentialLinkedAccounts); !reflect.DeepEqual(scores, []int{100, IndirectLinkScore}) {
+			if scores := correlationScores(result.PotentialLinkedAccounts); !reflect.DeepEqual(scores, []int{97, 90}) {
 				t.Fatalf("correlation scores %v", scores)
 			}
 		})

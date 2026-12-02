@@ -157,9 +157,9 @@ func TestSignupAndLoginPersistSignals(t *testing.T) {
 }
 
 // Fingerprint evidence links accounts with fresh identifiers; visitor IDs of
-// different versions and invalid fingerprints never do. The scores keep the
-// current weights (visitor ID 50, device hash 30, identical User-Agent and
-// Accept-Language 10).
+// different versions and invalid fingerprints never do. Scores follow the
+// weighted model (intentional change from the additive weights: fingerprint
+// evidence alone stays below the review threshold).
 func TestRedeemFingerprintCorrelation(t *testing.T) {
 	newApp(t) // loads the test configuration (JWT secret) before signing sessions
 	visitor := newVisitor()
@@ -170,13 +170,15 @@ func TestRedeemFingerprintCorrelation(t *testing.T) {
 		wantStatus  string
 		wantSignals []detection.Signal
 	}{
-		{"same visitor ID and device", fingerprintHeaders(visitor, "5.3.0", laptopComponents), 90, "pending_review",
+		// z = -3 + 3.5 (visitor ID + hash) + 0.2 (headers) = 0.7: 66.8.
+		{"same visitor ID and device", fingerprintHeaders(visitor, "5.3.0", laptopComponents), 67, "approved",
 			[]detection.Signal{detection.SignalFingerprintID, detection.SignalDeviceHash, detection.SignalHTTPHeaders}},
-		{"same visitor ID, other library version", fingerprintHeaders(visitor, "5.4.0", laptopComponents), 40, "approved",
+		// Hash + headers: z = -3 + 1.4 + 0.2: 19.8.
+		{"same visitor ID, other library version", fingerprintHeaders(visitor, "5.4.0", laptopComponents), 20, "approved",
 			[]detection.Signal{detection.SignalDeviceHash, detection.SignalHTTPHeaders}},
-		{"same visitor ID, unknown version", map[string]string{browser.FingerprintHeader: `{"visitorId":"` + visitor + `","components":` + laptopComponents + `}`}, 30, "approved",
+		{"same visitor ID, unknown version", map[string]string{browser.FingerprintHeader: `{"visitorId":"` + visitor + `","components":` + laptopComponents + `}`}, 17, "approved",
 			[]detection.Signal{detection.SignalDeviceHash}},
-		{"same visitor ID, insufficient components", fingerprintHeaders(visitor, "5.3.0", `{"timezone":"Europe/Rome","platform":"MacIntel"}`), 60, "approved",
+		{"same visitor ID, insufficient components", fingerprintHeaders(visitor, "5.3.0", `{"timezone":"Europe/Rome","platform":"MacIntel"}`), 50, "approved",
 			[]detection.Signal{detection.SignalFingerprintID, detection.SignalHTTPHeaders}},
 		{"other device", fingerprintHeaders(newVisitor(), "5.3.0", phoneComponents), 0, "approved", nil},
 		{"malformed fingerprint", map[string]string{browser.FingerprintHeader: `{"visitorId":`}, 0, "approved", nil},
@@ -217,7 +219,7 @@ func TestRedeemInvalidFingerprintKeepsIdentifiers(t *testing.T) {
 	c := newClient(t, b.ID, device, uuid.New())
 	c.headers = map[string]string{browser.FingerprintHeader: `{"visitorId":"not-hex","version":5,"components":[]}`}
 	r := redeemWith(t, c, b.ID, body)
-	if r.RiskScore != 80 || r.Status != "pending_review" || !equalJSON(t, linkedSignals(t, r), []detection.Signal{detection.SignalDeviceCookieID}) {
+	if r.RiskScore != 87 || r.Status != "pending_review" || !equalJSON(t, linkedSignals(t, r), []detection.Signal{detection.SignalDeviceCookieID}) {
 		t.Fatalf("score=%d linked=%s", r.RiskScore, r.PotentialLinkedAccounts)
 	}
 	if o := r.Observation; o.FingerprintID != nil || o.DeviceHash != nil || o.FingerprintComponents != nil || o.DeviceCookieID == nil {
@@ -252,12 +254,12 @@ func TestRedeemSharedNetwork(t *testing.T) {
 		t.Fatalf("IP alone linked: score=%d linked=%s", r.RiskScore, r.PotentialLinkedAccounts)
 	}
 
-	// Same IP and cookie: the IP strengthens the link (80 + 15).
+	// Same IP and cookie: the IP strengthens the link (86.7 -> 88.8).
 	c := testdb.Account(t, db)
 	cc := newClient(t, c.ID, device, uuid.New())
 	cc.headers = shared
 	r := redeemWith(t, cc, c.ID, body)
-	if r.RiskScore != 95 || !equalJSON(t, linkedSignals(t, r), []detection.Signal{detection.SignalDeviceCookieID, detection.SignalIPAddress}) {
+	if r.RiskScore != 89 || !equalJSON(t, linkedSignals(t, r), []detection.Signal{detection.SignalDeviceCookieID, detection.SignalIPAddress}) {
 		t.Fatalf("score=%d linked=%s", r.RiskScore, r.PotentialLinkedAccounts)
 	}
 

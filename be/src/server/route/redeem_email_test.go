@@ -68,16 +68,19 @@ func TestRedeemEmailCorrelation(t *testing.T) {
 		wantStatus   string
 		wantSignal   detection.Signal
 		wantEvidence int
+		// Correlation of the weighted model for that email evidence.
+		wantCorrelation int
 	}{
 		{"canonical match, prior redemption",
 			func(s string) string { return s[:4] + "." + s[4:] + "@gmail.com" }, func(s string) string { return s + "+b@googlemail.com" },
-			true, detection.CanonicalEmailScore, "pending_review", detection.SignalCanonicalEmail, detection.CanonicalEmailScore},
+			true, detection.CanonicalEmailScore, "pending_review", detection.SignalCanonicalEmail, detection.CanonicalEmailScore, 95},
 		{"canonical match, no prior redemption",
 			func(s string) string { return s + "+a@gmail.com" }, func(s string) string { return s + "+b@gmail.com" },
-			false, 0, "approved", detection.SignalCanonicalEmail, detection.CanonicalEmailScore},
+			false, 0, "approved", detection.SignalCanonicalEmail, detection.CanonicalEmailScore, 95},
 		{"cross-provider handle, prior redemption",
 			func(s string) string { return s + "69@gmail.com" }, func(s string) string { return s + "69@outlook.com" },
-			true, detection.EmailHandleScore, "approved", detection.SignalEmailHandle, detection.EmailHandleScore},
+			// Email score 65 (hierarchy unchanged) -> correlation 75.1.
+			true, 75, "approved", detection.SignalEmailHandle, detection.EmailHandleScore, 75},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -111,7 +114,7 @@ func TestRedeemEmailCorrelation(t *testing.T) {
 			if len(linked) != 1 || linked[0].AccountID != a.ID || linked[0].CorrelationType != detection.CorrelationEmail ||
 				!equalJSON(t, linked[0].Path, wantPath) || linked[0].Depth != wantDepth ||
 				linked[0].EmailEvidence == nil || linked[0].EmailEvidence.Score != tc.wantEvidence ||
-				linked[0].CorrelationScore != tc.wantEvidence || linked[0].MatchingSignals[0] != tc.wantSignal {
+				linked[0].CorrelationScore != tc.wantCorrelation || linked[0].MatchingSignals[0] != tc.wantSignal {
 				t.Fatalf("linked %s", r.PotentialLinkedAccounts)
 			}
 			if !tc.aRedeems {
@@ -132,7 +135,9 @@ func TestRedeemEmailCorrelation(t *testing.T) {
 }
 
 // Browser and email evidence matching the same account give one linked
-// account with both, scored at the maximum.
+// account with both, combined by the weighted model: cookie (86.7) and
+// canonical email (95.3) are complementary, 99.96 together (intentional
+// change: it was their maximum, 95).
 func TestRedeemBrowserAndEmailSameAccount(t *testing.T) {
 	useTransaction(t)
 	db := database.DB
@@ -151,7 +156,7 @@ func TestRedeemBrowserAndEmailSameAccount(t *testing.T) {
 	// metadata fix).
 	want := []detection.Signal{detection.SignalDeviceCookieID, detection.SignalCanonicalEmail,
 		detection.SignalEmailHandle, detection.SignalEmailStem}
-	if status != "pending_review" || r.RiskScore != detection.CanonicalEmailScore || len(linked) != 1 ||
+	if status != "pending_review" || r.RiskScore != 100 || len(linked) != 1 ||
 		linked[0].CorrelationType != detection.CorrelationDirect || !equalJSON(t, linked[0].MatchingSignals, want) || len(reasons) != 1 {
 		t.Fatalf("score=%d linked=%s reasons=%s", r.RiskScore, r.PotentialLinkedAccounts, r.Reasons)
 	}

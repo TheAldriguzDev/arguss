@@ -6,8 +6,10 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"math"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -162,6 +164,16 @@ func decodeAssessment(t *testing.T, r models.Redemption) ([]detection.Reason, []
 	if err := json.Unmarshal(r.PotentialLinkedAccounts, &linked); err != nil {
 		t.Fatalf("linked accounts %s: %v", r.PotentialLinkedAccounts, err)
 	}
+	// Every stored linked account explains its correlation score with the
+	// scoring policy; the breakdown values are checked by the engine tests,
+	// so it is removed before comparing the rest.
+	for i, account := range linked {
+		if account.Correlation == nil || account.Correlation.Policy != detection.ScoringPolicyVersion ||
+			int(math.Round(account.Correlation.Score)) != account.CorrelationScore {
+			t.Fatalf("linked account %d without a valid correlation breakdown: %s", i, r.PotentialLinkedAccounts)
+		}
+		linked[i].Correlation = nil
+	}
 	return reasons, linked
 }
 
@@ -266,9 +278,10 @@ func TestRedeemPersistsAssessment(t *testing.T) {
 		wantSignals   []detection.Signal
 	}{
 		{"unrelated browser", uuid.New(), uuid.New(), 0, "approved", nil},
-		{"both identifiers preserved", device, local, 100, "pending_review", both},
-		{"cookie deleted", uuid.New(), local, 80, "pending_review", []detection.Signal{detection.SignalLocalStorageID}},
-		{"local storage deleted", device, uuid.New(), 80, "pending_review", []detection.Signal{detection.SignalDeviceCookieID}},
+		// Weighted model: both identifiers 97.1, one identifier 86.7 (were 100 and 80).
+		{"both identifiers preserved", device, local, 97, "pending_review", both},
+		{"cookie deleted", uuid.New(), local, 87, "pending_review", []detection.Signal{detection.SignalLocalStorageID}},
+		{"local storage deleted", device, uuid.New(), 87, "pending_review", []detection.Signal{detection.SignalDeviceCookieID}},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -343,10 +356,14 @@ func TestRedeemIndirectCorrelation(t *testing.T) {
 		wantStatus  string
 		wantReasons []string
 	}{
-		{"indirect account redeemed", false, detection.IndirectLinkScore, "approved",
+		// Intentional change: C -> A -> B scores 0.9 * min(100, 100) = 90
+		// (a fixed 50 before) and is sent to review.
+		{"indirect account redeemed", false, 90, "pending_review",
 			[]string{detection.ReasonIndirectLinkedAccountRedemption}},
+		// A (97.1) plus the multiplicity bonus of B (90), capped at 100.
 		{"direct and indirect accounts redeemed", true, 100, "pending_review",
-			[]string{detection.ReasonLinkedAccountPreviousRedemption, detection.ReasonIndirectLinkedAccountRedemption}},
+			[]string{detection.ReasonLinkedAccountPreviousRedemption, detection.ReasonIndirectLinkedAccountRedemption,
+				detection.ReasonMultipleLinkedAccounts}},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -381,17 +398,17 @@ func TestRedeemIndirectCorrelation(t *testing.T) {
 				// A's redemption shares no IP evidence with C's: in-memory test
 				// requests come from 0.0.0.0, not a reliable client address
 				// (ip_address was listed here before the network metadata fix).
-				aStatus, aWeight, aContribution = detection.StatusApproved, 1, 100
+				aStatus, aWeight, aContribution = detection.StatusApproved, 1, 97
 			}
 			wantLinked := []detection.LinkedAccount{
 				{AccountID: a.ID, CorrelationType: detection.CorrelationDirect, Depth: 1, MatchingSignals: aSignals, Path: []uuid.UUID{c.ID, a.ID},
-					CorrelationScore: 100, PreviousRedemptionStatus: aStatus, StatusWeight: aWeight, RiskContribution: aContribution},
+					CorrelationScore: 97, PreviousRedemptionStatus: aStatus, StatusWeight: aWeight, RiskContribution: aContribution},
 				{AccountID: b.ID, CorrelationType: detection.CorrelationIndirect, Depth: 2, MatchingSignals: []detection.Signal{},
 					Path: []uuid.UUID{c.ID, a.ID, b.ID}, PathEvidence: []detection.PathStep{
 						{FromAccountID: c.ID, ToAccountID: a.ID, MatchingSignals: aSignals, Score: 100},
 						{FromAccountID: a.ID, ToAccountID: b.ID, MatchingSignals: both, Score: 100},
-					}, PathScore: detection.IndirectLinkScore, CorrelationScore: detection.IndirectLinkScore,
-					PreviousRedemptionStatus: detection.StatusApproved, StatusWeight: 1, RiskContribution: detection.IndirectLinkScore},
+					}, PathScore: 90, CorrelationScore: 90,
+					PreviousRedemptionStatus: detection.StatusApproved, StatusWeight: 1, RiskContribution: 90},
 			}
 			if !equalJSON(t, linked, wantLinked) {
 				t.Fatalf("linked %s", r.PotentialLinkedAccounts)
@@ -404,7 +421,9 @@ func TestRedeemIndirectCorrelation(t *testing.T) {
 					t.Fatalf("reasons %s", r.Reasons)
 				}
 			}
-			last := reasons[len(reasons)-1]
+			last := reasons[slices.IndexFunc(reasons, func(r detection.Reason) bool {
+				return r.Code == detection.ReasonIndirectLinkedAccountRedemption
+			})]
 			if *last.MatchedAccountID != b.ID || last.Depth != 2 || !equalJSON(t, last.Path, []uuid.UUID{c.ID, a.ID, b.ID}) || last.MatchingSignals != nil {
 				t.Fatalf("indirect reason %s", r.Reasons)
 			}
@@ -586,7 +605,7 @@ func TestRedeemDetectionVisibility(t *testing.T) {
 				t.Fatal(err)
 			}
 			d := res.Detection
-			if d.RiskScore != 100 || len(d.Reasons) != 1 || len(d.PotentialLinkedAccounts) != 1 {
+			if d.RiskScore != 97 || len(d.Reasons) != 1 || len(d.PotentialLinkedAccounts) != 1 {
 				t.Fatalf("detection %s", body)
 			}
 			l := d.PotentialLinkedAccounts[0]
@@ -730,7 +749,7 @@ func TestRedeemConcurrentSharedIdentifiers(t *testing.T) {
 		}
 		_, linked := decodeAssessment(t, r)
 		other := accounts[1-i]
-		if r.RiskScore != 100 || len(linked) != 1 || linked[0].AccountID != other {
+		if r.RiskScore != 97 || len(linked) != 1 || linked[0].AccountID != other {
 			t.Fatalf("pending redemption score=%d linked=%s", r.RiskScore, r.PotentialLinkedAccounts)
 		}
 	}

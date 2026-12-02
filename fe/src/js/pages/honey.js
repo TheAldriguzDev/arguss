@@ -59,10 +59,19 @@ const REASONS = {
   indirectly_linked_account_previous_pending_review: "Indirectly linked account has a pending review",
   email_linked_account_previous_pending_review: "Email-linked account has a pending review",
   mixed_signal_linked_account_previous_pending_review: "Mixed-signal linked account has a pending review",
+  multiple_linked_accounts_previous_redemption: "Several correlated accounts redeemed",
   duplicate_redemption: "Duplicate redemption",
 };
 const LINKED_REASONS = new Set(Object.keys(REASONS).filter((code) => code !== "duplicate_redemption"));
 const CORRELATIONS = { direct: "Direct", indirect: "Indirect", email: "Email" };
+// Signal families of the weighted correlation model (be/src/detection/model.go).
+const FAMILIES = {
+  persistent_identifiers: "persistent IDs",
+  device_fingerprint: "fingerprint",
+  email: "email",
+  network: "network",
+  shipping_address: "address",
+};
 
 // Previous redemption of the same promotion by a correlated account, with
 // the badge class. Mirrors the status weights in be/src/detection/scoring.go:
@@ -267,15 +276,33 @@ function pathSteps(account, steps, pathScore, emails) {
     box.append(row);
   });
   if (pathScore) {
-    const rule = isMixedPath(steps) ? "0.9 × weakest edge" : "fixed score of browser-only indirect paths";
-    box.append(el("div", "muted", `Indirect strength ${pathScore} / 100 (${rule})`));
+    box.append(el("div", "muted", `Indirect strength ${pathScore} / 100 (0.9^(depth − 1) × weakest edge)`));
   }
   return box;
 }
 
+// Rounds a model value for display, e.g. 97.0688 -> "97.07".
+function num(value) {
+  return Number((value || 0).toFixed(2)).toString();
+}
+
+// Explains the risk score: strongest contribution plus the multiplicity
+// bonus of the other qualifying accounts, and the scoring policy.
+function scoringText(scoring) {
+  if (!scoring) return "";
+  let text = ` Risk = strongest contribution ${num(scoring.baseRisk)}`;
+  if (scoring.multiplicityBonus > 0) {
+    text += ` + multiplicity bonus ${num(scoring.multiplicityBonus)} (${scoring.qualifyingAccounts} more account(s), effective count ${num(scoring.effectiveCount)})`;
+    text += ` = ${num(scoring.finalRisk)}, capped at 100`;
+  } else {
+    text += ", no multiplicity bonus";
+  }
+  return `${text}. Policy ${scoring.policy}.`;
+}
+
 // Shows the risk score, its bar and its level. A duplicate redemption is
 // denied by policy, independently of the score, so that is stated explicitly.
-function renderScore(score, status) {
+function renderScore(score, status, scoring) {
   const level = severity(score);
   const node = document.querySelector("#risk-score");
   node.className = `score ${level}`;
@@ -285,6 +312,7 @@ function renderScore(score, status) {
   let levelText = score >= REVIEW_THRESHOLD
     ? `High risk: at or above the review threshold (${REVIEW_THRESHOLD}).`
     : `Low risk: below the review threshold (${REVIEW_THRESHOLD}).`;
+  levelText += scoringText(scoring);
   if (status === "denied") levelText += " The redemption was denied by the one-per-account rule, which does not depend on the score.";
   document.querySelector("#risk-level").textContent = levelText;
 }
@@ -307,6 +335,18 @@ function truncationNote(exploration, observations) {
 // likely the accounts are related, not promotion abuse.
 function strengthCell(score) {
   return el("span", `strength ${severity(score || 0)}`, `Correlation ${score || 0} / 100`);
+}
+
+// Explains a correlation score with the weighted model: the families
+// present (feature × weight), z and the direct score; for indirect accounts
+// also the path score, and which of the two is kept (never their sum).
+function modelText(correlation) {
+  if (!correlation) return "";
+  const terms = (correlation.families || []).filter((f) => f.feature > 0)
+    .map((f) => `${FAMILIES[f.family] || f.family} ${num(f.feature)}×${num(f.weight)}`);
+  let text = `Model: ${num(correlation.bias)}${terms.map((t) => ` + ${t}`).join("")} = z ${num(correlation.z)} → direct ${num(correlation.directScore)}`;
+  if (correlation.indirectScore) text += ` · indirect ${num(correlation.indirectScore)}`;
+  return `${text} · kept ${correlation.selected}`;
 }
 
 // Formats a status weight, e.g. "0.9".
@@ -349,7 +389,7 @@ function renderLinked(linked, emails, exploration, observations) {
     const correlation = el("div");
     correlation.append(el("span", "correlation",
       correlationText(account.correlationType, account.depth, !!account.emailEvidence, account.pathEvidence)),
-    strengthCell(account.correlationScore), previousRedemptionCell(account));
+    strengthCell(account.correlationScore), el("div", "muted", modelText(account.correlation)), previousRedemptionCell(account));
     [accountCell(account.email, account.accountId), correlation, evidenceCell(account, emails)].forEach((content, i) => {
       const cell = el("td");
       cell.dataset.label = headers[i]; // shown as a label on narrow screens
@@ -380,6 +420,7 @@ function renderReasons(reasons, emails) {
     const header = el("div", "chips");
     header.append(el("span", linkedReason ? "badge warn" : "badge bad", REASONS[reason.code] || reason.code), el("span", "mono", reason.code));
     item.append(header, el("p", "", reason.description));
+    if (reason.scoring) item.append(el("p", "muted", scoringText(reason.scoring).trim()));
 
     if (reason.matchedAccountId) {
       const facts = el("dl");
@@ -460,7 +501,7 @@ function renderDetection(detection, status) {
   const reasons = detection.reasons || [];
   const emails = Object.fromEntries(linked.map((a) => [a.accountId, a.email]));
 
-  renderScore(detection.riskScore, status);
+  renderScore(detection.riskScore, status, detection.scoring);
   renderLinked(linked, emails, detection.exploration, detection.observations);
   renderEmail(detection.email);
   renderReasons(reasons, emails);

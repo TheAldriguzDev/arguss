@@ -75,15 +75,19 @@ func TestRedeemMixedSignalScenario(t *testing.T) {
 		t.Fatalf("A: %s", status)
 	}
 	signupIn(t, db, b, p1)
-	if status, d := redeemIn(t, b, p1, promotion.Code); status != "pending_review" || d.RiskScore != 100 {
+	if status, d := redeemIn(t, b, p1, promotion.Code); status != "pending_review" || d.RiskScore != 97 {
 		t.Fatalf("B: %s %d", status, d.RiskScore)
 	}
 	signupIn(t, db, c, p3)
 	status, details := redeemIn(t, c, p3, promotion.Code)
 
 	r := storedRedemptions(t, db, c.ID)[0]
-	if status != "pending_review" || r.Status != "pending_review" || r.RiskScore != 86 || details.RiskScore != 86 {
-		t.Fatalf("C: status=%s stored=%s score=%d", status, r.Status, r.RiskScore)
+	// B gives the base risk (0.9 * 95.3 = 85.7); A (85.5) adds a
+	// multiplicity bonus of 5 * log2(1 + 0.855) = 4.5: 90.2 (intentional
+	// change: it was max(85.7, 85.5) = 86).
+	if status != "pending_review" || r.Status != "pending_review" || r.RiskScore != 90 || details.RiskScore != 90 ||
+		details.Scoring.QualifyingAccounts != 1 || *details.Scoring.BaseAccountID != b.ID {
+		t.Fatalf("C: status=%s stored=%s score=%d scoring %+v", status, r.Status, r.RiskScore, details.Scoring)
 	}
 	// C -> B costs no email query (B has C's canonical email, already known).
 	if e := details.Exploration; e.Queries != 3 || e.CanonicalEmailLookups != 0 || e.Truncated {
@@ -113,7 +117,7 @@ func TestRedeemMixedSignalScenario(t *testing.T) {
 
 	// Both reasons are persisted with their evidence.
 	rb, ra := reasonFor(reasons, b.ID), reasonFor(reasons, a.ID)
-	if len(reasons) != 2 || rb == nil || ra == nil {
+	if len(reasons) != 3 || rb == nil || ra == nil || reasons[2].Code != detection.ReasonMultipleLinkedAccounts || reasons[2].Scoring == nil {
 		t.Fatalf("reasons %s", r.Reasons)
 	}
 	if rb.Code != detection.ReasonEmailLinkedAccountPendingReview || rb.Score != 95 || rb.RiskContribution != 86 ||
@@ -156,8 +160,8 @@ func TestRedeemMixedSignalOppositeDirection(t *testing.T) {
 	}
 }
 
-// Repeated suspicious attempts by B never accumulate: C's risk stays 86 and
-// B gives one reason.
+// Repeated suspicious attempts by B never accumulate: C's risk stays 90 (as
+// with a single attempt) and B gives one reason.
 func TestRedeemRepeatedPendingAttempts(t *testing.T) {
 	useTransaction(t)
 	db := database.DB
@@ -170,8 +174,8 @@ func TestRedeemRepeatedPendingAttempts(t *testing.T) {
 	redeemIn(t, a, p1, promotion.Code)
 	signupIn(t, db, b, p1)
 	for i := range 3 {
-		// Never denied: B has no approved redemption; never above 100.
-		if status, d := redeemIn(t, b, p1, promotion.Code); status != "pending_review" || d.RiskScore != 100 {
+		// Never denied: B has no approved redemption; never above 97.
+		if status, d := redeemIn(t, b, p1, promotion.Code); status != "pending_review" || d.RiskScore != 97 {
 			t.Fatalf("B attempt %d: %s %d", i+1, status, d.RiskScore)
 		}
 	}
@@ -181,11 +185,11 @@ func TestRedeemRepeatedPendingAttempts(t *testing.T) {
 	reasons, _ := decodeAssessment(t, r)
 	bReasons := 0
 	for _, reason := range reasons {
-		if *reason.MatchedAccountID == b.ID {
+		if reason.MatchedAccountID != nil && *reason.MatchedAccountID == b.ID {
 			bReasons++
 		}
 	}
-	if status != "pending_review" || details.RiskScore != 86 || r.RiskScore != 86 || bReasons != 1 || len(reasons) != 2 {
+	if status != "pending_review" || details.RiskScore != 90 || r.RiskScore != 90 || bReasons != 1 || len(reasons) != 3 {
 		t.Fatalf("C: %s %d, %d reasons for B: %s", status, r.RiskScore, bReasons, r.Reasons)
 	}
 }
@@ -216,10 +220,11 @@ func TestRedeemFuzzyEmailIsNotAGraphEdge(t *testing.T) {
 		lb.EmailEvidence.Score >= detection.CanonicalEmailScore {
 		t.Fatalf("linked %s", r.PotentialLinkedAccounts)
 	}
-	// B's pending review still weighs on its own (weak) email evidence.
-	want := int(float64(lb.EmailEvidence.Score)*detection.PendingReviewStatusWeight + 0.5)
-	if status != "approved" || r.RiskScore != want || lb.RiskContribution != want || details.Exploration.Queries != 0 {
-		t.Fatalf("status=%s score=%d want %d exploration %+v", status, r.RiskScore, want, details.Exploration)
+	// B's pending review still weighs on its own (weak) email evidence,
+	// below the review threshold.
+	if status != "approved" || r.RiskScore != lb.RiskContribution || lb.RiskContribution == 0 || r.RiskScore >= detection.ReviewThreshold ||
+		lb.PreviousRedemptionStatus != detection.StatusPendingReview || details.Exploration.Queries != 0 {
+		t.Fatalf("status=%s score=%d linked %+v exploration %+v", status, r.RiskScore, lb, details.Exploration)
 	}
 }
 

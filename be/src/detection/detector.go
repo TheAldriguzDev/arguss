@@ -4,6 +4,9 @@
 package detection
 
 import (
+	"math"
+	"slices"
+
 	"argus_be/src/database/models"
 
 	"github.com/google/uuid"
@@ -26,7 +29,10 @@ const (
 	ReasonIndirectLinkedAccountPendingReview    = "indirectly_linked_account_previous_pending_review"
 	ReasonEmailLinkedAccountPendingReview       = "email_linked_account_previous_pending_review"
 	ReasonMixedSignalLinkedAccountPendingReview = "mixed_signal_linked_account_previous_pending_review"
-	duplicateRedemptionDescription              = "This account has already redeemed this promotion."
+	// Several distinct correlated accounts with a relevant previous redemption.
+	ReasonMultipleLinkedAccounts   = "multiple_linked_accounts_previous_redemption"
+	duplicateRedemptionDescription = "This account has already redeemed this promotion."
+	multipleAccountsDescription    = "Several distinct correlated accounts have redeemed this promotion or have an attempt pending review: the risk is raised above the strongest one (multiplicity bonus)."
 )
 
 // reasonFamily is the evidence family of a linked account's reason, with its
@@ -55,7 +61,8 @@ const (
 // depth, path, path evidence and path score when indirectly linked, and with
 // its email evidence when the emails match. The code names the evidence family
 // giving the score and the previous redemption status; the status weight
-// turns the correlation score into the risk contribution.
+// turns the correlation score into the risk contribution. The multiplicity
+// reason has no account: it carries the risk scoring summary instead.
 type Reason struct {
 	Code                     string         `json:"code"`
 	Description              string         `json:"description"`
@@ -70,6 +77,7 @@ type Reason struct {
 	PreviousRedemptionStatus string         `json:"previousRedemptionStatus,omitempty"`
 	StatusWeight             float64        `json:"statusWeight,omitempty"`
 	RiskContribution         int            `json:"riskContribution,omitempty"`
+	Scoring                  *RiskScoring   `json:"scoring,omitempty"`
 }
 
 // RedemptionAttempt is the input of the risk assessment.
@@ -88,29 +96,58 @@ type RedemptionAttempt struct {
 }
 
 // Result is the outcome of the risk assessment. Slices are never nil, so
-// they serialize as [] into the redemption's JSONB columns.
+// they serialize as [] into the redemption's JSONB columns. RiskScore is
+// Scoring.FinalRisk rounded.
 type Result struct {
 	RiskScore               int             `json:"riskScore"`
 	Status                  string          `json:"status"`
 	Reasons                 []Reason        `json:"reasons"`
 	PotentialLinkedAccounts []LinkedAccount `json:"potentialLinkedAccounts"`
+	Scoring                 RiskScoring     `json:"scoring"`
+}
+
+// RiskScoring explains the promotion abuse risk: the strongest single
+// contribution (BaseRisk, from BaseAccountID), plus the multiplicity bonus of
+// the other qualifying accounts (QualifyingAccounts, excluding the base
+// account, whose contributions sum to EffectiveCount), capped at 100. Values
+// keep full precision; only the result's RiskScore is rounded.
+type RiskScoring struct {
+	Policy               string      `json:"policy"`
+	BaseRisk             float64     `json:"baseRisk"`
+	BaseAccountID        *uuid.UUID  `json:"baseAccountId,omitempty"`
+	QualifyingAccounts   int         `json:"qualifyingAccounts"`
+	QualifyingAccountIDs []uuid.UUID `json:"qualifyingAccountIds"`
+	EffectiveCount       float64     `json:"effectiveCount"`
+	Alpha                float64     `json:"alpha"`
+	MaxBonus             float64     `json:"maxBonus"`
+	MinCorrelation       float64     `json:"minCorrelation"`
+	MultiplicityBonus    float64     `json:"multiplicityBonus"`
+	FinalRisk            float64     `json:"finalRisk"`
+}
+
+// riskCandidate is a linked account with a relevant previous redemption.
+type riskCandidate struct {
+	accountID                 uuid.UUID
+	correlation, contribution float64
 }
 
 // AssessRedemption computes the promotion abuse risk of a redemption attempt
-// and decides its status. Each linked account gets its correlation score
-// (strongest of its graph and email evidence) and its relevant previous
-// redemption of the promotion; its risk contribution is the correlation score
-// times the status weight (approved 1.0, pending_review 0.9, denied or none
-// 0). The risk score is the highest contribution of a single linked account,
-// rounded only at the end: never a sum across accounts or evidence families,
-// and never built on the risk scores or reasons of previous assessments.
+// and decides its status. Each distinct linked account gets its correlation
+// score (the weighted model over its direct evidence, or its indirect path
+// score if stronger, see correlate) and its relevant previous redemption of
+// the promotion; its risk contribution is the correlation score times the
+// status weight (approved 1.0, pending_review 0.9, denied or none 0). The
+// risk score is the highest contribution plus the bounded multiplicity bonus
+// of the other qualifying accounts (see scoreRisk), rounded only at the end.
+// It is never built on the risk scores or reasons of previous assessments.
 // Linked accounts are always reported, even when they add no risk or the
 // redemption is denied.
 func AssessRedemption(attempt RedemptionAttempt) Result {
 	statuses := previousStatuses(attempt.LinkedRedemptions, attempt.PromotionID)
 	linked := make([]LinkedAccount, 0, len(attempt.LinkedAccounts))
 	reasons := []Reason{}
-	risk := 0.0
+	candidates := []riskCandidate{}
+	seen := map[uuid.UUID]bool{}
 
 	if attempt.AlreadyRedeemed {
 		reasons = append(reasons, Reason{
@@ -120,15 +157,21 @@ func AssessRedemption(attempt RedemptionAttempt) Result {
 	}
 
 	for _, account := range attempt.LinkedAccounts {
-		correlation := correlationScore(account)
+		if seen[account.AccountID] {
+			continue
+		}
+		seen[account.AccountID] = true
+
+		correlation := correlate(account)
 		status := statuses[account.AccountID]
 		if status == "" {
 			status = StatusNone
 		}
 		weight := statusWeight(status)
-		contribution := correlation * weight
+		contribution := correlation.Score * weight
 
-		account.CorrelationScore = roundScore(correlation)
+		account.Correlation = &correlation
+		account.CorrelationScore = roundScore(correlation.Score)
 		account.PreviousRedemptionStatus, account.StatusWeight = status, weight
 		account.RiskContribution = roundScore(contribution)
 		linked = append(linked, account)
@@ -136,17 +179,67 @@ func AssessRedemption(attempt RedemptionAttempt) Result {
 		if weight == 0 {
 			continue
 		}
-		risk = max(risk, contribution)
+		candidates = append(candidates, riskCandidate{account.AccountID, correlation.Score, contribution})
 		reasons = append(reasons, linkedRedemptionReason(account))
 	}
 
-	riskScore := roundScore(risk)
+	scoring := scoreRisk(candidates)
+	if scoring.MultiplicityBonus > 0 {
+		reasons = append(reasons, Reason{Code: ReasonMultipleLinkedAccounts, Description: multipleAccountsDescription, Scoring: &scoring})
+	}
+
+	riskScore := roundScore(scoring.FinalRisk)
 	return Result{
 		RiskScore:               riskScore,
 		Status:                  decide(riskScore, attempt.AlreadyRedeemed),
 		Reasons:                 reasons,
 		PotentialLinkedAccounts: linked,
+		Scoring:                 scoring,
 	}
+}
+
+// scoreRisk combines the risk contributions: the strongest one is the base
+// risk (first on ties); every other account whose correlation reaches
+// MultiplicityMinCorrelation adds its contribution / 100 to the effective
+// count, which gives the multiplicity bonus. Without candidates it is 0.
+func scoreRisk(candidates []riskCandidate) RiskScoring {
+	s := RiskScoring{
+		Policy:               ScoringPolicyVersion,
+		QualifyingAccountIDs: []uuid.UUID{},
+		Alpha:                MultiplicityAlpha,
+		MaxBonus:             MaxMultiplicityBonus,
+		MinCorrelation:       MultiplicityMinCorrelation,
+	}
+	base := -1
+	for i, c := range candidates {
+		if base < 0 || c.contribution > candidates[base].contribution {
+			base = i
+		}
+	}
+	if base < 0 {
+		return s
+	}
+
+	s.BaseRisk = candidates[base].contribution
+	s.BaseAccountID = &candidates[base].accountID
+	for i, c := range candidates {
+		if i == base || c.correlation < MultiplicityMinCorrelation {
+			continue
+		}
+		s.EffectiveCount += c.contribution / MaxScore
+		s.QualifyingAccountIDs = append(s.QualifyingAccountIDs, c.accountID)
+	}
+	s.QualifyingAccounts = len(s.QualifyingAccountIDs)
+	s.MultiplicityBonus = multiplicityBonus(s.EffectiveCount)
+	s.FinalRisk = min(MaxScore, s.BaseRisk+s.MultiplicityBonus)
+	return s
+}
+
+// multiplicityBonus is the bounded, logarithmic bonus of an effective count
+// of additional accounts: 0 for none, diminishing returns, at most
+// MaxMultiplicityBonus.
+func multiplicityBonus(effectiveCount float64) float64 {
+	return min(MaxMultiplicityBonus, MultiplicityAlpha*math.Log2(1+effectiveCount))
 }
 
 // previousStatuses returns, per account, the most relevant status of its
@@ -166,10 +259,10 @@ func previousStatuses(redemptions []models.Redemption, promotionID uuid.UUID) ma
 }
 
 // linkedRedemptionReason explains the risk added by a linked account with a
-// previous approved or pending_review redemption. Its family is email when
-// the email evidence is stronger than the graph one, otherwise mixed-signal
-// (indirect path with a canonical email edge), indirect (browser-only path)
-// or direct. Indirect and mixed reasons name the path and its evidence; they
+// previous approved or pending_review redemption. Its family is mixed-signal
+// (indirect path with a canonical email edge) or indirect (browser-only path)
+// when the path score is selected, email when the selected direct evidence is
+// only email, otherwise direct. Indirect and mixed reasons name the path and its evidence; they
 // list signals only when they come from the email (the account shares no
 // browser identifier with the current one).
 func linkedRedemptionReason(account LinkedAccount) Reason {
@@ -190,12 +283,12 @@ func linkedRedemptionReason(account LinkedAccount) Reason {
 
 	family := linkedFamily
 	switch {
-	case float64(emailEvidenceScore(account)) > graphScore(account):
-		family = emailFamily
-	case account.CorrelationType == CorrelationIndirect && isMixedPath(account.PathEvidence):
+	case account.Correlation.Selected == SelectedIndirect && isMixedPath(account.PathEvidence):
 		family, reason.MatchingSignals = mixedFamily, nil
-	case account.CorrelationType == CorrelationIndirect:
+	case account.Correlation.Selected == SelectedIndirect:
 		family, reason.MatchingSignals = indirectFamily, nil
+	case !hasBrowserSignal(account.MatchingSignals):
+		family = emailFamily
 	}
 
 	reason.Code, reason.Description = family.approved, family.subject+approvedDescription
@@ -203,4 +296,15 @@ func linkedRedemptionReason(account LinkedAccount) Reason {
 		reason.Code, reason.Description = family.pendingReview, family.subject+pendingReviewDescription
 	}
 	return reason
+}
+
+// hasBrowserSignal reports whether any signal is a browser signal (shared
+// observation data rather than email evidence).
+func hasBrowserSignal(signals []Signal) bool {
+	for _, m := range matchers {
+		if slices.Contains(signals, m.signal) {
+			return true
+		}
+	}
+	return false
 }

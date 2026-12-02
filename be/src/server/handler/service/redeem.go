@@ -54,9 +54,11 @@ type RedeemResponse struct {
 	Detection    *DetectionDetails `json:"detection,omitempty"`
 }
 
-// DetectionDetails is the assessment shown on the honeypage.
+// DetectionDetails is the assessment shown on the honeypage. Scoring
+// explains the risk score (base risk, multiplicity bonus, policy version).
 type DetectionDetails struct {
 	RiskScore               int                    `json:"riskScore"`
+	Scoring                 detection.RiskScoring  `json:"scoring"`
 	Reasons                 []detection.Reason     `json:"reasons"`
 	PotentialLinkedAccounts []LinkedAccountDetails `json:"potentialLinkedAccounts"`
 	Exploration             ExplorationDetails     `json:"exploration"`
@@ -468,6 +470,7 @@ func newDetectionDetails(tx *gorm.DB, outcome assessment) (*DetectionDetails, er
 
 	return &DetectionDetails{
 		RiskScore:               result.RiskScore,
+		Scoring:                 result.Scoring,
 		Reasons:                 result.Reasons,
 		PotentialLinkedAccounts: linked,
 		Exploration:             outcome.exploration,

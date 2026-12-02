@@ -138,8 +138,10 @@ func TestExploreMultiSignalGraph(t *testing.T) {
 			obs(accountD, "signup", new(c4), new(l3)),
 		}, []models.AccountEmailFeature{feature(accountB, "bob@example.com"), feature(accountD, currentCanon)},
 			canonicalSeed(t, accountD), defaultLimits,
-			// B -> A is browser-only (50); D -> A has a canonical email edge (72).
-			[]LinkedAccount{directB, eD, indirect(eD, accountA, localOnly...)},
+			// B -> A (100, then cookie 80) and D -> A (canonical 95, then
+			// local storage 80) both score 0.9 * 80 = 72: the smallest
+			// intermediate wins. (Before, browser-only paths had a fixed 50.)
+			[]LinkedAccount{directB, eD, indirect(directB, accountA, cookieOnly...)},
 			Exploration{Queries: 4, IdentifierLookups: 4, CanonicalEmailLookups: 1}},
 		{"equal paths: smallest intermediate", []models.Observation{
 			obs(accountD, "signup", new(c1), new(l1)),
@@ -248,8 +250,11 @@ func TestPathScore(t *testing.T) {
 		{"both identifiers (100) + canonical email (95)", [][]Signal{both, canonical}, 86},
 		{"canonical email (95) + single identifier (80)", [][]Signal{canonical, cookieOnly}, 72},
 		{"single identifier (80) + canonical email (95)", [][]Signal{localOnly, canonical}, 72},
-		{"browser only, both identifiers: fixed 50", [][]Signal{both, both}, IndirectLinkScore},
-		{"browser only, single identifiers: fixed 50", [][]Signal{cookieOnly, localOnly}, IndirectLinkScore},
+		// Intentional change: browser-only paths use the same rule (they
+		// had a fixed 50).
+		{"browser only, both identifiers", [][]Signal{both, both}, 90},
+		{"browser only, single identifiers", [][]Signal{cookieOnly, localOnly}, 72},
+		{"browser only, both then single", [][]Signal{both, localOnly}, 72},
 		{"canonical email on both steps", [][]Signal{canonical, canonical}, 86},
 		{"browser and canonical email on one edge: max, never summed", [][]Signal{append(slices.Clone(cookieOnly), SignalCanonicalEmail), both}, 86},
 	}
@@ -268,6 +273,12 @@ func TestPathScore(t *testing.T) {
 		edgeScore(cookieOnly) != 80 || edgeScore([]Signal{SignalEmailHandle}) != 0 {
 		t.Fatal("edge scores")
 	}
+	// Fingerprint, network, address and weaker email evidence never
+	// strengthen an edge.
+	weak := []Signal{SignalFingerprintID, SignalDeviceHash, SignalShippingAddress, SignalIPAddress, SignalHTTPHeaders, SignalEmailHandle}
+	if edgeScore(weak) != 0 || edgeScore(append(slices.Clone(cookieOnly), weak...)) != 80 {
+		t.Fatal("non-traversable evidence changed an edge score")
+	}
 }
 
 // The examples of the specification: contribution = correlation x weight,
@@ -283,12 +294,15 @@ func TestStatusWeightedRisk(t *testing.T) {
 		want        int
 		wantStatus  string
 	}{
-		{"100, approved", link(accountA, both...), []string{StatusApproved}, 100, 100, StatusPendingReview},
-		{"100, pending_review", link(accountA, both...), []string{StatusPendingReview}, 100, 90, StatusPendingReview},
+		// Both identifiers: 97.1 under the weighted model (100 before).
+		{"97, approved", link(accountA, both...), []string{StatusApproved}, 97, 97, StatusPendingReview},
+		{"97, pending_review", link(accountA, both...), []string{StatusPendingReview}, 97, 87, StatusPendingReview},
 		{"95, approved", canonical, []string{StatusApproved}, 95, 95, StatusPendingReview},
 		{"95, pending_review", canonical, []string{StatusPendingReview}, 95, 86, StatusPendingReview},
-		{"80, pending_review", link(accountA, cookieOnly...), []string{StatusPendingReview}, 80, 72, StatusApproved},
-		{"65, pending_review", handle, []string{StatusPendingReview}, 65, 59, StatusApproved},
+		// One identifier: 86.7 (80 before); 0.9 * 86.7 = 78.0 stays below 80.
+		{"87, pending_review", link(accountA, cookieOnly...), []string{StatusPendingReview}, 87, 78, StatusApproved},
+		// Handle: 75.1 (65 before).
+		{"75, pending_review", handle, []string{StatusPendingReview}, 75, 68, StatusApproved},
 		{"95, denied", canonical, []string{StatusDenied}, 95, 0, StatusApproved},
 		{"95, no previous redemption", canonical, nil, 95, 0, StatusApproved},
 	}
@@ -310,7 +324,7 @@ func TestStatusWeightedRisk(t *testing.T) {
 			if a.PreviousRedemptionStatus != wantStatus || a.StatusWeight != statusWeight(wantStatus) {
 				t.Fatalf("status %q weight %v", a.PreviousRedemptionStatus, a.StatusWeight)
 			}
-			if (len(result.Reasons) == 1) != (tc.want > 0) {
+			if (len(result.Reasons) == 1) != (tc.want > 0) || result.Scoring.MultiplicityBonus != 0 {
 				t.Fatalf("reasons %+v", result.Reasons)
 			}
 		})
@@ -333,25 +347,25 @@ func TestPreviousRedemptionStatus(t *testing.T) {
 		wantRisk    int
 		wantCode    string
 	}{
-		{"approved", []models.Redemption{r(promotion, StatusApproved, 0)}, StatusApproved, 100, ReasonLinkedAccountPreviousRedemption},
-		{"pending_review", []models.Redemption{r(promotion, StatusPendingReview, 100)}, StatusPendingReview, 90, ReasonLinkedAccountPendingReview},
+		{"approved", []models.Redemption{r(promotion, StatusApproved, 0)}, StatusApproved, 97, ReasonLinkedAccountPreviousRedemption},
+		{"pending_review", []models.Redemption{r(promotion, StatusPendingReview, 100)}, StatusPendingReview, 87, ReasonLinkedAccountPendingReview},
 		{"denied", []models.Redemption{r(promotion, StatusDenied, 100)}, StatusDenied, 0, ""},
 		{"no previous redemption", nil, StatusNone, 0, ""},
 		{"multiple pending_review attempts never accumulate", []models.Redemption{
 			r(promotion, StatusPendingReview, 100), r(promotion, StatusPendingReview, 100), r(promotion, StatusPendingReview, 100),
-		}, StatusPendingReview, 90, ReasonLinkedAccountPendingReview},
+		}, StatusPendingReview, 87, ReasonLinkedAccountPendingReview},
 		{"approved takes precedence over pending_review", []models.Redemption{
 			r(promotion, StatusPendingReview, 100), r(promotion, StatusApproved, 0), r(promotion, StatusPendingReview, 100),
-		}, StatusApproved, 100, ReasonLinkedAccountPreviousRedemption},
+		}, StatusApproved, 97, ReasonLinkedAccountPreviousRedemption},
 		{"pending_review takes precedence over denied", []models.Redemption{
 			r(promotion, StatusDenied, 100), r(promotion, StatusPendingReview, 100),
-		}, StatusPendingReview, 90, ReasonLinkedAccountPendingReview},
+		}, StatusPendingReview, 87, ReasonLinkedAccountPendingReview},
 		{"different promotion", []models.Redemption{
 			r(otherPromotion, StatusApproved, 0), r(otherPromotion, StatusPendingReview, 100),
 		}, StatusNone, 0, ""},
 		{"different promotion approved, this one pending", []models.Redemption{
 			r(otherPromotion, StatusApproved, 0), r(promotion, StatusPendingReview, 100),
-		}, StatusPendingReview, 90, ReasonLinkedAccountPendingReview},
+		}, StatusPendingReview, 87, ReasonLinkedAccountPendingReview},
 		{"unknown statuses are ignored", []models.Redemption{r(promotion, "cancelled", 100)}, StatusNone, 0, ""},
 	}
 	for _, tc := range cases {
@@ -400,21 +414,23 @@ func TestPendingReviewDoesNotAmplify(t *testing.T) {
 	history = append(history, models.Redemption{AccountID: x3, PromotionID: promotion, Status: r3.Status, RiskScore: 100})
 	r4 := assess(x3)
 
-	if r2.RiskScore != 100 || r2.Status != StatusPendingReview {
+	if r2.RiskScore != 97 || r2.Status != StatusPendingReview {
 		t.Fatalf("X2 %+v", r2)
 	}
-	if r3.RiskScore != 90 || r4.RiskScore != 90 || r3.Status != StatusPendingReview || r4.Status != StatusPendingReview {
-		t.Fatalf("X3 %d %s, X4 %d %s: want 90 at every step", r3.RiskScore, r3.Status, r4.RiskScore, r4.Status)
+	if r3.RiskScore != 87 || r4.RiskScore != 87 || r3.Status != StatusPendingReview || r4.Status != StatusPendingReview {
+		t.Fatalf("X3 %d %s, X4 %d %s: want 87 at every step", r3.RiskScore, r3.Status, r4.RiskScore, r4.Status)
 	}
 
-	// Many linked accounts pending review: the maximum, never a sum.
+	// Many linked accounts pending review: the strongest (0.9 * 97.1 = 87.4)
+	// plus a bounded multiplicity bonus (5 * log2(1 + 2 * 0.874) = 7.3),
+	// never a sum. Each account counts once despite its repeated attempts.
 	linked := []LinkedAccount{link(accountA, both...), link(accountB, both...), link(accountC, both...)}
 	redemptions := []models.Redemption{}
 	for _, a := range linked {
 		redemptions = append(redemptions, redemption(a.AccountID, promotion, StatusPendingReview), redemption(a.AccountID, promotion, StatusPendingReview))
 	}
 	result := AssessRedemption(RedemptionAttempt{PromotionID: promotion, LinkedAccounts: linked, LinkedRedemptions: redemptions})
-	if result.RiskScore != 90 || len(result.Reasons) != 3 {
+	if result.RiskScore != 95 || len(result.Reasons) != 4 || result.Scoring.QualifyingAccounts != 2 {
 		t.Fatalf("risk %d reasons %d", result.RiskScore, len(result.Reasons))
 	}
 }
@@ -452,7 +468,9 @@ func TestMixedSignalScenario(t *testing.T) {
 	}{
 		{"B pending, A approved", []models.Redemption{
 			redemption(accountA, promotion, StatusApproved), redemption(accountB, promotion, StatusPendingReview),
-		}, 86, StatusPendingReview, []string{ReasonEmailLinkedAccountPendingReview, ReasonMixedSignalLinkedAccountRedemption}},
+			// B gives the base (0.9 * 95.3 = 85.7); A (85.5) adds
+			// 5 * log2(1 + 0.855) = 4.5.
+		}, 90, StatusPendingReview, []string{ReasonEmailLinkedAccountPendingReview, ReasonMixedSignalLinkedAccountRedemption, ReasonMultipleLinkedAccounts}},
 		{"B pending only", []models.Redemption{redemption(accountB, promotion, StatusPendingReview)},
 			86, StatusPendingReview, []string{ReasonEmailLinkedAccountPendingReview}},
 		{"A approved only", []models.Redemption{redemption(accountA, promotion, StatusApproved)},
