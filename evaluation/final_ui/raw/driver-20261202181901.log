@@ -1,0 +1,10 @@
+H1: approved 0 OK
+Fa: approved 75 OK
+Dup: denied 0 OK
+Aiso: pending_review 98 OK
+C: pending_review 95 OK
+D: pending_review 90 OK
+E: pending_review 90 OK
+Fc: pending_review 99 OK
+G3: pending_review 100 OK
+run 20261202181901: 9 cases, 9 met every expectation -> /private/tmp/claude-501/s/382277948156/scratchpad/fu-run/results-20261202181901.json

@@ -1,0 +1,507 @@
+{
+  "run": "20261202182102",
+  "results": [
+    {
+      "case": "C",
+      "title": "Canonical email (Gmail alias)",
+      "kind": "real, two isolated profiles, CDN blocked",
+      "promotion": "FU-20261202182102-C",
+      "emails": {
+        "C1": "aexe.knmczj@gmail.com",
+        "C2": "aexeknmczj+promo@gmail.com"
+      },
+      "ids": [
+        {
+          "account": "C1",
+          "browser": "C-p1",
+          "device": "c3b82299-a0ff-46e0-aafa-b81be8c5897a",
+          "local": "8be31d02-3eb3-4ee2-9b18-9ee0f1255145",
+          "cdn": "blocked",
+          "fingerprintSent": false,
+          "xff": null
+        },
+        {
+          "account": "C2",
+          "browser": "C-p2",
+          "device": "69357419-0c2e-4e66-9638-80ec34b5d3df",
+          "local": "9661e3c4-b2af-440a-8af0-0e629c49cf68",
+          "cdn": "blocked",
+          "fingerprintSent": false,
+          "xff": null
+        }
+      ],
+      "attempts": [
+        {
+          "account": "C1",
+          "status": "approved",
+          "httpStatus": 201,
+          "requests": 1,
+          "uiScore": 0,
+          "ui": {
+            "bannerKind": "ok",
+            "bannerTitle": "Approved",
+            "bannerText": "The promotion was redeemed.",
+            "detectionShown": true,
+            "riskScore": 0,
+            "riskLevel": "Below the review threshold (80).",
+            "primaryReason": "No correlated accounts found",
+            "primaryText": "No evidence links this account to another one.",
+            "stats": {
+              "Correlated accounts": 0,
+              "Previously approved": 0,
+              "Previously pending review": 0
+            },
+            "breakdown": {
+              "Strongest contribution": "0",
+              "Multiplicity bonus": "0",
+              "Final risk": "0"
+            },
+            "accounts": [],
+            "visibleRows": 0,
+            "openDetails": 0,
+            "techSections": [
+              "Email analysis",
+              "Persistent identifiers",
+              "Browser fingerprint components",
+              "Network metadata",
+              "Shipping address",
+              "Graph exploration",
+              "Scoring parameters",
+              "Candidate retrieval and performance"
+            ],
+            "warnings": [],
+            "empty": "No correlated accounts found."
+          },
+          "detection": {
+            "riskScore": 0,
+            "scoring": {
+              "policy": "weighted-logistic-v1",
+              "baseRisk": 0,
+              "qualifyingAccounts": 0,
+              "qualifyingAccountIds": [],
+              "effectiveCount": 0,
+              "alpha": 5,
+              "maxBonus": 15,
+              "minCorrelation": 80,
+              "multiplicityBonus": 0,
+              "finalRisk": 0
+            },
+            "reasons": [],
+            "potentialLinkedAccounts": [],
+            "exploration": {
+              "queries": 0,
+              "identifierLookups": 0,
+              "canonicalEmailLookups": 0,
+              "truncated": false,
+              "elapsedMs": 0.018
+            },
+            "observations": {
+              "rows": 1,
+              "truncated": [],
+              "limits": {
+                "identifiers": 500,
+                "fingerprint": 100,
+                "address": 100
+              }
+            },
+            "email": {
+              "features": {
+                "isDisposable": false,
+                "canonicalEmail": "aexeknmczj@gmail.com",
+                "domain": "gmail.com",
+                "handle": "aexe.knmczj",
+                "normalizedHandle": "aexeknmczj",
+                "alphabeticStem": "aexeknmczj",
+                "alphabeticTokens": [
+                  "aexe",
+                  "knmczj"
+                ],
+                "numericTokens": [],
+                "tokenKey": "aexe|knmczj"
+              },
+              "retrieval": {
+                "featuresMissing": false,
+                "candidates": 0,
+                "linked": 0,
+                "truncated": false,
+                "limit": 50,
+                "elapsedMs": 148.36
+              }
+            }
+          }
+        },
+        {
+          "account": "C2",
+          "status": "pending_review",
+          "httpStatus": 201,
+          "requests": 1,
+          "uiScore": 95,
+          "ui": {
+            "bannerKind": "warn",
+            "bannerTitle": "Pending review",
+            "bannerText": "Possible promotion abuse: the redemption was sent to manual review.",
+            "detectionShown": true,
+            "riskScore": 95,
+            "riskLevel": "At or above the review threshold (80).",
+            "primaryReason": "Email-linked account already redeemed",
+            "primaryText": "aexe.knmczj@gmail.com · Canonical email · correlation 95",
+            "stats": {
+              "Correlated accounts": 1,
+              "Previously approved": 1,
+              "Previously pending review": 0
+            },
+            "breakdown": {
+              "Strongest contribution": "95.26",
+              "Multiplicity bonus": "0",
+              "Final risk": "95"
+            },
+            "accounts": [
+              {
+                "email": "aexe.knmczj@gmail.com",
+                "evidence": "Canonical email",
+                "previous": "Approved",
+                "contribution": 95,
+                "chain": [],
+                "edges": []
+              }
+            ],
+            "visibleRows": 1,
+            "openDetails": 0,
+            "techSections": [
+              "Email analysis",
+              "Persistent identifiers",
+              "Browser fingerprint components",
+              "Network metadata",
+              "Shipping address",
+              "Graph exploration",
+              "Scoring parameters",
+              "Candidate retrieval and performance"
+            ],
+            "warnings": [],
+            "empty": null,
+            "screenshot": {
+              "file": "screenshots/C-C2.png",
+              "height": 1443
+            },
+            "expandedScreenshot": {
+              "file": "screenshots/C-C2-expanded.png",
+              "height": 2600
+            },
+            "technicalScreenshot": {
+              "file": "screenshots/C-C2-technical.png",
+              "height": 1124
+            }
+          },
+          "detection": {
+            "riskScore": 95,
+            "scoring": {
+              "policy": "weighted-logistic-v1",
+              "baseRisk": 95.25741268224334,
+              "baseAccountId": "3dc3c0ec-37ae-4cc8-ba7e-8b8ac5af6ee9",
+              "qualifyingAccounts": 0,
+              "qualifyingAccountIds": [],
+              "effectiveCount": 0,
+              "alpha": 5,
+              "maxBonus": 15,
+              "minCorrelation": 80,
+              "multiplicityBonus": 0,
+              "finalRisk": 95.25741268224334
+            },
+            "reasons": [
+              {
+                "code": "email_linked_account_previous_redemption",
+                "description": "An account with a matching or similar email address has already redeemed this promotion.",
+                "matchedAccountId": "3dc3c0ec-37ae-4cc8-ba7e-8b8ac5af6ee9",
+                "matchingSignals": [
+                  "canonical_email_match",
+                  "email_handle_match",
+                  "email_stem_match"
+                ],
+                "score": 95,
+                "emailEvidence": {
+                  "signals": [
+                    "canonical_email_match",
+                    "email_handle_match",
+                    "email_stem_match"
+                  ],
+                  "handleSimilarity": 1,
+                  "stemSimilarity": 1,
+                  "score": 95,
+                  "explanation": "Same canonical email address once the provider's aliases (Gmail dots, plus suffixes) are removed."
+                },
+                "previousRedemptionStatus": "approved",
+                "statusWeight": 1,
+                "riskContribution": 95
+              }
+            ],
+            "potentialLinkedAccounts": [
+              {
+                "accountId": "3dc3c0ec-37ae-4cc8-ba7e-8b8ac5af6ee9",
+                "correlationType": "email",
+                "depth": 1,
+                "matchingSignals": [
+                  "canonical_email_match",
+                  "email_handle_match",
+                  "email_stem_match"
+                ],
+                "path": [
+                  "6f4a6186-2488-4f5c-9425-9a9f3a2635d4",
+                  "3dc3c0ec-37ae-4cc8-ba7e-8b8ac5af6ee9"
+                ],
+                "emailEvidence": {
+                  "signals": [
+                    "canonical_email_match",
+                    "email_handle_match",
+                    "email_stem_match"
+                  ],
+                  "handleSimilarity": 1,
+                  "stemSimilarity": 1,
+                  "score": 95,
+                  "explanation": "Same canonical email address once the provider's aliases (Gmail dots, plus suffixes) are removed."
+                },
+                "correlationScore": 95,
+                "correlation": {
+                  "policy": "weighted-logistic-v1",
+                  "families": [
+                    {
+                      "family": "persistent_identifiers",
+                      "feature": 0,
+                      "weight": 6.5,
+                      "contribution": 0
+                    },
+                    {
+                      "family": "device_fingerprint",
+                      "feature": 0,
+                      "weight": 3.5,
+                      "contribution": 0
+                    },
+                    {
+                      "family": "email",
+                      "feature": 1,
+                      "weight": 6,
+                      "contribution": 6
+                    },
+                    {
+                      "family": "network",
+                      "feature": 0,
+                      "weight": 0.4,
+                      "contribution": 0
+                    },
+                    {
+                      "family": "shipping_address",
+                      "feature": 0,
+                      "weight": 2.6,
+                      "contribution": 0
+                    }
+                  ],
+                  "bias": -3,
+                  "z": 3,
+                  "directScore": 95.25741268224334,
+                  "selected": "direct",
+                  "score": 95.25741268224334
+                },
+                "previousRedemptionStatus": "approved",
+                "statusWeight": 1,
+                "riskContribution": 95,
+                "email": "aexe.knmczj@gmail.com"
+              }
+            ],
+            "exploration": {
+              "queries": 3,
+              "identifierLookups": 2,
+              "canonicalEmailLookups": 0,
+              "truncated": false,
+              "elapsedMs": 202.218
+            },
+            "observations": {
+              "rows": 1,
+              "truncated": [],
+              "limits": {
+                "identifiers": 500,
+                "fingerprint": 100,
+                "address": 100
+              }
+            },
+            "email": {
+              "features": {
+                "isDisposable": false,
+                "canonicalEmail": "aexeknmczj@gmail.com",
+                "domain": "gmail.com",
+                "handle": "aexeknmczj",
+                "normalizedHandle": "aexeknmczj",
+                "alphabeticStem": "aexeknmczj",
+                "alphabeticTokens": [
+                  "aexeknmczj"
+                ],
+                "numericTokens": [],
+                "tokenKey": "aexeknmczj"
+              },
+              "retrieval": {
+                "featuresMissing": false,
+                "candidates": 1,
+                "linked": 1,
+                "truncated": false,
+                "limit": 50,
+                "elapsedMs": 127.645
+              }
+            }
+          }
+        }
+      ],
+      "browsers": [
+        {
+          "name": "p1",
+          "product": "Chrome/158.0.8127.107",
+          "cdn": "blocked",
+          "xff": null
+        },
+        {
+          "name": "p2",
+          "product": "Chrome/158.0.8127.107",
+          "cdn": "blocked",
+          "xff": null
+        }
+      ],
+      "durationMs": 8414,
+      "summary": {
+        "account": "C2",
+        "status": "pending_review",
+        "score": 95,
+        "uiScore": 95,
+        "scoring": {
+          "policy": "weighted-logistic-v1",
+          "baseRisk": 95.25741268224334,
+          "baseAccountId": "3dc3c0ec-37ae-4cc8-ba7e-8b8ac5af6ee9",
+          "qualifyingAccounts": 0,
+          "qualifyingAccountIds": [],
+          "effectiveCount": 0,
+          "alpha": 5,
+          "maxBonus": 15,
+          "minCorrelation": 80,
+          "multiplicityBonus": 0,
+          "finalRisk": 95.25741268224334
+        },
+        "linkedTotal": 1,
+        "linked": {
+          "C1": {
+            "type": "email",
+            "depth": 1,
+            "signals": [
+              "canonical_email_match",
+              "email_handle_match",
+              "email_stem_match"
+            ],
+            "correlation": 95,
+            "direct": 95.25741268224334,
+            "indirect": 0,
+            "selected": "direct",
+            "z": 3,
+            "families": [
+              "email=1"
+            ],
+            "path": [
+              "self",
+              "C1"
+            ],
+            "previous": "approved",
+            "contribution": 95
+          }
+        },
+        "reasons": [
+          "email_linked_account_previous_redemption"
+        ]
+      },
+      "checks": [
+        {
+          "what": "api = ui score",
+          "ok": true,
+          "detail": "95 vs 95"
+        },
+        {
+          "what": "status",
+          "ok": true,
+          "detail": "pending_review"
+        },
+        {
+          "what": "score",
+          "ok": true,
+          "detail": 95
+        },
+        {
+          "what": "C1 correlation",
+          "ok": true,
+          "detail": 95
+        },
+        {
+          "what": "ui: decision banner",
+          "ok": true,
+          "detail": "Pending review"
+        },
+        {
+          "what": "ui: final risk term",
+          "ok": true,
+          "detail": "95"
+        },
+        {
+          "what": "ui: correlated accounts count",
+          "ok": true,
+          "detail": {
+            "Correlated accounts": 1,
+            "Previously approved": 1,
+            "Previously pending review": 0
+          }
+        },
+        {
+          "what": "ui: approved / pending counts",
+          "ok": true,
+          "detail": {
+            "Correlated accounts": 1,
+            "Previously approved": 1,
+            "Previously pending review": 0
+          }
+        },
+        {
+          "what": "ui: one row per account",
+          "ok": true,
+          "detail": 1
+        },
+        {
+          "what": "ui: first rows visible",
+          "ok": true,
+          "detail": 1
+        },
+        {
+          "what": "ui: sorted by contribution",
+          "ok": true,
+          "detail": [
+            95
+          ]
+        },
+        {
+          "what": "ui: collapsed by default",
+          "ok": true,
+          "detail": 0
+        },
+        {
+          "what": "ui: 8 technical sections",
+          "ok": true,
+          "detail": [
+            "Email analysis",
+            "Persistent identifiers",
+            "Browser fingerprint components",
+            "Network metadata",
+            "Shipping address",
+            "Graph exploration",
+            "Scoring parameters",
+            "Candidate retrieval and performance"
+          ]
+        },
+        {
+          "what": "ui: primary reason",
+          "ok": true,
+          "detail": "Email-linked account already redeemed"
+        }
+      ]
+    }
+  ]
+}

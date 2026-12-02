@@ -45,9 +45,9 @@
       <div id="redeem-message" class="banner"></div>
 
       <div id="detection" hidden>
-        <div class="result-grid">
-          <article class="panel">
-            <h3>Risk score</h3>
+        <article class="panel summary">
+          <div class="summary-score">
+            <span class="label">Promotion abuse risk</span>
             <p id="risk-score" class="score">0<span class="muted">/ 100</span></p>
             <div class="meter">
               <div id="risk-bar" class="meter-fill"></div>
@@ -57,26 +57,27 @@
               <span>0</span><span class="meter-mark">80</span><span>100</span>
             </div>
             <p id="risk-level" class="muted"></p>
-          </article>
-
-          <article class="panel">
-            <h3>Correlated accounts</h3>
-            <p class="muted">Accounts sharing a browser, device, network or address signal or the exact canonical email with this one (depth 1), reached through one of those accounts (indirect, depth 2), or with a similar email address (pairwise email evidence, never expanded).</p>
-            <p class="muted note">Correlation strength measures how likely two accounts are related; it is not abuse. An account adds risk only through a previous redemption of this promotion: risk contribution = correlation × status weight (approved 1.0, pending review 0.9, denied or none 0). A pending review is a previous suspicious attempt, not confirmed abuse. The risk score is the highest single contribution plus a bounded multiplicity bonus for other strongly correlated accounts (correlation ≥ 80), never a sum.</p>
-            <div id="linked"></div>
-          </article>
-        </div>
-
-        <article class="panel email-panel">
-          <h3>Email analysis</h3>
-          <p class="muted">Features of this account's email used to find accounts with matching or similar addresses.</p>
-          <div id="email"></div>
+          </div>
+          <div class="summary-body">
+            <div id="primary-reason" class="primary-reason"></div>
+            <dl id="stats" class="stats"></dl>
+          </div>
         </article>
 
         <article class="panel">
-          <h3>Promotion abuse reasons</h3>
-          <p class="muted">Why the risk score was raised or the redemption denied.</p>
-          <div id="reasons"></div>
+          <h3>Risk score breakdown</h3>
+          <div id="breakdown"></div>
+        </article>
+
+        <article class="panel">
+          <h3>Correlated accounts</h3>
+          <p class="muted">Sorted by risk contribution. Expand an account for its evidence and scoring.</p>
+          <div id="linked"></div>
+        </article>
+
+        <article class="panel">
+          <h3>Technical details</h3>
+          <div id="technical"></div>
         </article>
 
         <p class="muted note">Detection details are shown because the backend runs in development

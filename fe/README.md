@@ -80,48 +80,48 @@ description, **Redeem**), or shows "No promotions are available right now.".
 While a redemption is in progress every Redeem button is disabled, so double
 clicks send a single request. The result appears below the promotions:
 
-- **Banner** with the outcome: green "No suspicious activity found" (or "No
-  promotion abuse detected" when correlated accounts exist but none has an
-  approved or pending redemption of the promotion), amber "Possible promotion
-  abuse" (`pending_review`), red "Redemption denied".
-- **Risk score** (0–100) with a bar and the review threshold (80), and its
-  explanation from `detection.scoring`: strongest contribution, multiplicity
-  bonus (additional qualifying accounts, effective count) and scoring policy.
-- Under the correlated accounts, a note when the graph exploration or the
-  direct candidate retrieval (`detection.observations.truncated`) stopped at
-  a limit: the list may then be incomplete.
-- **Correlated accounts**: email, short ID and a "Correlation and risk" column:
-  the correlation (Direct / Indirect · mixed-signal / Email · depth 1
-  (canonical, graph edge) / Email only (pairwise), "+ email" when both apply)
-  with its **correlation strength** and its model line from
-  `correlation` (bias + feature × weight per family present = z → direct
-  score, the indirect path score if any, and which one is kept), then,
-  separately, the account's
-  **previous redemption** of this promotion ("Previously redeemed (approved)",
-  "Previous attempt pending review", "Previous attempt denied", "No previous
-  redemption") and its **risk contribution** = correlation × status weight
-  (1.0 / 0.9 / 0). The evidence column groups the families: Browser
-  identifiers, Graph or **Mixed-signal graph** path (accounts, each step's
-  signals and edge strength, the resulting indirect strength and its rule,
-  0.9^(depth − 1) × weakest edge),
-  and Email signals. A note under the panel title explains that correlation
-  is not abuse, that only previous redemptions add risk, and that a pending
-  review is a previous suspicious attempt, not confirmed abuse.
-- **Email analysis**: whether the account's email uses a disposable provider,
-  its extracted features (canonical email, handle, stem, tokens, numbers,
-  token key) and how many accounts were retrieved by email and linked.
-- **Promotion abuse reasons**: reason (approved / pending review and direct /
-  indirect / mixed-signal / email family), code, description, matched account,
-  correlation path with the evidence and strength of each step, signals,
-  email evidence, correlation strength, previous redemption, status weight and
-  risk contribution. Pending-review reasons add a note that the earlier
-  attempt is weighted 0.9 as a suspicious attempt, not as confirmed abuse.
-  The multiplicity reason ("Several correlated accounts redeemed") shows the
-  scoring summary.
+The result is organized from the decision down to the technical evidence
+(details are collapsed by default, `<details>` elements, no library):
+
+1. **Decision banner**: green "Approved", amber "Pending review" (possible
+   promotion abuse, sent to manual review), red "Denied" (duplicate
+   redemption).
+2. **Summary**: the **promotion abuse risk** (0–100) with a bar and the review
+   threshold (80); the **primary reason** in one line (the duplicate
+   redemption, the reason of the account with the strongest contribution, or
+   why no risk was added); the number of correlated accounts and of those with
+   an approved or pending-review redemption of this promotion.
+3. **Risk score breakdown** (`detection.scoring`): strongest contribution +
+   multiplicity bonus = final risk, a note that correlation strength is not
+   abuse risk and that scores are heuristic (not probabilities), and an
+   expandable "How the score is computed" (the four formulas, then this
+   redemption's numbers).
+4. **Correlated accounts**, sorted by descending risk contribution, the first
+   10 visible and the rest behind "Show N more accounts". Each row shows the
+   email, the main evidence (signal families, or "Graph path via …"), the
+   previous redemption and the risk contribution (correlation × status
+   weight); expanding it shows the account ID, correlation type and strength,
+   status weight, its role in the score (base, multiplicity bonus, none), the
+   **graph path** of indirect accounts (this account → intermediate account →
+   linked account, each edge labeled with its shared evidence and edge
+   strength, then 0.9^(depth − 1) × weakest edge), the matching signals, the
+   **correlation model** (value, weight and value × weight per family, bias,
+   weighted sum z, direct strength 100 · sigmoid(z), graph path strength, the
+   kept value), the email evidence and the reason codes. Truncation warnings
+   (graph exploration, candidate retrieval row limits, email retrieval limit)
+   stay visible above the list.
+5. **Technical details**, one collapsed section each: email analysis,
+   persistent identifiers (this browser's local storage ID, shortened),
+   browser fingerprint components (as sent by this browser, from
+   `sentFingerprint()` in `api.js`), network metadata, shipping address (as
+   sent), graph exploration, scoring parameters (policy, bias and weights as
+   returned with each correlated account, edges, status weights, multiplicity
+   parameters) and candidate retrieval and performance. Each evidence section
+   lists the correlated accounts sharing that family directly.
 
 The detection panels are shown only when the backend returns `detection`
 (development mode, synthetic demonstration accounts); in production the page
-shows the banner only. Errors use
+shows the decision banner only. Errors use
 `errorMessage()`; a `401` asks the user to log in again. Backend strings are
 rendered with `textContent` only.
 

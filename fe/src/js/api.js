@@ -77,6 +77,12 @@ export async function get(path) {
   return request(path, undefined, "GET");
 }
 
+// The fingerprint header value sent with requests, or null when FingerprintJS
+// was unavailable (shown on the honeypage).
+export function sentFingerprint() {
+  return fingerprint;
+}
+
 // Turns a failed response into a message suitable for the user.
 export function errorMessage({ status, data }) {
   if (status === 0) return "Unable to reach the server. Please try again later.";
