@@ -1,0 +1,159 @@
+== 1. Redemptions referencing their own redeem observation (same account)
+ redemptions | own_redeem_observation 
+-------------+------------------------
+          32 |                     32
+(1 row)
+
+== 2. Stored visitor IDs: always with a valid version and a 32-hex ID
+ with_visitor_id | valid | version_without_id 
+-----------------+-------+--------------------
+             156 |   156 |                  0
+(1 row)
+
+== 3. Device hashes: only with >= 5 valid components, screen resolution and every group
+ with_hash | meeting_requirements | components_without_hash 
+-----------+----------------------+-------------------------
+       152 |                  152 |                       4
+(1 row)
+
+== 4. Stored component keys (only the 7 supported ones may appear)
+      component      | count 
+---------------------+-------
+ colorDepth          |   156
+ colorGamut          |   152
+ hardwareConcurrency |   152
+ platform            |   156
+ screenResolution    |   152
+ timezone            |   156
+ touchSupport        |   152
+(7 rows)
+
+== 5. IP addresses (class) and HTTP headers
+  ip  | count | with_user_agent | with_accept_language 
+------+-------+-----------------+----------------------
+ null |   170 |             170 |                  170
+(1 row)
+
+== 6. Shipping addresses: stored with every normalized field non-empty
+ with_address | complete 
+--------------+----------
+            7 |        7
+(1 row)
+
+== 7. Visitor ID / device hash per browser profile family (distinct values per account)
+             email             | observations | visitor_ids | versions | hashes | visitor  | version |   hash   
+-------------------------------+--------------+-------------+----------+--------+----------+---------+----------
+ ktaadbuvcp.idjgxy@example.com |            3 |           1 |        1 |      1 | 0f687c4c | 5.3.0   | 38528015
+ vnhtjyngsh.eifbwa@example.com |            2 |           1 |        1 |      1 | 0f687c4c | 5.3.0   | 38528015
+ wfzlvoxwdo.jofqeg@example.com |            2 |           1 |        1 |      1 | 0f687c4c | 5.3.0   | 38528015
+ wxgrqbgnyo.adfard@example.com |            2 |           1 |        1 |      1 | 0f687c4c | 5.3.0   | 38528015
+ vvaniqficl.jipkdv@example.com |            2 |           1 |        1 |      1 | 0f687c4c | 5.3.0   | 38528015
+ nrmspjlsnq.wdqkon@example.com |            2 |           1 |        1 |      1 | feed4b96 | 5.3.0   | 06265744
+ jptkedocii.ytejam@example.com |            2 |           1 |        1 |      1 | 0f687c4c | 5.3.0   | 38528015
+ zfqnonyyje.vfeqhq@example.com |            2 |           1 |        1 |      1 | ed7defa9 | 5.3.0   | 1e1c5c6e
+ bmggtlpfsp.jehitk@example.com |            2 |           1 |        1 |      1 | e61cb591 | 5.3.0   | ac175314
+ fvvrleddun.ccnzqn@example.com |            2 |           1 |        1 |      1 | 0f687c4c | 5.3.0   | 38528015
+ zesgkgzmoy.xevqqw@example.com |            2 |           0 |        0 |      0 |          |         | 
+ jgiwgfffsd.eqmloj@example.com |            2 |           1 |        1 |      1 | 0f687c4c | 5.3.0   | 38528015
+ kmlpdmjlzh.qpvdue@example.com |            2 |           1 |        1 |      0 | acd1c1b9 | 5.3.0   | 
+ rirpztxazw.ugahpq@example.com |            2 |           1 |        1 |      0 | 5f4f7c38 | 5.3.0   | 
+ taunuvorhc.djdegv@example.com |            2 |           0 |        0 |      0 |          |         | 
+ ohwuacmyza.kxkufo@example.com |            2 |           1 |        1 |      1 | 0f687c4c | 5.3.0   | 38528015
+ qhildqwbnr.hmwgwp@example.com |            2 |           1 |        1 |      1 | a5c438a3 | 4.6.2   | 38528015
+ gzzblbgftd.hludmp@example.com |            2 |           1 |        1 |      1 | 0f687c4c | 5.4.0   | 38528015
+ udywqdrzly.nqfzbo@example.com |            2 |           0 |        0 |      0 |          |         | 
+ zwvoivknui.ddrqfr@example.com |            2 |           1 |        1 |      1 | 0f687c4c | 5.3.0   | 38528015
+ soziqgehyq.jzgoem@example.com |            2 |           1 |        1 |      1 | 58a71a33 | 5.3.0   | 89121cce
+ qwamopchsh.rbwenp@example.com |            2 |           1 |        1 |      1 | 0f687c4c | 5.3.0   | 38528015
+ anubpnigts.qxabhw@example.com |            2 |           1 |        1 |      1 | 0f687c4c | 5.3.0   | 38528015
+ akxmbpoitg.cjzeag@example.com |            2 |           0 |        0 |      0 |          |         | 
+ jelrmimqpe.fsqhmj@example.com |            2 |           0 |        0 |      0 |          |         | 
+ kurujvjjef.qgkdcv@example.com |            2 |           1 |        1 |      1 | 0f687c4c | 5.3.0   | 38528015
+ oqaoyywmgc.khhnhs@example.com |            2 |           0 |        0 |      0 |          |         | 
+ lbvxiylsfb.zwazmj@example.com |            2 |           0 |        0 |      0 |          |         | 
+ ebtptuwotq.evavqq@example.com |            2 |           1 |        1 |      1 | 0f687c4c | 5.3.0   | 38528015
+ mjkhuqecms.qxfqsq@example.com |          107 |           1 |        1 |      1 | 0f687c4c | 5.3.0   | 38528015
+ fpouqeaska.yebmsu@example.com |            2 |           1 |        1 |      1 | 0f687c4c | 5.3.0   | 38528015
+ hcozrbespe.fssjcy@example.com |            2 |           1 |        1 |      1 | 0f687c4c | 5.3.0   | 38528015
+(32 rows)
+
+== 8. Fingerprint evidence is version-consistent: every stored fingerprint_id link has an observation
+      of the linked account with the same visitor ID and version as the redeem observation
+ fingerprint_links | same_version_observation 
+-------------------+--------------------------
+               173 |                      173
+(1 row)
+
+== 9. Same visitor ID, other version: never linked by fingerprint_id
+ cross_version_pairs | linked_by_visitor_id 
+---------------------+----------------------
+                 243 |                    0
+(1 row)
+
+== 10. risk_score = highest riskContribution; no self links; no duplicate linked accounts
+ redemptions | score_is_max_contribution | self_links | duplicate_links 
+-------------+---------------------------+------------+-----------------
+          32 |                        32 |          0 |               0
+(1 row)
+
+== 11. Supporting signals never link alone (ip_address / http_headers only)
+ entries_with_only_supporting_signals 
+--------------------------------------
+                                    0
+(1 row)
+
+== 12. Redemptions and redeem observations per account (rejected attempts store nothing)
+             email             | redemptions | redeem_observations | logins 
+-------------------------------+-------------+---------------------+--------
+ ktaadbuvcp.idjgxy@example.com |           1 |                   1 |      1
+ vnhtjyngsh.eifbwa@example.com |           1 |                   1 |      0
+ wfzlvoxwdo.jofqeg@example.com |           1 |                   1 |      0
+ wxgrqbgnyo.adfard@example.com |           1 |                   1 |      0
+ vvaniqficl.jipkdv@example.com |           1 |                   1 |      0
+ nrmspjlsnq.wdqkon@example.com |           1 |                   1 |      0
+ jptkedocii.ytejam@example.com |           1 |                   1 |      0
+ zfqnonyyje.vfeqhq@example.com |           1 |                   1 |      0
+ bmggtlpfsp.jehitk@example.com |           1 |                   1 |      0
+ fvvrleddun.ccnzqn@example.com |           1 |                   1 |      0
+ zesgkgzmoy.xevqqw@example.com |           1 |                   1 |      0
+ jgiwgfffsd.eqmloj@example.com |           1 |                   1 |      0
+ kmlpdmjlzh.qpvdue@example.com |           1 |                   1 |      0
+ rirpztxazw.ugahpq@example.com |           1 |                   1 |      0
+ taunuvorhc.djdegv@example.com |           1 |                   1 |      0
+ ohwuacmyza.kxkufo@example.com |           1 |                   1 |      0
+ qhildqwbnr.hmwgwp@example.com |           1 |                   1 |      0
+ gzzblbgftd.hludmp@example.com |           1 |                   1 |      0
+ udywqdrzly.nqfzbo@example.com |           1 |                   1 |      0
+ zwvoivknui.ddrqfr@example.com |           1 |                   1 |      0
+ soziqgehyq.jzgoem@example.com |           1 |                   1 |      0
+ qwamopchsh.rbwenp@example.com |           1 |                   1 |      0
+ anubpnigts.qxabhw@example.com |           1 |                   1 |      0
+ akxmbpoitg.cjzeag@example.com |           1 |                   1 |      0
+ jelrmimqpe.fsqhmj@example.com |           1 |                   1 |      0
+ kurujvjjef.qgkdcv@example.com |           1 |                   1 |      0
+ oqaoyywmgc.khhnhs@example.com |           1 |                   1 |      0
+ lbvxiylsfb.zwazmj@example.com |           1 |                   1 |      0
+ ebtptuwotq.evavqq@example.com |           1 |                   1 |      0
+ mjkhuqecms.qxfqsq@example.com |           1 |                   1 |    105
+ fpouqeaska.yebmsu@example.com |           1 |                   1 |      0
+ hcozrbespe.fssjcy@example.com |           1 |                   1 |      0
+(32 rows)
+
+== 13. Promotions of the run (created for the run, deactivated afterwards)
+       code        | active | redemptions 
+-------------------+--------+-------------
+ IV-202612012211-A | f      |           2
+ IV-202612012211-B | f      |           2
+ IV-202612012211-C | f      |           2
+ IV-202612012211-D | f      |           3
+ IV-202612012211-E | f      |           2
+ IV-202612012211-F | f      |           4
+ IV-202612012211-G | f      |           3
+ IV-202612012211-H | f      |           1
+ IV-202612012211-I | f      |           3
+ IV-202612012211-J | f      |           3
+ IV-202612012211-K | f      |           3
+ IV-202612012211-L | f      |           1
+ IV-202612012211-M | f      |           3
+(13 rows)
+

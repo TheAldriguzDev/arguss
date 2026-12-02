@@ -1,0 +1,11 @@
+CHANGED A B#1: approved/0 -> pending_review/90 (linked 1 -> 23; new signals fingerprint_id+device_hash+http_headers) => fingerprint
+CHANGED A C#1: approved/50 -> pending_review/90 (linked 2 -> 24; new signals fingerprint_id+device_hash+http_headers) => fingerprint
+CHANGED B C#1: approved/0 -> pending_review/90 (linked 2 -> 27; new signals fingerprint_id+device_hash+http_headers) => fingerprint
+CHANGED C B#1: approved/0 -> pending_review/90 (linked 1 -> 29; new signals fingerprint_id+device_hash+http_headers) => fingerprint
+CHANGED C A#1: approved/0 -> pending_review/90 (linked 0 -> 29; new signals fingerprint_id+device_hash+http_headers) => fingerprint
+CHANGED C C#1: pending_review/100 -> pending_review/90 (linked 2 -> 30; new signals fingerprint_id+device_hash+http_headers) => fingerprint
+CHANGED D E#1: approved/0 -> pending_review/90 (linked 0 -> 31; new signals fingerprint_id+device_hash+http_headers) => fingerprint
+CHANGED D C#1: approved/0 -> pending_review/90 (linked 2 -> 34; new signals fingerprint_id+device_hash+http_headers) => fingerprint
+CHANGED E A#1: approved/0 -> pending_review/90 (linked 0 -> 35; new signals fingerprint_id+device_hash+http_headers) => fingerprint
+CHANGED E B#1: approved/0 -> pending_review/90 (linked 0 -> 36; new signals fingerprint_id+device_hash+http_headers) => fingerprint
+{"attempts":10,"unchanged":0,"fingerprint":10,"headers":0,"ip":0,"unexplained":0,"signalOnly":0,"missing":0}

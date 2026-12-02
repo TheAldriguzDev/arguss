@@ -3,6 +3,10 @@ package database
 import (
 	"argus_be/src/config"
 	"context"
+	"errors"
+	"net/url"
+	"regexp"
+	"strings"
 
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
@@ -20,18 +24,18 @@ func Connect() error {
 		},
 	)
 	if err != nil {
-		return err
+		return SanitizeError(err)
 	}
 
 	sqlDB, err := db.DB()
 	if err != nil {
-		return err
+		return SanitizeError(err)
 	}
 
 	// Verify that Supabase is reachable.
 	if err := sqlDB.Ping(); err != nil {
 		sqlDB.Close()
-		return err
+		return SanitizeError(err)
 	}
 
 	sqlDB.SetMaxOpenConns(5)
@@ -62,4 +66,26 @@ func Close() error {
 	}
 
 	return sqlDB.Close()
+}
+
+// urlPattern matches PostgreSQL connection URLs.
+var urlPattern = regexp.MustCompile(`postgres(ql)?://\S+`)
+
+// SanitizeError returns a connection error without the details of
+// config.DatabaseURL (URL, password, user, host), which drivers may include
+// in their messages, so it can be logged or printed safely.
+func SanitizeError(err error) error {
+	if err == nil {
+		return nil
+	}
+	message := urlPattern.ReplaceAllString(err.Error(), "<redacted-url>")
+	if u, parseErr := url.Parse(config.DatabaseURL); parseErr == nil {
+		password, _ := u.User.Password()
+		for _, secret := range []string{config.DatabaseURL, password, u.User.Username(), u.Hostname()} {
+			if len(secret) >= 4 {
+				message = strings.ReplaceAll(message, secret, "<redacted>")
+			}
+		}
+	}
+	return errors.New("database: " + message)
 }

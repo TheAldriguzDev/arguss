@@ -153,3 +153,18 @@ households must not connect the accounts of their other browsers. IP and headers
 linked by another signal. With cookie and local storage alone this gives the
 previous 80 / 100. The correlation score is still max(browser, email).
 Details in `be/README.md`.
+
+## Version 5.1 - Validated signals (integration fixes)
+Weights, aggregation and decision policy are unchanged; only invalid or
+unreliable evidence is excluded. Visitor IDs match only between identical,
+known FingerprintJS versions (retrieval and matcher apply the same rule). The
+device hash requires at least 5 of the 7 validated components, including the
+screen resolution and one component of each group (display, hardware,
+system), and is version-independent (versioned hash scheme). Component
+values are type- and range-checked; unsupported components are ignored. The
+client IP is recorded only when it is a public address (TCP peer, or
+X-Forwarded-For from a configured trusted proxy). Shipping addresses must be
+complete after normalization. Direct retrieval is tiered (identifiers 500,
+fingerprint 100, address 100 rows, newest first) and graph batch queries
+return at most 1000 rows; reaching a limit is reported. Details in
+`be/README.md`; evaluation in `evaluation/integration_validation/`.

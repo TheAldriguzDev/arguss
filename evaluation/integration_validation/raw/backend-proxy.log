@@ -1,0 +1,41 @@
+
+ ┌───────────────────────────────────────────────────┐ 
+ │               Argus Backend Server                │ 
+ │                  Fiber v2.52.16                   │ 
+ │               http://127.0.0.1:3000               │ 
+ │       (bound on host 0.0.0.0 and port 3000)       │ 
+ │                                                   │ 
+ │ Handlers ............ 17  Processes ........... 1 │ 
+ │ Prefork ....... Disabled  PID ............. 54573 │ 
+ └───────────────────────────────────────────────────┘ 
+
+2026/12/01 16:17:22 email candidate retrieval (account 34fe49ba-6361-4a0b-9b48-44097e567bc1): candidates=0 linked=0 elapsed=301.4ms
+
+2026/12/01 16:17:23 [32mbe/src/database/DAO/observation/observation.go:86 [33mSLOW SQL >= 200ms
+[0m[31;1m[305.172ms] [33m[rows:102][35m SELECT * FROM ((SELECT *, 0 AS tier FROM observations WHERE ((device_cookie_id = '3fe9f254-140a-4aa0-a678-2dfa3333facf') OR (local_storage_id = '5f41a250-cd7c-47b0-a0c9-8f108d731561')) ORDER BY created_at DESC, id LIMIT 501) UNION ALL (SELECT *, 1 AS tier FROM observations WHERE ((fingerprint_id = '0f687c4cd3591880b99cb327539d19ef' AND fingerprint_version = '5.3.0') OR (device_hash = '3852801584d1239ed47da149077eeb44087362b7607498889ad25d8c72798300')) AND ((device_cookie_id = '3fe9f254-140a-4aa0-a678-2dfa3333facf') OR (local_storage_id = '5f41a250-cd7c-47b0-a0c9-8f108d731561')) IS NOT TRUE ORDER BY created_at DESC, id LIMIT 101)) AS matches ORDER BY tier, created_at DESC, id[0m
+2026/12/01 16:17:23 WARNING observation retrieval truncated (tiers fingerprint, limits {Identifiers:500 Fingerprint:100 Address:100}, account 34fe49ba-6361-4a0b-9b48-44097e567bc1): direct links are not exhaustive; rows=101
+2026/12/01 16:17:23 graph exploration (account 34fe49ba-6361-4a0b-9b48-44097e567bc1): queries=0 identifiers=0 canonical_emails=0 elapsed=0.0ms
+2026/12/01 16:17:26 email candidate retrieval (account c8049b81-eacf-4caa-9317-bf9d86cc2eae): candidates=0 linked=0 elapsed=173.3ms
+2026/12/01 16:17:26 observation retrieval (account c8049b81-eacf-4caa-9317-bf9d86cc2eae): rows=5
+2026/12/01 16:17:26 graph exploration (account c8049b81-eacf-4caa-9317-bf9d86cc2eae): queries=0 identifiers=0 canonical_emails=0 elapsed=0.0ms
+2026/12/01 16:17:29 email candidate retrieval (account 66a2fd4b-3879-4446-85fa-398ea7196ee3): candidates=0 linked=0 elapsed=147.6ms
+
+2026/12/01 16:17:29 [32mbe/src/database/DAO/observation/observation.go:86 [33mSLOW SQL >= 200ms
+[0m[31;1m[224.697ms] [33m[rows:102][35m SELECT * FROM ((SELECT *, 0 AS tier FROM observations WHERE ((device_cookie_id = 'fa87859d-957d-4656-a1d0-e257dd34d47d') OR (local_storage_id = '77483447-3e8d-48f8-a916-a6c5f9933e0b')) ORDER BY created_at DESC, id LIMIT 501) UNION ALL (SELECT *, 1 AS tier FROM observations WHERE ((fingerprint_id = '0f687c4cd3591880b99cb327539d19ef' AND fingerprint_version = '5.3.0') OR (device_hash = '3852801584d1239ed47da149077eeb44087362b7607498889ad25d8c72798300')) AND ((device_cookie_id = 'fa87859d-957d-4656-a1d0-e257dd34d47d') OR (local_storage_id = '77483447-3e8d-48f8-a916-a6c5f9933e0b')) IS NOT TRUE ORDER BY created_at DESC, id LIMIT 101)) AS matches ORDER BY tier, created_at DESC, id[0m
+2026/12/01 16:17:29 WARNING observation retrieval truncated (tiers fingerprint, limits {Identifiers:500 Fingerprint:100 Address:100}, account 66a2fd4b-3879-4446-85fa-398ea7196ee3): direct links are not exhaustive; rows=101
+2026/12/01 16:17:29 graph exploration (account 66a2fd4b-3879-4446-85fa-398ea7196ee3): queries=0 identifiers=0 canonical_emails=0 elapsed=0.1ms
+2026/12/01 16:18:43 email candidate retrieval (account 0049189b-aebd-4644-8104-69dd6b4f62d7): candidates=0 linked=0 elapsed=148.0ms
+
+2026/12/01 16:18:43 [32mbe/src/database/DAO/observation/observation.go:86 [33mSLOW SQL >= 200ms
+[0m[31;1m[303.473ms] [33m[rows:102][35m SELECT * FROM ((SELECT *, 0 AS tier FROM observations WHERE ((device_cookie_id = '0e91849d-4c16-4e51-9ec1-61e28d1cefb4') OR (local_storage_id = '9573f08a-882e-43a4-b938-21fb3d9082fd')) ORDER BY created_at DESC, id LIMIT 501) UNION ALL (SELECT *, 1 AS tier FROM observations WHERE ((fingerprint_id = '0f687c4cd3591880b99cb327539d19ef' AND fingerprint_version = '5.3.0') OR (device_hash = '3852801584d1239ed47da149077eeb44087362b7607498889ad25d8c72798300')) AND ((device_cookie_id = '0e91849d-4c16-4e51-9ec1-61e28d1cefb4') OR (local_storage_id = '9573f08a-882e-43a4-b938-21fb3d9082fd')) IS NOT TRUE ORDER BY created_at DESC, id LIMIT 101)) AS matches ORDER BY tier, created_at DESC, id[0m
+2026/12/01 16:18:43 WARNING observation retrieval truncated (tiers fingerprint, limits {Identifiers:500 Fingerprint:100 Address:100}, account 0049189b-aebd-4644-8104-69dd6b4f62d7): direct links are not exhaustive; rows=101
+2026/12/01 16:18:43 graph exploration (account 0049189b-aebd-4644-8104-69dd6b4f62d7): queries=0 identifiers=0 canonical_emails=0 elapsed=0.1ms
+2026/12/01 16:18:46 email candidate retrieval (account abb6dcbf-b1c3-4a67-8935-ac4d6fa19651): candidates=0 linked=0 elapsed=146.8ms
+2026/12/01 16:18:46 observation retrieval (account abb6dcbf-b1c3-4a67-8935-ac4d6fa19651): rows=7
+2026/12/01 16:18:46 graph exploration (account abb6dcbf-b1c3-4a67-8935-ac4d6fa19651): queries=0 identifiers=0 canonical_emails=0 elapsed=0.1ms
+2026/12/01 16:18:50 email candidate retrieval (account 2b7e5b77-e942-499d-b759-e14f4109df88): candidates=0 linked=0 elapsed=144.8ms
+
+2026/12/01 16:18:50 [32mbe/src/database/DAO/observation/observation.go:86 [33mSLOW SQL >= 200ms
+[0m[31;1m[249.397ms] [33m[rows:102][35m SELECT * FROM ((SELECT *, 0 AS tier FROM observations WHERE ((device_cookie_id = '6073f5e4-fa84-41df-855c-92f75604c679') OR (local_storage_id = 'af95a5c5-0a96-4d2f-865d-16426cf0cede')) ORDER BY created_at DESC, id LIMIT 501) UNION ALL (SELECT *, 1 AS tier FROM observations WHERE ((fingerprint_id = '0f687c4cd3591880b99cb327539d19ef' AND fingerprint_version = '5.3.0') OR (device_hash = '3852801584d1239ed47da149077eeb44087362b7607498889ad25d8c72798300')) AND ((device_cookie_id = '6073f5e4-fa84-41df-855c-92f75604c679') OR (local_storage_id = 'af95a5c5-0a96-4d2f-865d-16426cf0cede')) IS NOT TRUE ORDER BY created_at DESC, id LIMIT 101)) AS matches ORDER BY tier, created_at DESC, id[0m
+2026/12/01 16:18:50 WARNING observation retrieval truncated (tiers fingerprint, limits {Identifiers:500 Fingerprint:100 Address:100}, account 2b7e5b77-e942-499d-b759-e14f4109df88): direct links are not exhaustive; rows=101
+2026/12/01 16:18:50 graph exploration (account 2b7e5b77-e942-499d-b759-e14f4109df88): queries=0 identifiers=0 canonical_emails=0 elapsed=0.1ms

@@ -289,11 +289,17 @@ function renderScore(score, status) {
   document.querySelector("#risk-level").textContent = levelText;
 }
 
-// Warns when the graph exploration stopped at a limit: the list of
-// correlated accounts may then be incomplete.
-function truncationNote(exploration) {
-  if (!exploration?.truncated) return [];
-  return [el("p", "muted note", `Graph exploration stopped at a limit (${exploration.truncatedBy}): this list may be incomplete.`)];
+// Warns when the graph exploration or the direct candidate retrieval stopped
+// at a limit: the list of correlated accounts may then be incomplete.
+function truncationNote(exploration, observations) {
+  const notes = [];
+  if (exploration?.truncated) {
+    notes.push(el("p", "muted note", `Graph exploration stopped at a limit (${exploration.truncatedBy}): this list may be incomplete.`));
+  }
+  if (observations?.truncated?.length) {
+    notes.push(el("p", "muted note", `Candidate retrieval reached its row limit (${observations.truncated.join(", ")} matches; newest kept): this list may be incomplete.`));
+  }
+  return notes;
 }
 
 // Shows the correlation strength of an account (its strongest evidence),
@@ -324,10 +330,10 @@ function previousRedemptionCell(account) {
 // Shows the correlated accounts, depth 1 (browser or canonical email), then
 // indirect, then pairwise email-only, with their previous redemption of the
 // promotion and the risk each one adds.
-function renderLinked(linked, emails, exploration) {
+function renderLinked(linked, emails, exploration, observations) {
   const container = document.querySelector("#linked");
   if (linked.length === 0) {
-    container.replaceChildren(el("p", "empty ok", "No correlated accounts found."), ...truncationNote(exploration));
+    container.replaceChildren(el("p", "empty ok", "No correlated accounts found."), ...truncationNote(exploration, observations));
     return;
   }
 
@@ -355,7 +361,7 @@ function renderLinked(linked, emails, exploration) {
 
   const wrap = el("div", "table-wrap");
   wrap.append(table);
-  container.replaceChildren(wrap, ...truncationNote(exploration));
+  container.replaceChildren(wrap, ...truncationNote(exploration, observations));
 }
 
 // Shows the reasons that raised the risk or denied the redemption.
@@ -455,7 +461,7 @@ function renderDetection(detection, status) {
   const emails = Object.fromEntries(linked.map((a) => [a.accountId, a.email]));
 
   renderScore(detection.riskScore, status);
-  renderLinked(linked, emails, detection.exploration);
+  renderLinked(linked, emails, detection.exploration, detection.observations);
   renderEmail(detection.email);
   renderReasons(reasons, emails);
   details.hidden = false;

@@ -1,0 +1,401 @@
+{
+  "run": "202612012219",
+  "proxy": false,
+  "scenarios": {
+    "I": {
+      "run": "202612012219",
+      "title": "Shared IP address",
+      "kind": "spoofed X-Forwarded-For, no trusted proxy",
+      "promotion": "IV-202612012219-I",
+      "proxy": false,
+      "startedAt": "2026-12-01T22:19:17.550Z",
+      "expect": [
+        {
+          "account": "I2",
+          "status": "approved",
+          "score": 0,
+          "absent": [
+            "I1"
+          ]
+        },
+        {
+          "account": "I3",
+          "status": "pending_review",
+          "score": 90,
+          "signals": {
+            "I1": [
+              "fingerprint_id",
+              "device_hash",
+              "http_headers"
+            ]
+          },
+          "absent": [
+            "I2"
+          ]
+        }
+      ],
+      "emails": {
+        "I1": "zkgvlgqpgv.hphhsg@example.com",
+        "I2": "qwalrhuddh.bygevm@example.com",
+        "I3": "wegixpbmrb.ukbfie@example.com"
+      },
+      "ids": [
+        {
+          "account": "I1",
+          "browser": "chrome1",
+          "device": "26455a84-8f75-4bc0-8999-3cbbef38cfb9",
+          "local": "604063f7-3bb4-4cac-9754-111f1185dd9d",
+          "emulated": null,
+          "cdn": "real",
+          "signup": {
+            "submitToRequestMs": 155,
+            "fingerprint": {
+              "visitorId": "0f687c4cd3591880b99cb327539d19ef",
+              "version": "5.3.0",
+              "components": {
+                "screenResolution": [
+                  800,
+                  600
+                ],
+                "colorDepth": 24,
+                "colorGamut": "srgb",
+                "hardwareConcurrency": 12,
+                "timezone": "America/Chicago",
+                "platform": "MacIntel",
+                "touchSupport": {
+                  "maxTouchPoints": 0,
+                  "touchEvent": false,
+                  "touchStart": false
+                }
+              }
+            }
+          },
+          "promotionsDelayMs": 128
+        },
+        {
+          "account": "I2",
+          "browser": "chrome2",
+          "device": "9e4e8aab-8c4c-40d0-b71a-a241dbe34566",
+          "local": "54ea3faf-85b1-4af1-921c-6d9b1e5890ba",
+          "emulated": "simulated Linux desktop (screen 1920x1080, 16 threads, Europe/Berlin, Linux x86_64)",
+          "cdn": "real",
+          "signup": {
+            "submitToRequestMs": 20,
+            "fingerprint": {
+              "visitorId": "58a71a333ae62f6f1ff3b3e7f6870848",
+              "version": "5.3.0",
+              "components": {
+                "screenResolution": [
+                  1920,
+                  1080
+                ],
+                "colorDepth": 24,
+                "colorGamut": "srgb",
+                "hardwareConcurrency": 16,
+                "timezone": "Europe/Berlin",
+                "platform": "Linux x86_64",
+                "touchSupport": {
+                  "maxTouchPoints": 0,
+                  "touchEvent": false,
+                  "touchStart": false
+                }
+              }
+            }
+          },
+          "promotionsDelayMs": 98
+        },
+        {
+          "account": "I3",
+          "browser": "chrome1",
+          "device": "a0fedefc-91dc-435c-ace1-735b7cfafe8c",
+          "local": "3c55fb0e-8226-45a0-bbd8-c4cd1f298cc6",
+          "emulated": null,
+          "cdn": "real",
+          "signup": {
+            "submitToRequestMs": 2,
+            "fingerprint": {
+              "visitorId": "0f687c4cd3591880b99cb327539d19ef",
+              "version": "5.3.0",
+              "components": {
+                "screenResolution": [
+                  800,
+                  600
+                ],
+                "colorDepth": 24,
+                "colorGamut": "srgb",
+                "hardwareConcurrency": 12,
+                "timezone": "America/Chicago",
+                "platform": "MacIntel",
+                "touchSupport": {
+                  "maxTouchPoints": 0,
+                  "touchEvent": false,
+                  "touchStart": false
+                }
+              }
+            }
+          },
+          "promotionsDelayMs": 87
+        }
+      ],
+      "redeem": {
+        "I1#1": {
+          "browser": "chrome1",
+          "ui": {
+            "bannerKind": "ok",
+            "bannerTitle": "No promotion abuse detected",
+            "bannerText": "Promotion successfully redeemed. Correlated accounts were found, but none of them has an approved or pending redemption of this promotion.",
+            "detectionShown": true,
+            "riskScore": 0,
+            "linkedRows": 7,
+            "linkedEmpty": null,
+            "notes": [
+              "Candidate retrieval reached its row limit (fingerprint matches; newest kept): this list may be incomplete."
+            ],
+            "chips": [
+              [
+                "Browser fingerprint",
+                "Device profile",
+                "User agent and language"
+              ],
+              [
+                "Browser fingerprint",
+                "Device profile",
+                "User agent and language"
+              ],
+              [
+                "Browser fingerprint",
+                "Device profile",
+                "User agent and language"
+              ],
+              [
+                "Browser fingerprint",
+                "Device profile",
+                "User agent and language"
+              ],
+              [
+                "Browser fingerprint",
+                "Device profile",
+                "User agent and language"
+              ],
+              [
+                "Browser fingerprint",
+                "Device profile",
+                "User agent and language"
+              ],
+              [
+                "Browser fingerprint",
+                "Device profile",
+                "User agent and language"
+              ]
+            ],
+            "screenshot": {
+              "file": "screenshots/I-I1-1.png",
+              "height": 2267
+            }
+          },
+          "requests": 1,
+          "response": {
+            "status": 201,
+            "body": "{\"redemptionId\":\"7e976447-7af2-4540-aa0f-c85bd79d7ea4\",\"code\":\"IV-202612012219-I\",\"status\":\"approved\",\"detection\":{\"riskScore\":0,\"reasons\":[],\"potentialLinkedAccounts\":[{\"accountId\":\"0049189b-aebd-4644-8104-69dd6b4f62d7\",\"correlationType\":\"direct\",\"depth\":1,\"matchingSignals\":[\"fingerprint_id\",\"device_hash\",\"http_headers\"],\"path\":[\"b5001846-aafa-42ac-a7d9-7d8893d36743\",\"0049189b-aebd-4644-8104-69dd6b4f62d7\"],\"correlationScore\":90,\"previousRedemptionStatus\":\"none\",\"statusWeight\":0,\"riskContribution\":0,\"email\":\"srnnxqspot.ggrstm@example.com\"},{\"accountId\":\"2b7e5b77-e942-499d-b759-e14f4109df88\",\"correlationType\":\"direct\",\"depth\":1,\"matchingSignals\":[\"fingerprint_id\",\"device_hash\",\"http_headers\"],\"path\":[\"b5001846-aafa-42ac-a7d9-7d8893d36743\",\"2b7e5b77-e942-499d-b759-e14f4109df88\"],\"correlationScore\":90,\"previousRedemptionStatus\":\"none\",\"statusWeight\":0,\"riskContribution\":0,\"email\":\"xvfyeqqfuz.gjncvb@example.com\"},{\"accountId\":\"34fe49ba-6361-4a0b-9b48-44097e567bc1\",\"correlationType\":\"direct\",\"depth\":1,\"matchingSignals\":[\"fingerprint_id\",\"device_hash\",\"http_headers\"],\"path\":[\"b5001846-aafa-42ac-a7d9-7d8893d36743\",\"34fe49ba-6361-4a0b-9b48-44097e567bc1\"],\"correlationScore\":90,\"previousRedemptionStatus\":\"none\",\"statusWeight\":0,\"riskContribution\":0,\"email\":\"lcvgdqtwgv.vqrnfh@example.com\"},{\"accountId\":\"5bec5a00-0bdb-4a8c-83b7-c907891289f3\",\"correlationType\":\"direct\",\"depth\":1,\"matchingSignals\":[\"fingerprint_id\",\"device_hash\",\"http_headers\"],\"path\":[\"b5001846-aafa-42ac-a7d9-7d8893d36743\",\"5bec5a00-0bdb-4a8c-83b7-c907891289f3\"],\"correlationScore\":90,\"previousRedemptionStatus\":\"none\",\"statusWeight\":0,\"riskContribution\":0,\"email\":\"fpouqeaska.yebmsu@example.com\"},{\"accountId\":\"66a2fd4b-3879-4446-85fa-398ea7196ee3\",\"correlationType\":\"direct\",\"depth\":1,\"matchingSignals\":[\"fingerprint_id\",\"device_hash\",\"http_headers\"],\"path\":[\"b5001846-aafa-42ac-a7d9-7d8893d36743\",\"66a2fd4b-3879-4446-85fa-398ea7196ee3\"],\"correlationScore\":90,\"previousRedemptionStatus\":\"none\",\"statusWeight\":0,\"riskContribution\":0,\"email\":\"dlyuyxakjq.xdmfuq@example.com\"},{\"accountId\":\"7c8ec64b-530d-47dc-bd95-46a840466b4b\",\"correlationType\":\"direct\",\"depth\":1,\"matchingSignals\":[\"fingerprint_id\",\"device_hash\",\"http_headers\"],\"path\":[\"b5001846-aafa-42ac-a7d9-7d8893d36743\",\"7c8ec64b-530d-47dc-bd95-46a840466b4b\"],\"correlationScore\":90,\"previousRedemptionStatus\":\"none\",\"statusWeight\":0,\"riskContribution\":0,\"email\":\"hcozrbespe.fssjcy@example.com\"},{\"accountId\":\"8761a9f7-c8b7-4c30-b7dd-f655d6e28614\",\"correlationType\":\"direct\",\"depth\":1,\"matchingSignals\":[\"fingerprint_id\",\"device_hash\",\"http_headers\"],\"path\":[\"b5001846-aafa-42ac-a7d9-7d8893d36743\",\"8761a9f7-c8b7-4c30-b7dd-f655d6e28614\"],\"correlationScore\":90,\"previousRedemptionStatus\":\"none\",\"statusWeight\":0,\"riskContribution\":0,\"email\":\"mjkhuqecms.qxfqsq@example.com\"}],\"exploration\":{\"queries\":0,\"identifierLookups\":0,\"canonicalEmailLookups\":0,\"truncated\":false,\"elapsedMs\":0.329},\"observations\":{\"rows\":101,\"truncated\":[\"fingerprint\"],\"limits\":{\"identifiers\":500,\"fingerprint\":100,\"address\":100}},\"email\":{\"features\":{\"isDisposable\":false,\"canonicalEmail\":\"zkgvlgqpgv.hphhsg@example.com\",\"domain\":\"example.com\",\"handle\":\"zkgvlgqpgv.hphhsg\",\"normalizedHandle\":\"zkgvlgqpgvhphhsg\",\"alphabeticStem\":\"zkgvlgqpgvhphhsg\",\"alphabeticTokens\":[\"zkgvlgqpgv\",\"hphhsg\"],\"numericTokens\":[],\"tokenKey\":\"hphhsg|zkgvlgqpgv\"},\"retrieval\":{\"featuresMissing\":false,\"candidates\":0,\"linked\":0,\"truncated\":false,\"limit\":50,\"elapsedMs\":343.724}}}}",
+            "latencyMs": 2024
+          },
+          "fingerprint": {
+            "visitorId": "0f687c4cd3591880b99cb327539d19ef",
+            "version": "5.3.0",
+            "components": {
+              "screenResolution": [
+                800,
+                600
+              ],
+              "colorDepth": 24,
+              "colorGamut": "srgb",
+              "hardwareConcurrency": 12,
+              "timezone": "America/Chicago",
+              "platform": "MacIntel",
+              "touchSupport": {
+                "maxTouchPoints": 0,
+                "touchEvent": false,
+                "touchStart": false
+              }
+            }
+          }
+        },
+        "I2#1": {
+          "browser": "chrome2",
+          "ui": {
+            "bannerKind": "ok",
+            "bannerTitle": "No promotion abuse detected",
+            "bannerText": "Promotion successfully redeemed. Correlated accounts were found, but none of them has an approved or pending redemption of this promotion.",
+            "detectionShown": true,
+            "riskScore": 0,
+            "linkedRows": 4,
+            "linkedEmpty": null,
+            "notes": [],
+            "chips": [
+              [
+                "Browser fingerprint",
+                "Device profile",
+                "User agent and language"
+              ],
+              [
+                "Browser fingerprint",
+                "Device profile",
+                "User agent and language"
+              ],
+              [
+                "Browser fingerprint",
+                "Device profile",
+                "User agent and language"
+              ],
+              [
+                "Browser fingerprint",
+                "Device profile",
+                "User agent and language"
+              ]
+            ],
+            "screenshot": {
+              "file": "screenshots/I-I2-1.png",
+              "height": 1720
+            }
+          },
+          "requests": 1,
+          "response": {
+            "status": 201,
+            "body": "{\"redemptionId\":\"a54e0206-fbd9-49ac-a4a9-294fde6a7eb3\",\"code\":\"IV-202612012219-I\",\"status\":\"approved\",\"detection\":{\"riskScore\":0,\"reasons\":[],\"potentialLinkedAccounts\":[{\"accountId\":\"870bf88b-9e82-4642-b98d-3a98c02a856f\",\"correlationType\":\"direct\",\"depth\":1,\"matchingSignals\":[\"fingerprint_id\",\"device_hash\",\"http_headers\"],\"path\":[\"a00e5552-1ff9-4564-ae12-6293bef615ad\",\"870bf88b-9e82-4642-b98d-3a98c02a856f\"],\"correlationScore\":90,\"previousRedemptionStatus\":\"none\",\"statusWeight\":0,\"riskContribution\":0,\"email\":\"soziqgehyq.jzgoem@example.com\"},{\"accountId\":\"abb6dcbf-b1c3-4a67-8935-ac4d6fa19651\",\"correlationType\":\"direct\",\"depth\":1,\"matchingSignals\":[\"fingerprint_id\",\"device_hash\",\"http_headers\"],\"path\":[\"a00e5552-1ff9-4564-ae12-6293bef615ad\",\"abb6dcbf-b1c3-4a67-8935-ac4d6fa19651\"],\"correlationScore\":90,\"previousRedemptionStatus\":\"none\",\"statusWeight\":0,\"riskContribution\":0,\"email\":\"nozsvppljw.upwlhk@example.com\"},{\"accountId\":\"c4a7ccf5-0eb4-4b54-9188-5acebb8490be\",\"correlationType\":\"direct\",\"depth\":1,\"matchingSignals\":[\"fingerprint_id\",\"device_hash\",\"http_headers\"],\"path\":[\"a00e5552-1ff9-4564-ae12-6293bef615ad\",\"c4a7ccf5-0eb4-4b54-9188-5acebb8490be\"],\"correlationScore\":90,\"previousRedemptionStatus\":\"none\",\"statusWeight\":0,\"riskContribution\":0,\"email\":\"ytwfjjkvpl.ehfshx@example.com\"},{\"accountId\":\"c8049b81-eacf-4caa-9317-bf9d86cc2eae\",\"correlationType\":\"direct\",\"depth\":1,\"matchingSignals\":[\"fingerprint_id\",\"device_hash\",\"http_headers\"],\"path\":[\"a00e5552-1ff9-4564-ae12-6293bef615ad\",\"c8049b81-eacf-4caa-9317-bf9d86cc2eae\"],\"correlationScore\":90,\"previousRedemptionStatus\":\"none\",\"statusWeight\":0,\"riskContribution\":0,\"email\":\"qbvxzurjfw.nuturb@example.com\"}],\"exploration\":{\"queries\":0,\"identifierLookups\":0,\"canonicalEmailLookups\":0,\"truncated\":false,\"elapsedMs\":0.028},\"observations\":{\"rows\":9,\"truncated\":[],\"limits\":{\"identifiers\":500,\"fingerprint\":100,\"address\":100}},\"email\":{\"features\":{\"isDisposable\":false,\"canonicalEmail\":\"qwalrhuddh.bygevm@example.com\",\"domain\":\"example.com\",\"handle\":\"qwalrhuddh.bygevm\",\"normalizedHandle\":\"qwalrhuddhbygevm\",\"alphabeticStem\":\"qwalrhuddhbygevm\",\"alphabeticTokens\":[\"qwalrhuddh\",\"bygevm\"],\"numericTokens\":[],\"tokenKey\":\"bygevm|qwalrhuddh\"},\"retrieval\":{\"featuresMissing\":false,\"candidates\":0,\"linked\":0,\"truncated\":false,\"limit\":50,\"elapsedMs\":130.641}}}}",
+            "latencyMs": 1041
+          },
+          "fingerprint": {
+            "visitorId": "58a71a333ae62f6f1ff3b3e7f6870848",
+            "version": "5.3.0",
+            "components": {
+              "screenResolution": [
+                1920,
+                1080
+              ],
+              "colorDepth": 24,
+              "colorGamut": "srgb",
+              "hardwareConcurrency": 16,
+              "timezone": "Europe/Berlin",
+              "platform": "Linux x86_64",
+              "touchSupport": {
+                "maxTouchPoints": 0,
+                "touchEvent": false,
+                "touchStart": false
+              }
+            }
+          }
+        },
+        "I3#1": {
+          "browser": "chrome1",
+          "ui": {
+            "bannerKind": "warn",
+            "bannerTitle": "Possible promotion abuse",
+            "bannerText": "Your redemption is pending review.",
+            "detectionShown": true,
+            "riskScore": 90,
+            "linkedRows": 8,
+            "linkedEmpty": null,
+            "notes": [
+              "Candidate retrieval reached its row limit (fingerprint matches; newest kept): this list may be incomplete."
+            ],
+            "chips": [
+              [
+                "Browser fingerprint",
+                "Device profile",
+                "User agent and language"
+              ],
+              [
+                "Browser fingerprint",
+                "Device profile",
+                "User agent and language"
+              ],
+              [
+                "Browser fingerprint",
+                "Device profile",
+                "User agent and language"
+              ],
+              [
+                "Browser fingerprint",
+                "Device profile",
+                "User agent and language"
+              ],
+              [
+                "Browser fingerprint",
+                "Device profile",
+                "User agent and language"
+              ],
+              [
+                "Browser fingerprint",
+                "Device profile",
+                "User agent and language"
+              ],
+              [
+                "Browser fingerprint",
+                "Device profile",
+                "User agent and language"
+              ],
+              [
+                "Browser fingerprint",
+                "Device profile",
+                "User agent and language"
+              ]
+            ],
+            "screenshot": {
+              "file": "screenshots/I-I3-1.png",
+              "height": 2654
+            }
+          },
+          "requests": 1,
+          "response": {
+            "status": 201,
+            "body": "{\"redemptionId\":\"5ca3e3e4-3cc8-4290-a9dd-a33da23f0d79\",\"code\":\"IV-202612012219-I\",\"status\":\"pending_review\",\"detection\":{\"riskScore\":90,\"reasons\":[{\"code\":\"linked_account_previous_redemption\",\"description\":\"A potentially linked account has already redeemed this promotion.\",\"matchedAccountId\":\"b5001846-aafa-42ac-a7d9-7d8893d36743\",\"matchingSignals\":[\"fingerprint_id\",\"device_hash\",\"http_headers\"],\"score\":90,\"previousRedemptionStatus\":\"approved\",\"statusWeight\":1,\"riskContribution\":90}],\"potentialLinkedAccounts\":[{\"accountId\":\"0049189b-aebd-4644-8104-69dd6b4f62d7\",\"correlationType\":\"direct\",\"depth\":1,\"matchingSignals\":[\"fingerprint_id\",\"device_hash\",\"http_headers\"],\"path\":[\"1dedfbfb-2025-4a4b-94db-c2e30707e239\",\"0049189b-aebd-4644-8104-69dd6b4f62d7\"],\"correlationScore\":90,\"previousRedemptionStatus\":\"none\",\"statusWeight\":0,\"riskContribution\":0,\"email\":\"srnnxqspot.ggrstm@example.com\"},{\"accountId\":\"2b7e5b77-e942-499d-b759-e14f4109df88\",\"correlationType\":\"direct\",\"depth\":1,\"matchingSignals\":[\"fingerprint_id\",\"device_hash\",\"http_headers\"],\"path\":[\"1dedfbfb-2025-4a4b-94db-c2e30707e239\",\"2b7e5b77-e942-499d-b759-e14f4109df88\"],\"correlationScore\":90,\"previousRedemptionStatus\":\"none\",\"statusWeight\":0,\"riskContribution\":0,\"email\":\"xvfyeqqfuz.gjncvb@example.com\"},{\"accountId\":\"34fe49ba-6361-4a0b-9b48-44097e567bc1\",\"correlationType\":\"direct\",\"depth\":1,\"matchingSignals\":[\"fingerprint_id\",\"device_hash\",\"http_headers\"],\"path\":[\"1dedfbfb-2025-4a4b-94db-c2e30707e239\",\"34fe49ba-6361-4a0b-9b48-44097e567bc1\"],\"correlationScore\":90,\"previousRedemptionStatus\":\"none\",\"statusWeight\":0,\"riskContribution\":0,\"email\":\"lcvgdqtwgv.vqrnfh@example.com\"},{\"accountId\":\"5bec5a00-0bdb-4a8c-83b7-c907891289f3\",\"correlationType\":\"direct\",\"depth\":1,\"matchingSignals\":[\"fingerprint_id\",\"device_hash\",\"http_headers\"],\"path\":[\"1dedfbfb-2025-4a4b-94db-c2e30707e239\",\"5bec5a00-0bdb-4a8c-83b7-c907891289f3\"],\"correlationScore\":90,\"previousRedemptionStatus\":\"none\",\"statusWeight\":0,\"riskContribution\":0,\"email\":\"fpouqeaska.yebmsu@example.com\"},{\"accountId\":\"66a2fd4b-3879-4446-85fa-398ea7196ee3\",\"correlationType\":\"direct\",\"depth\":1,\"matchingSignals\":[\"fingerprint_id\",\"device_hash\",\"http_headers\"],\"path\":[\"1dedfbfb-2025-4a4b-94db-c2e30707e239\",\"66a2fd4b-3879-4446-85fa-398ea7196ee3\"],\"correlationScore\":90,\"previousRedemptionStatus\":\"none\",\"statusWeight\":0,\"riskContribution\":0,\"email\":\"dlyuyxakjq.xdmfuq@example.com\"},{\"accountId\":\"7c8ec64b-530d-47dc-bd95-46a840466b4b\",\"correlationType\":\"direct\",\"depth\":1,\"matchingSignals\":[\"fingerprint_id\",\"device_hash\",\"http_headers\"],\"path\":[\"1dedfbfb-2025-4a4b-94db-c2e30707e239\",\"7c8ec64b-530d-47dc-bd95-46a840466b4b\"],\"correlationScore\":90,\"previousRedemptionStatus\":\"none\",\"statusWeight\":0,\"riskContribution\":0,\"email\":\"hcozrbespe.fssjcy@example.com\"},{\"accountId\":\"8761a9f7-c8b7-4c30-b7dd-f655d6e28614\",\"correlationType\":\"direct\",\"depth\":1,\"matchingSignals\":[\"fingerprint_id\",\"device_hash\",\"http_headers\"],\"path\":[\"1dedfbfb-2025-4a4b-94db-c2e30707e239\",\"8761a9f7-c8b7-4c30-b7dd-f655d6e28614\"],\"correlationScore\":90,\"previousRedemptionStatus\":\"none\",\"statusWeight\":0,\"riskContribution\":0,\"email\":\"mjkhuqecms.qxfqsq@example.com\"},{\"accountId\":\"b5001846-aafa-42ac-a7d9-7d8893d36743\",\"correlationType\":\"direct\",\"depth\":1,\"matchingSignals\":[\"fingerprint_id\",\"device_hash\",\"http_headers\"],\"path\":[\"1dedfbfb-2025-4a4b-94db-c2e30707e239\",\"b5001846-aafa-42ac-a7d9-7d8893d36743\"],\"correlationScore\":90,\"previousRedemptionStatus\":\"approved\",\"statusWeight\":1,\"riskContribution\":90,\"email\":\"zkgvlgqpgv.hphhsg@example.com\"}],\"exploration\":{\"queries\":0,\"identifierLookups\":0,\"canonicalEmailLookups\":0,\"truncated\":false,\"elapsedMs\":0.097},\"observations\":{\"rows\":101,\"truncated\":[\"fingerprint\"],\"limits\":{\"identifiers\":500,\"fingerprint\":100,\"address\":100}},\"email\":{\"features\":{\"isDisposable\":false,\"canonicalEmail\":\"wegixpbmrb.ukbfie@example.com\",\"domain\":\"example.com\",\"handle\":\"wegixpbmrb.ukbfie\",\"normalizedHandle\":\"wegixpbmrbukbfie\",\"alphabeticStem\":\"wegixpbmrbukbfie\",\"alphabeticTokens\":[\"wegixpbmrb\",\"ukbfie\"],\"numericTokens\":[],\"tokenKey\":\"ukbfie|wegixpbmrb\"},\"retrieval\":{\"featuresMissing\":false,\"candidates\":0,\"linked\":0,\"truncated\":false,\"limit\":50,\"elapsedMs\":132.112}}}}",
+            "latencyMs": 1245
+          },
+          "fingerprint": {
+            "visitorId": "0f687c4cd3591880b99cb327539d19ef",
+            "version": "5.3.0",
+            "components": {
+              "screenResolution": [
+                800,
+                600
+              ],
+              "colorDepth": 24,
+              "colorGamut": "srgb",
+              "hardwareConcurrency": 12,
+              "timezone": "America/Chicago",
+              "platform": "MacIntel",
+              "touchSupport": {
+                "maxTouchPoints": 0,
+                "touchEvent": false,
+                "touchStart": false
+              }
+            }
+          }
+        }
+      },
+      "browsers": [
+        {
+          "name": "chrome1",
+          "product": "Chrome/158.0.8127.107",
+          "emulated": null,
+          "cdn": "real",
+          "xff": "198.51.100.23"
+        },
+        {
+          "name": "chrome2",
+          "product": "Chrome/158.0.8127.107",
+          "emulated": "simulated Linux desktop (screen 1920x1080, 16 threads, Europe/Berlin, Linux x86_64)",
+          "cdn": "real",
+          "xff": "198.51.100.23"
+        }
+      ],
+      "accountIds": {
+        "I1": "b5001846-aafa-42ac-a7d9-7d8893d36743",
+        "I2": "a00e5552-1ff9-4564-ae12-6293bef615ad",
+        "I3": "1dedfbfb-2025-4a4b-94db-c2e30707e239"
+      },
+      "failures": [],
+      "ok": true
+    }
+  }
+}

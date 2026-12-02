@@ -42,10 +42,12 @@ func newApp(t *testing.T) *fiber.App {
 	return app
 }
 
-// client is a synthetic browser: a session and its persistent identifiers.
-// Empty fields are not sent.
+// client is a synthetic browser: a session, its persistent identifiers and
+// optional extra request headers (fingerprint, forwarding). Empty fields are
+// not sent.
 type client struct {
 	session, device, local string
+	headers                map[string]string
 }
 
 // newClient signs in as the account from a browser with the given identifiers.
@@ -75,6 +77,9 @@ func (c client) send(app *fiber.App, contentType, body string) (int, []byte, err
 	}
 	if c.local != "" {
 		req.Header.Set(browser.LocalIDHeader, c.local)
+	}
+	for name, value := range c.headers {
+		req.Header.Set(name, value)
 	}
 
 	resp, err := app.Test(req, -1)
@@ -244,13 +249,14 @@ func TestRedeemRejectsInvalidRequests(t *testing.T) {
 }
 
 // Account A redeems first; account B then redeems from a browser sharing
-// some of A's identifiers. Test requests all come from the same IP address,
-// which strengthens a link (+15) but never creates one.
+// some of A's identifiers. In-memory test requests come from 0.0.0.0, which is
+// not a reliable client address, so no IP evidence is recorded: a single
+// identifier scores 80 (95 = 80 + 15 before the network metadata fix).
+// TestRedeemSharedNetwork covers reliable IP evidence behind a trusted proxy.
 func TestRedeemPersistsAssessment(t *testing.T) {
 	app := newApp(t)
 	device, local := uuid.New(), uuid.New()
-	ip := detection.SignalIPAddress
-	both := []detection.Signal{detection.SignalDeviceCookieID, detection.SignalLocalStorageID, ip}
+	both := []detection.Signal{detection.SignalDeviceCookieID, detection.SignalLocalStorageID}
 
 	cases := []struct {
 		name          string
@@ -261,8 +267,8 @@ func TestRedeemPersistsAssessment(t *testing.T) {
 	}{
 		{"unrelated browser", uuid.New(), uuid.New(), 0, "approved", nil},
 		{"both identifiers preserved", device, local, 100, "pending_review", both},
-		{"cookie deleted", uuid.New(), local, 95, "pending_review", []detection.Signal{detection.SignalLocalStorageID, ip}},
-		{"local storage deleted", device, uuid.New(), 95, "pending_review", []detection.Signal{detection.SignalDeviceCookieID, ip}},
+		{"cookie deleted", uuid.New(), local, 80, "pending_review", []detection.Signal{detection.SignalLocalStorageID}},
+		{"local storage deleted", device, uuid.New(), 80, "pending_review", []detection.Signal{detection.SignalDeviceCookieID}},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -372,9 +378,10 @@ func TestRedeemIndirectCorrelation(t *testing.T) {
 			reasons, linked := decodeAssessment(t, r)
 			aStatus, aWeight, aContribution, aSignals := detection.StatusNone, 0.0, 0, both
 			if tc.aRedeems {
-				// A's redemption came from the same IP as C's (all test requests do).
+				// A's redemption shares no IP evidence with C's: in-memory test
+				// requests come from 0.0.0.0, not a reliable client address
+				// (ip_address was listed here before the network metadata fix).
 				aStatus, aWeight, aContribution = detection.StatusApproved, 1, 100
-				aSignals = []detection.Signal{detection.SignalDeviceCookieID, detection.SignalLocalStorageID, detection.SignalIPAddress}
 			}
 			wantLinked := []detection.LinkedAccount{
 				{AccountID: a.ID, CorrelationType: detection.CorrelationDirect, Depth: 1, MatchingSignals: aSignals, Path: []uuid.UUID{c.ID, a.ID},
@@ -583,7 +590,8 @@ func TestRedeemDetectionVisibility(t *testing.T) {
 				t.Fatalf("detection %s", body)
 			}
 			l := d.PotentialLinkedAccounts[0]
-			if l.AccountID != a.ID || l.Email != a.Email || len(l.MatchingSignals) != 3 ||
+			// Both identifiers; no IP evidence from in-memory requests (was 3 signals).
+			if l.AccountID != a.ID || l.Email != a.Email || len(l.MatchingSignals) != 2 ||
 				d.Reasons[0].MatchedAccountID == nil || *d.Reasons[0].MatchedAccountID != a.ID {
 				t.Fatalf("detection %s", body)
 			}

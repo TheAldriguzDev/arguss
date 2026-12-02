@@ -24,18 +24,19 @@ type store struct {
 	observations []models.Observation
 	queries      int
 	err          error
+	truncated    bool // reported by both browser queries (row limit reached)
 }
 
 // lookup returns the GraphLookup backed by the store.
 func (s *store) lookup() GraphLookup {
 	return GraphLookup{
-		ObservationsByAccounts: func(accountIDs []uuid.UUID) ([]models.Observation, error) {
+		ObservationsByAccounts: func(accountIDs []uuid.UUID) ([]models.Observation, bool, error) {
 			s.queries++
-			return s.filter(func(o models.Observation) bool { return slices.Contains(accountIDs, o.AccountID) }), s.err
+			return s.filter(func(o models.Observation) bool { return slices.Contains(accountIDs, o.AccountID) }), s.truncated, s.err
 		},
-		ObservationsByIdentifiers: func(devices, locals []uuid.UUID) ([]models.Observation, error) {
+		ObservationsByIdentifiers: func(devices, locals []uuid.UUID) ([]models.Observation, bool, error) {
 			s.queries++
-			return s.filter(func(o models.Observation) bool { return in(o.DeviceCookieID, devices) || in(o.LocalStorageID, locals) }), s.err
+			return s.filter(func(o models.Observation) bool { return in(o.DeviceCookieID, devices) || in(o.LocalStorageID, locals) }), s.truncated, s.err
 		},
 	}
 }
@@ -327,11 +328,11 @@ func TestExploreLinkedAccountsDeterministic(t *testing.T) {
 // reported but never expanded: identical machines must not connect the
 // accounts of their other browsers.
 func TestExploreLinkedAccountsNonEdgeSignal(t *testing.T) {
-	fingerprint := "0123456789abcdef0123456789abcdef"
+	fingerprint, version := "0123456789abcdef0123456789abcdef", "5.3.0"
 	currentObs := obs(current, "redeem", new(c2), new(l2))
-	currentObs.FingerprintID = &fingerprint
+	currentObs.FingerprintID, currentObs.FingerprintVersion = &fingerprint, &version
 	pastA := obs(accountA, "signup", new(c1), new(l1))
-	pastA.FingerprintID = &fingerprint
+	pastA.FingerprintID, pastA.FingerprintVersion = &fingerprint, &version
 	s := &store{observations: []models.Observation{pastA, obs(accountB, "signup", new(c1), new(l1))}}
 
 	got, stats, err := ExploreLinkedAccounts(currentObs, []models.Observation{pastA}, EmailSeed{}, s.lookup())

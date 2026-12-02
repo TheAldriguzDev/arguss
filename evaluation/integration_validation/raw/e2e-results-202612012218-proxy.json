@@ -1,0 +1,383 @@
+{
+  "run": "202612012218",
+  "proxy": true,
+  "scenarios": {
+    "I": {
+      "run": "202612012218",
+      "title": "Shared IP address",
+      "kind": "trusted proxy simulated (X-Forwarded-For added by interception)",
+      "promotion": "IV-202612012218-IP",
+      "proxy": true,
+      "startedAt": "2026-12-01T22:18:39.797Z",
+      "expect": [
+        {
+          "account": "I2",
+          "status": "approved",
+          "score": 0,
+          "absent": [
+            "I1"
+          ]
+        },
+        {
+          "account": "I3",
+          "status": "pending_review",
+          "score": 100,
+          "signals": {
+            "I1": [
+              "fingerprint_id",
+              "device_hash",
+              "ip_address",
+              "http_headers"
+            ]
+          },
+          "absent": [
+            "I2"
+          ]
+        }
+      ],
+      "emails": {
+        "I1": "srnnxqspot.ggrstm@example.com",
+        "I2": "nozsvppljw.upwlhk@example.com",
+        "I3": "xvfyeqqfuz.gjncvb@example.com"
+      },
+      "ids": [
+        {
+          "account": "I1",
+          "browser": "chrome1",
+          "device": "0e91849d-4c16-4e51-9ec1-61e28d1cefb4",
+          "local": "9573f08a-882e-43a4-b938-21fb3d9082fd",
+          "emulated": null,
+          "cdn": "real",
+          "signup": {
+            "submitToRequestMs": 111,
+            "fingerprint": {
+              "visitorId": "0f687c4cd3591880b99cb327539d19ef",
+              "version": "5.3.0",
+              "components": {
+                "screenResolution": [
+                  800,
+                  600
+                ],
+                "colorDepth": 24,
+                "colorGamut": "srgb",
+                "hardwareConcurrency": 12,
+                "timezone": "America/Chicago",
+                "platform": "MacIntel",
+                "touchSupport": {
+                  "maxTouchPoints": 0,
+                  "touchEvent": false,
+                  "touchStart": false
+                }
+              }
+            }
+          },
+          "promotionsDelayMs": 112
+        },
+        {
+          "account": "I2",
+          "browser": "chrome2",
+          "device": "b224d83a-0052-46df-b6d3-7f632e1963c3",
+          "local": "259b94c9-a0c1-4e30-8ffa-0dfa3ad066dc",
+          "emulated": "simulated Linux desktop (screen 1920x1080, 16 threads, Europe/Berlin, Linux x86_64)",
+          "cdn": "real",
+          "signup": {
+            "submitToRequestMs": 3,
+            "fingerprint": {
+              "visitorId": "58a71a333ae62f6f1ff3b3e7f6870848",
+              "version": "5.3.0",
+              "components": {
+                "screenResolution": [
+                  1920,
+                  1080
+                ],
+                "colorDepth": 24,
+                "colorGamut": "srgb",
+                "hardwareConcurrency": 16,
+                "timezone": "Europe/Berlin",
+                "platform": "Linux x86_64",
+                "touchSupport": {
+                  "maxTouchPoints": 0,
+                  "touchEvent": false,
+                  "touchStart": false
+                }
+              }
+            }
+          },
+          "promotionsDelayMs": 105
+        },
+        {
+          "account": "I3",
+          "browser": "chrome1",
+          "device": "6073f5e4-fa84-41df-855c-92f75604c679",
+          "local": "af95a5c5-0a96-4d2f-865d-16426cf0cede",
+          "emulated": null,
+          "cdn": "real",
+          "signup": {
+            "submitToRequestMs": 2,
+            "fingerprint": {
+              "visitorId": "0f687c4cd3591880b99cb327539d19ef",
+              "version": "5.3.0",
+              "components": {
+                "screenResolution": [
+                  800,
+                  600
+                ],
+                "colorDepth": 24,
+                "colorGamut": "srgb",
+                "hardwareConcurrency": 12,
+                "timezone": "America/Chicago",
+                "platform": "MacIntel",
+                "touchSupport": {
+                  "maxTouchPoints": 0,
+                  "touchEvent": false,
+                  "touchStart": false
+                }
+              }
+            }
+          },
+          "promotionsDelayMs": 96
+        }
+      ],
+      "redeem": {
+        "I1#1": {
+          "browser": "chrome1",
+          "ui": {
+            "bannerKind": "ok",
+            "bannerTitle": "No promotion abuse detected",
+            "bannerText": "Promotion successfully redeemed. Correlated accounts were found, but none of them has an approved or pending redemption of this promotion.",
+            "detectionShown": true,
+            "riskScore": 0,
+            "linkedRows": 5,
+            "linkedEmpty": null,
+            "notes": [
+              "Candidate retrieval reached its row limit (fingerprint matches; newest kept): this list may be incomplete."
+            ],
+            "chips": [
+              [
+                "Browser fingerprint",
+                "Device profile",
+                "IP address",
+                "User agent and language"
+              ],
+              [
+                "Browser fingerprint",
+                "Device profile",
+                "User agent and language"
+              ],
+              [
+                "Browser fingerprint",
+                "Device profile",
+                "IP address",
+                "User agent and language"
+              ],
+              [
+                "Browser fingerprint",
+                "Device profile",
+                "User agent and language"
+              ],
+              [
+                "Browser fingerprint",
+                "Device profile",
+                "User agent and language"
+              ]
+            ],
+            "screenshot": {
+              "file": "screenshots/I-I1-1-proxy.png",
+              "height": 1951
+            }
+          },
+          "requests": 1,
+          "response": {
+            "status": 201,
+            "body": "{\"redemptionId\":\"4b30dd25-a725-46cb-8a98-54ec25c3aad9\",\"code\":\"IV-202612012218-IP\",\"status\":\"approved\",\"detection\":{\"riskScore\":0,\"reasons\":[],\"potentialLinkedAccounts\":[{\"accountId\":\"34fe49ba-6361-4a0b-9b48-44097e567bc1\",\"correlationType\":\"direct\",\"depth\":1,\"matchingSignals\":[\"fingerprint_id\",\"device_hash\",\"ip_address\",\"http_headers\"],\"path\":[\"0049189b-aebd-4644-8104-69dd6b4f62d7\",\"34fe49ba-6361-4a0b-9b48-44097e567bc1\"],\"correlationScore\":100,\"previousRedemptionStatus\":\"none\",\"statusWeight\":0,\"riskContribution\":0,\"email\":\"lcvgdqtwgv.vqrnfh@example.com\"},{\"accountId\":\"5bec5a00-0bdb-4a8c-83b7-c907891289f3\",\"correlationType\":\"direct\",\"depth\":1,\"matchingSignals\":[\"fingerprint_id\",\"device_hash\",\"http_headers\"],\"path\":[\"0049189b-aebd-4644-8104-69dd6b4f62d7\",\"5bec5a00-0bdb-4a8c-83b7-c907891289f3\"],\"correlationScore\":90,\"previousRedemptionStatus\":\"none\",\"statusWeight\":0,\"riskContribution\":0,\"email\":\"fpouqeaska.yebmsu@example.com\"},{\"accountId\":\"66a2fd4b-3879-4446-85fa-398ea7196ee3\",\"correlationType\":\"direct\",\"depth\":1,\"matchingSignals\":[\"fingerprint_id\",\"device_hash\",\"ip_address\",\"http_headers\"],\"path\":[\"0049189b-aebd-4644-8104-69dd6b4f62d7\",\"66a2fd4b-3879-4446-85fa-398ea7196ee3\"],\"correlationScore\":100,\"previousRedemptionStatus\":\"none\",\"statusWeight\":0,\"riskContribution\":0,\"email\":\"dlyuyxakjq.xdmfuq@example.com\"},{\"accountId\":\"7c8ec64b-530d-47dc-bd95-46a840466b4b\",\"correlationType\":\"direct\",\"depth\":1,\"matchingSignals\":[\"fingerprint_id\",\"device_hash\",\"http_headers\"],\"path\":[\"0049189b-aebd-4644-8104-69dd6b4f62d7\",\"7c8ec64b-530d-47dc-bd95-46a840466b4b\"],\"correlationScore\":90,\"previousRedemptionStatus\":\"none\",\"statusWeight\":0,\"riskContribution\":0,\"email\":\"hcozrbespe.fssjcy@example.com\"},{\"accountId\":\"8761a9f7-c8b7-4c30-b7dd-f655d6e28614\",\"correlationType\":\"direct\",\"depth\":1,\"matchingSignals\":[\"fingerprint_id\",\"device_hash\",\"http_headers\"],\"path\":[\"0049189b-aebd-4644-8104-69dd6b4f62d7\",\"8761a9f7-c8b7-4c30-b7dd-f655d6e28614\"],\"correlationScore\":90,\"previousRedemptionStatus\":\"none\",\"statusWeight\":0,\"riskContribution\":0,\"email\":\"mjkhuqecms.qxfqsq@example.com\"}],\"exploration\":{\"queries\":0,\"identifierLookups\":0,\"canonicalEmailLookups\":0,\"truncated\":false,\"elapsedMs\":0.137},\"observations\":{\"rows\":101,\"truncated\":[\"fingerprint\"],\"limits\":{\"identifiers\":500,\"fingerprint\":100,\"address\":100}},\"email\":{\"features\":{\"isDisposable\":false,\"canonicalEmail\":\"srnnxqspot.ggrstm@example.com\",\"domain\":\"example.com\",\"handle\":\"srnnxqspot.ggrstm\",\"normalizedHandle\":\"srnnxqspotggrstm\",\"alphabeticStem\":\"srnnxqspotggrstm\",\"alphabeticTokens\":[\"srnnxqspot\",\"ggrstm\"],\"numericTokens\":[],\"tokenKey\":\"ggrstm|srnnxqspot\"},\"retrieval\":{\"featuresMissing\":false,\"candidates\":0,\"linked\":0,\"truncated\":false,\"limit\":50,\"elapsedMs\":147.954}}}}",
+            "latencyMs": 1352
+          },
+          "fingerprint": {
+            "visitorId": "0f687c4cd3591880b99cb327539d19ef",
+            "version": "5.3.0",
+            "components": {
+              "screenResolution": [
+                800,
+                600
+              ],
+              "colorDepth": 24,
+              "colorGamut": "srgb",
+              "hardwareConcurrency": 12,
+              "timezone": "America/Chicago",
+              "platform": "MacIntel",
+              "touchSupport": {
+                "maxTouchPoints": 0,
+                "touchEvent": false,
+                "touchStart": false
+              }
+            }
+          }
+        },
+        "I2#1": {
+          "browser": "chrome2",
+          "ui": {
+            "bannerKind": "ok",
+            "bannerTitle": "No promotion abuse detected",
+            "bannerText": "Promotion successfully redeemed. Correlated accounts were found, but none of them has an approved or pending redemption of this promotion.",
+            "detectionShown": true,
+            "riskScore": 0,
+            "linkedRows": 3,
+            "linkedEmpty": null,
+            "notes": [],
+            "chips": [
+              [
+                "Browser fingerprint",
+                "Device profile",
+                "User agent and language"
+              ],
+              [
+                "Browser fingerprint",
+                "Device profile",
+                "User agent and language"
+              ],
+              [
+                "Browser fingerprint",
+                "Device profile",
+                "IP address",
+                "User agent and language"
+              ]
+            ],
+            "screenshot": {
+              "file": "screenshots/I-I2-1-proxy.png",
+              "height": 1562
+            }
+          },
+          "requests": 1,
+          "response": {
+            "status": 201,
+            "body": "{\"redemptionId\":\"6c0d448a-9ca2-4ed0-af46-0a9045212120\",\"code\":\"IV-202612012218-IP\",\"status\":\"approved\",\"detection\":{\"riskScore\":0,\"reasons\":[],\"potentialLinkedAccounts\":[{\"accountId\":\"870bf88b-9e82-4642-b98d-3a98c02a856f\",\"correlationType\":\"direct\",\"depth\":1,\"matchingSignals\":[\"fingerprint_id\",\"device_hash\",\"http_headers\"],\"path\":[\"abb6dcbf-b1c3-4a67-8935-ac4d6fa19651\",\"870bf88b-9e82-4642-b98d-3a98c02a856f\"],\"correlationScore\":90,\"previousRedemptionStatus\":\"none\",\"statusWeight\":0,\"riskContribution\":0,\"email\":\"soziqgehyq.jzgoem@example.com\"},{\"accountId\":\"c4a7ccf5-0eb4-4b54-9188-5acebb8490be\",\"correlationType\":\"direct\",\"depth\":1,\"matchingSignals\":[\"fingerprint_id\",\"device_hash\",\"http_headers\"],\"path\":[\"abb6dcbf-b1c3-4a67-8935-ac4d6fa19651\",\"c4a7ccf5-0eb4-4b54-9188-5acebb8490be\"],\"correlationScore\":90,\"previousRedemptionStatus\":\"none\",\"statusWeight\":0,\"riskContribution\":0,\"email\":\"ytwfjjkvpl.ehfshx@example.com\"},{\"accountId\":\"c8049b81-eacf-4caa-9317-bf9d86cc2eae\",\"correlationType\":\"direct\",\"depth\":1,\"matchingSignals\":[\"fingerprint_id\",\"device_hash\",\"ip_address\",\"http_headers\"],\"path\":[\"abb6dcbf-b1c3-4a67-8935-ac4d6fa19651\",\"c8049b81-eacf-4caa-9317-bf9d86cc2eae\"],\"correlationScore\":100,\"previousRedemptionStatus\":\"none\",\"statusWeight\":0,\"riskContribution\":0,\"email\":\"qbvxzurjfw.nuturb@example.com\"}],\"exploration\":{\"queries\":0,\"identifierLookups\":0,\"canonicalEmailLookups\":0,\"truncated\":false,\"elapsedMs\":0.054},\"observations\":{\"rows\":7,\"truncated\":[],\"limits\":{\"identifiers\":500,\"fingerprint\":100,\"address\":100}},\"email\":{\"features\":{\"isDisposable\":false,\"canonicalEmail\":\"nozsvppljw.upwlhk@example.com\",\"domain\":\"example.com\",\"handle\":\"nozsvppljw.upwlhk\",\"normalizedHandle\":\"nozsvppljwupwlhk\",\"alphabeticStem\":\"nozsvppljwupwlhk\",\"alphabeticTokens\":[\"nozsvppljw\",\"upwlhk\"],\"numericTokens\":[],\"tokenKey\":\"nozsvppljw|upwlhk\"},\"retrieval\":{\"featuresMissing\":false,\"candidates\":0,\"linked\":0,\"truncated\":false,\"limit\":50,\"elapsedMs\":146.848}}}}",
+            "latencyMs": 1017
+          },
+          "fingerprint": {
+            "visitorId": "58a71a333ae62f6f1ff3b3e7f6870848",
+            "version": "5.3.0",
+            "components": {
+              "screenResolution": [
+                1920,
+                1080
+              ],
+              "colorDepth": 24,
+              "colorGamut": "srgb",
+              "hardwareConcurrency": 16,
+              "timezone": "Europe/Berlin",
+              "platform": "Linux x86_64",
+              "touchSupport": {
+                "maxTouchPoints": 0,
+                "touchEvent": false,
+                "touchStart": false
+              }
+            }
+          }
+        },
+        "I3#1": {
+          "browser": "chrome1",
+          "ui": {
+            "bannerKind": "warn",
+            "bannerTitle": "Possible promotion abuse",
+            "bannerText": "Your redemption is pending review.",
+            "detectionShown": true,
+            "riskScore": 100,
+            "linkedRows": 6,
+            "linkedEmpty": null,
+            "notes": [
+              "Candidate retrieval reached its row limit (fingerprint matches; newest kept): this list may be incomplete."
+            ],
+            "chips": [
+              [
+                "Browser fingerprint",
+                "Device profile",
+                "IP address",
+                "User agent and language"
+              ],
+              [
+                "Browser fingerprint",
+                "Device profile",
+                "IP address",
+                "User agent and language"
+              ],
+              [
+                "Browser fingerprint",
+                "Device profile",
+                "User agent and language"
+              ],
+              [
+                "Browser fingerprint",
+                "Device profile",
+                "IP address",
+                "User agent and language"
+              ],
+              [
+                "Browser fingerprint",
+                "Device profile",
+                "User agent and language"
+              ],
+              [
+                "Browser fingerprint",
+                "Device profile",
+                "User agent and language"
+              ]
+            ],
+            "screenshot": {
+              "file": "screenshots/I-I3-1-proxy.png",
+              "height": 2338
+            }
+          },
+          "requests": 1,
+          "response": {
+            "status": 201,
+            "body": "{\"redemptionId\":\"7295b0f2-5cc1-4ab3-9ff8-7c1d802c0220\",\"code\":\"IV-202612012218-IP\",\"status\":\"pending_review\",\"detection\":{\"riskScore\":100,\"reasons\":[{\"code\":\"linked_account_previous_redemption\",\"description\":\"A potentially linked account has already redeemed this promotion.\",\"matchedAccountId\":\"0049189b-aebd-4644-8104-69dd6b4f62d7\",\"matchingSignals\":[\"fingerprint_id\",\"device_hash\",\"ip_address\",\"http_headers\"],\"score\":100,\"previousRedemptionStatus\":\"approved\",\"statusWeight\":1,\"riskContribution\":100}],\"potentialLinkedAccounts\":[{\"accountId\":\"0049189b-aebd-4644-8104-69dd6b4f62d7\",\"correlationType\":\"direct\",\"depth\":1,\"matchingSignals\":[\"fingerprint_id\",\"device_hash\",\"ip_address\",\"http_headers\"],\"path\":[\"2b7e5b77-e942-499d-b759-e14f4109df88\",\"0049189b-aebd-4644-8104-69dd6b4f62d7\"],\"correlationScore\":100,\"previousRedemptionStatus\":\"approved\",\"statusWeight\":1,\"riskContribution\":100,\"email\":\"srnnxqspot.ggrstm@example.com\"},{\"accountId\":\"34fe49ba-6361-4a0b-9b48-44097e567bc1\",\"correlationType\":\"direct\",\"depth\":1,\"matchingSignals\":[\"fingerprint_id\",\"device_hash\",\"ip_address\",\"http_headers\"],\"path\":[\"2b7e5b77-e942-499d-b759-e14f4109df88\",\"34fe49ba-6361-4a0b-9b48-44097e567bc1\"],\"correlationScore\":100,\"previousRedemptionStatus\":\"none\",\"statusWeight\":0,\"riskContribution\":0,\"email\":\"lcvgdqtwgv.vqrnfh@example.com\"},{\"accountId\":\"5bec5a00-0bdb-4a8c-83b7-c907891289f3\",\"correlationType\":\"direct\",\"depth\":1,\"matchingSignals\":[\"fingerprint_id\",\"device_hash\",\"http_headers\"],\"path\":[\"2b7e5b77-e942-499d-b759-e14f4109df88\",\"5bec5a00-0bdb-4a8c-83b7-c907891289f3\"],\"correlationScore\":90,\"previousRedemptionStatus\":\"none\",\"statusWeight\":0,\"riskContribution\":0,\"email\":\"fpouqeaska.yebmsu@example.com\"},{\"accountId\":\"66a2fd4b-3879-4446-85fa-398ea7196ee3\",\"correlationType\":\"direct\",\"depth\":1,\"matchingSignals\":[\"fingerprint_id\",\"device_hash\",\"ip_address\",\"http_headers\"],\"path\":[\"2b7e5b77-e942-499d-b759-e14f4109df88\",\"66a2fd4b-3879-4446-85fa-398ea7196ee3\"],\"correlationScore\":100,\"previousRedemptionStatus\":\"none\",\"statusWeight\":0,\"riskContribution\":0,\"email\":\"dlyuyxakjq.xdmfuq@example.com\"},{\"accountId\":\"7c8ec64b-530d-47dc-bd95-46a840466b4b\",\"correlationType\":\"direct\",\"depth\":1,\"matchingSignals\":[\"fingerprint_id\",\"device_hash\",\"http_headers\"],\"path\":[\"2b7e5b77-e942-499d-b759-e14f4109df88\",\"7c8ec64b-530d-47dc-bd95-46a840466b4b\"],\"correlationScore\":90,\"previousRedemptionStatus\":\"none\",\"statusWeight\":0,\"riskContribution\":0,\"email\":\"hcozrbespe.fssjcy@example.com\"},{\"accountId\":\"8761a9f7-c8b7-4c30-b7dd-f655d6e28614\",\"correlationType\":\"direct\",\"depth\":1,\"matchingSignals\":[\"fingerprint_id\",\"device_hash\",\"http_headers\"],\"path\":[\"2b7e5b77-e942-499d-b759-e14f4109df88\",\"8761a9f7-c8b7-4c30-b7dd-f655d6e28614\"],\"correlationScore\":90,\"previousRedemptionStatus\":\"none\",\"statusWeight\":0,\"riskContribution\":0,\"email\":\"mjkhuqecms.qxfqsq@example.com\"}],\"exploration\":{\"queries\":0,\"identifierLookups\":0,\"canonicalEmailLookups\":0,\"truncated\":false,\"elapsedMs\":0.086},\"observations\":{\"rows\":101,\"truncated\":[\"fingerprint\"],\"limits\":{\"identifiers\":500,\"fingerprint\":100,\"address\":100}},\"email\":{\"features\":{\"isDisposable\":false,\"canonicalEmail\":\"xvfyeqqfuz.gjncvb@example.com\",\"domain\":\"example.com\",\"handle\":\"xvfyeqqfuz.gjncvb\",\"normalizedHandle\":\"xvfyeqqfuzgjncvb\",\"alphabeticStem\":\"xvfyeqqfuzgjncvb\",\"alphabeticTokens\":[\"xvfyeqqfuz\",\"gjncvb\"],\"numericTokens\":[],\"tokenKey\":\"gjncvb|xvfyeqqfuz\"},\"retrieval\":{\"featuresMissing\":false,\"candidates\":0,\"linked\":0,\"truncated\":false,\"limit\":50,\"elapsedMs\":144.76}}}}",
+            "latencyMs": 1320
+          },
+          "fingerprint": {
+            "visitorId": "0f687c4cd3591880b99cb327539d19ef",
+            "version": "5.3.0",
+            "components": {
+              "screenResolution": [
+                800,
+                600
+              ],
+              "colorDepth": 24,
+              "colorGamut": "srgb",
+              "hardwareConcurrency": 12,
+              "timezone": "America/Chicago",
+              "platform": "MacIntel",
+              "touchSupport": {
+                "maxTouchPoints": 0,
+                "touchEvent": false,
+                "touchStart": false
+              }
+            }
+          }
+        }
+      },
+      "browsers": [
+        {
+          "name": "chrome1",
+          "product": "Chrome/158.0.8127.107",
+          "emulated": null,
+          "cdn": "real",
+          "xff": "198.51.100.23"
+        },
+        {
+          "name": "chrome2",
+          "product": "Chrome/158.0.8127.107",
+          "emulated": "simulated Linux desktop (screen 1920x1080, 16 threads, Europe/Berlin, Linux x86_64)",
+          "cdn": "real",
+          "xff": "198.51.100.23"
+        }
+      ],
+      "accountIds": {
+        "I1": "0049189b-aebd-4644-8104-69dd6b4f62d7",
+        "I2": "abb6dcbf-b1c3-4a67-8935-ac4d6fa19651",
+        "I3": "2b7e5b77-e942-499d-b759-e14f4109df88"
+      },
+      "failures": [],
+      "ok": true
+    }
+  }
+}

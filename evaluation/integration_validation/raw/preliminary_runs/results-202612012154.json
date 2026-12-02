@@ -1,0 +1,238 @@
+{
+  "run": "202612012154",
+  "proxy": false,
+  "scenarios": {
+    "A": {
+      "run": "202612012154",
+      "title": "Same browser: fingerprint stability across observations",
+      "kind": "real",
+      "promotion": "IV-202612012154-A",
+      "proxy": false,
+      "startedAt": "2026-12-01T21:54:41.182Z",
+      "expect": [
+        {
+          "account": "A2",
+          "status": "pending_review",
+          "score": 100,
+          "signals": {
+            "A1": [
+              "device_cookie_id",
+              "local_storage_id",
+              "fingerprint_id",
+              "device_hash",
+              "http_headers"
+            ]
+          }
+        }
+      ],
+      "emails": {
+        "A1": "rikvhshxkl.zhmxuf@example.com",
+        "A2": "drwopuunyx.nhnytt@example.com"
+      },
+      "ids": [
+        {
+          "account": "A1",
+          "browser": "chrome1",
+          "device": "54651fc7-9ba0-4f45-96d5-c4eed8806dd9",
+          "local": "de3f48f9-82fe-4037-9e89-e42f67b2a87d",
+          "emulated": null,
+          "cdn": "real",
+          "signup": {
+            "submitToRequestMs": 4,
+            "fingerprint": {
+              "visitorId": "0f687c4cd3591880b99cb327539d19ef",
+              "version": "5.3.0",
+              "components": {
+                "screenResolution": [
+                  800,
+                  600
+                ],
+                "colorDepth": 24,
+                "colorGamut": "srgb",
+                "hardwareConcurrency": 12,
+                "timezone": "America/Chicago",
+                "platform": "MacIntel",
+                "touchSupport": {
+                  "maxTouchPoints": 0,
+                  "touchEvent": false,
+                  "touchStart": false
+                }
+              }
+            }
+          },
+          "promotionsDelayMs": 155
+        },
+        {
+          "account": "A2",
+          "browser": "chrome1",
+          "device": "54651fc7-9ba0-4f45-96d5-c4eed8806dd9",
+          "local": "de3f48f9-82fe-4037-9e89-e42f67b2a87d",
+          "emulated": null,
+          "cdn": "real",
+          "signup": {
+            "submitToRequestMs": 2,
+            "fingerprint": {
+              "visitorId": "0f687c4cd3591880b99cb327539d19ef",
+              "version": "5.3.0",
+              "components": {
+                "screenResolution": [
+                  800,
+                  600
+                ],
+                "colorDepth": 24,
+                "colorGamut": "srgb",
+                "hardwareConcurrency": 12,
+                "timezone": "America/Chicago",
+                "platform": "MacIntel",
+                "touchSupport": {
+                  "maxTouchPoints": 0,
+                  "touchEvent": false,
+                  "touchStart": false
+                }
+              }
+            }
+          },
+          "promotionsDelayMs": 92
+        }
+      ],
+      "redeem": {
+        "A1#1": {
+          "browser": "chrome1",
+          "ui": {
+            "bannerKind": "ok",
+            "bannerTitle": "No suspicious activity found",
+            "bannerText": "Promotion successfully redeemed.",
+            "detectionShown": true,
+            "riskScore": 0,
+            "linkedRows": 0,
+            "linkedEmpty": "No correlated accounts found.",
+            "notes": [],
+            "chips": [],
+            "screenshot": {
+              "file": "screenshots/A-A1-1.png",
+              "height": 1049
+            }
+          },
+          "requests": 1,
+          "response": {
+            "status": 201,
+            "body": "{\"redemptionId\":\"47bee8f7-2b1c-43e7-9014-8ed28cbd7860\",\"code\":\"IV-202612012154-A\",\"status\":\"approved\",\"detection\":{\"riskScore\":0,\"reasons\":[],\"potentialLinkedAccounts\":[],\"exploration\":{\"queries\":0,\"identifierLookups\":0,\"canonicalEmailLookups\":0,\"truncated\":false,\"elapsedMs\":0.014},\"observations\":{\"rows\":2,\"truncated\":[],\"limits\":{\"identifiers\":500,\"fingerprint\":100,\"address\":100}},\"email\":{\"features\":{\"isDisposable\":false,\"canonicalEmail\":\"rikvhshxkl.zhmxuf@example.com\",\"domain\":\"example.com\",\"handle\":\"rikvhshxkl.zhmxuf\",\"normalizedHandle\":\"rikvhshxklzhmxuf\",\"alphabeticStem\":\"rikvhshxklzhmxuf\",\"alphabeticTokens\":[\"rikvhshxkl\",\"zhmxuf\"],\"numericTokens\":[],\"tokenKey\":\"rikvhshxkl|zhmxuf\"},\"retrieval\":{\"featuresMissing\":false,\"candidates\":0,\"linked\":0,\"truncated\":false,\"limit\":50,\"elapsedMs\":527.704}}}}",
+            "latencyMs": 2010
+          },
+          "fingerprint": {
+            "visitorId": "0f687c4cd3591880b99cb327539d19ef",
+            "version": "5.3.0",
+            "components": {
+              "screenResolution": [
+                800,
+                600
+              ],
+              "colorDepth": 24,
+              "colorGamut": "srgb",
+              "hardwareConcurrency": 12,
+              "timezone": "America/Chicago",
+              "platform": "MacIntel",
+              "touchSupport": {
+                "maxTouchPoints": 0,
+                "touchEvent": false,
+                "touchStart": false
+              }
+            }
+          }
+        },
+        "A2#1": {
+          "browser": "chrome1",
+          "ui": {
+            "bannerKind": "warn",
+            "bannerTitle": "Possible promotion abuse",
+            "bannerText": "Your redemption is pending review.",
+            "detectionShown": true,
+            "riskScore": 100,
+            "linkedRows": 1,
+            "linkedEmpty": null,
+            "notes": [],
+            "chips": [
+              [
+                "Device cookie",
+                "Local storage",
+                "Browser fingerprint",
+                "Device profile",
+                "User agent and language"
+              ]
+            ],
+            "screenshot": {
+              "file": "screenshots/A-A2-1.png",
+              "height": 1475
+            }
+          },
+          "requests": 1,
+          "response": {
+            "status": 201,
+            "body": "{\"redemptionId\":\"1128d8ea-36a3-4f64-9e27-91ff6ef289c9\",\"code\":\"IV-202612012154-A\",\"status\":\"pending_review\",\"detection\":{\"riskScore\":100,\"reasons\":[{\"code\":\"linked_account_previous_redemption\",\"description\":\"A potentially linked account has already redeemed this promotion.\",\"matchedAccountId\":\"c16428ad-2865-4b57-910d-d992329380b0\",\"matchingSignals\":[\"device_cookie_id\",\"local_storage_id\",\"fingerprint_id\",\"device_hash\",\"http_headers\"],\"score\":100,\"previousRedemptionStatus\":\"approved\",\"statusWeight\":1,\"riskContribution\":100}],\"potentialLinkedAccounts\":[{\"accountId\":\"c16428ad-2865-4b57-910d-d992329380b0\",\"correlationType\":\"direct\",\"depth\":1,\"matchingSignals\":[\"device_cookie_id\",\"local_storage_id\",\"fingerprint_id\",\"device_hash\",\"http_headers\"],\"path\":[\"d58697d8-020c-4e97-b65e-9649e8433d6e\",\"c16428ad-2865-4b57-910d-d992329380b0\"],\"correlationScore\":100,\"previousRedemptionStatus\":\"approved\",\"statusWeight\":1,\"riskContribution\":100,\"email\":\"rikvhshxkl.zhmxuf@example.com\"}],\"exploration\":{\"queries\":3,\"identifierLookups\":1,\"canonicalEmailLookups\":1,\"truncated\":false,\"elapsedMs\":546.305},\"observations\":{\"rows\":8,\"truncated\":[],\"limits\":{\"identifiers\":500,\"fingerprint\":100,\"address\":100}},\"email\":{\"features\":{\"isDisposable\":false,\"canonicalEmail\":\"drwopuunyx.nhnytt@example.com\",\"domain\":\"example.com\",\"handle\":\"drwopuunyx.nhnytt\",\"normalizedHandle\":\"drwopuunyxnhnytt\",\"alphabeticStem\":\"drwopuunyxnhnytt\",\"alphabeticTokens\":[\"drwopuunyx\",\"nhnytt\"],\"numericTokens\":[],\"tokenKey\":\"drwopuunyx|nhnytt\"},\"retrieval\":{\"featuresMissing\":false,\"candidates\":0,\"linked\":0,\"truncated\":false,\"limit\":50,\"elapsedMs\":390.267}}}}",
+            "latencyMs": 2275
+          },
+          "fingerprint": {
+            "visitorId": "0f687c4cd3591880b99cb327539d19ef",
+            "version": "5.3.0",
+            "components": {
+              "screenResolution": [
+                800,
+                600
+              ],
+              "colorDepth": 24,
+              "colorGamut": "srgb",
+              "hardwareConcurrency": 12,
+              "timezone": "America/Chicago",
+              "platform": "MacIntel",
+              "touchSupport": {
+                "maxTouchPoints": 0,
+                "touchEvent": false,
+                "touchStart": false
+              }
+            }
+          }
+        }
+      },
+      "browsers": [
+        {
+          "name": "chrome1",
+          "product": "Chrome/158.0.8127.107",
+          "emulated": null,
+          "cdn": "real",
+          "xff": null
+        }
+      ],
+      "logins": [
+        {
+          "submitToRequestMs": 1,
+          "fingerprint": {
+            "visitorId": "0f687c4cd3591880b99cb327539d19ef",
+            "version": "5.3.0",
+            "components": {
+              "screenResolution": [
+                800,
+                600
+              ],
+              "colorDepth": 24,
+              "colorGamut": "srgb",
+              "hardwareConcurrency": 12,
+              "timezone": "America/Chicago",
+              "platform": "MacIntel",
+              "touchSupport": {
+                "maxTouchPoints": 0,
+                "touchEvent": false,
+                "touchStart": false
+              }
+            }
+          }
+        }
+      ],
+      "accountIds": {
+        "A1": "c16428ad-2865-4b57-910d-d992329380b0",
+        "A2": "d58697d8-020c-4e97-b65e-9649e8433d6e"
+      },
+      "failures": [],
+      "ok": true
+    }
+  }
+}

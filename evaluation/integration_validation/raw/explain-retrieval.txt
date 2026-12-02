@@ -1,0 +1,69 @@
+== Tiered direct retrieval (identifiers 500, fingerprint 100)
+                                                                                                                                                                                                                                    QUERY PLAN                                                                                                                                                                                                                                     
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort (actual time=0.906..0.923 rows=209 loops=1)
+   Sort Key: (0), observations.created_at DESC, observations.id
+   Sort Method: quicksort  Memory: 162kB
+   Buffers: shared hit=50 dirtied=1
+   ->  Append (actual time=0.274..0.808 rows=209 loops=1)
+         Buffers: shared hit=50 dirtied=1
+         ->  Limit (actual time=0.274..0.294 rows=108 loops=1)
+               Buffers: shared hit=15
+               ->  Sort (actual time=0.273..0.283 rows=108 loops=1)
+                     Sort Key: observations.created_at DESC, observations.id
+                     Sort Method: quicksort  Memory: 133kB
+                     Buffers: shared hit=15
+                     ->  Bitmap Heap Scan on observations (actual time=0.046..0.137 rows=108 loops=1)
+                           Recheck Cond: ((device_cookie_id = '64626b81-b76b-4a58-a256-71e1a90b9146'::uuid) OR (local_storage_id = '0eabafab-7a0d-41e8-aa24-87c78c132cb4'::uuid))
+                           Filter: (created_at < '2026-12-01 22:16:30.017283+00'::timestamp with time zone)
+                           Rows Removed by Filter: 1
+                           Heap Blocks: exact=11
+                           Buffers: shared hit=15
+                           ->  BitmapOr (actual time=0.035..0.036 rows=0 loops=1)
+                                 Buffers: shared hit=4
+                                 ->  Bitmap Index Scan on observations_device_cookie_id_idx (actual time=0.022..0.022 rows=109 loops=1)
+                                       Index Cond: (device_cookie_id = '64626b81-b76b-4a58-a256-71e1a90b9146'::uuid)
+                                       Buffers: shared hit=2
+                                 ->  Bitmap Index Scan on observations_local_storage_id_idx (actual time=0.012..0.012 rows=109 loops=1)
+                                       Index Cond: (local_storage_id = '0eabafab-7a0d-41e8-aa24-87c78c132cb4'::uuid)
+                                       Buffers: shared hit=2
+         ->  Limit (actual time=0.473..0.492 rows=101 loops=1)
+               Buffers: shared hit=35 dirtied=1
+               ->  Sort (actual time=0.473..0.482 rows=101 loops=1)
+                     Sort Key: observations_1.created_at DESC, observations_1.id
+                     Sort Method: quicksort  Memory: 207kB
+                     Buffers: shared hit=35 dirtied=1
+                     ->  Bitmap Heap Scan on observations observations_1 (actual time=0.054..0.302 rows=181 loops=1)
+                           Recheck Cond: ((fingerprint_id = '0f687c4cd3591880b99cb327539d19ef'::text) OR (device_hash = '3852801584d1239ed47da149077eeb44087362b7607498889ad25d8c72798300'::text))
+                           Filter: ((created_at < '2026-12-01 22:16:30.017283+00'::timestamp with time zone) AND (((device_cookie_id = '64626b81-b76b-4a58-a256-71e1a90b9146'::uuid) OR (local_storage_id = '0eabafab-7a0d-41e8-aa24-87c78c132cb4'::uuid)) IS NOT TRUE) AND (((fingerprint_id = '0f687c4cd3591880b99cb327539d19ef'::text) AND (fingerprint_version = '5.3.0'::text)) OR (device_hash = '3852801584d1239ed47da149077eeb44087362b7607498889ad25d8c72798300'::text)))
+                           Rows Removed by Filter: 121
+                           Heap Blocks: exact=31
+                           Buffers: shared hit=35 dirtied=1
+                           ->  BitmapOr (actual time=0.043..0.043 rows=0 loops=1)
+                                 Buffers: shared hit=4
+                                 ->  Bitmap Index Scan on observations_fingerprint_id_idx (actual time=0.025..0.025 rows=298 loops=1)
+                                       Index Cond: (fingerprint_id = '0f687c4cd3591880b99cb327539d19ef'::text)
+                                       Buffers: shared hit=2
+                                 ->  Bitmap Index Scan on observations_device_hash_idx (actual time=0.017..0.017 rows=302 loops=1)
+                                       Index Cond: (device_hash = '3852801584d1239ed47da149077eeb44087362b7607498889ad25d8c72798300'::text)
+                                       Buffers: shared hit=2
+ Planning Time: 0.292 ms
+ Execution Time: 1.039 ms
+(48 rows)
+
+== Graph batch query by account (limit 1000)
+                                                     QUERY PLAN                                                     
+--------------------------------------------------------------------------------------------------------------------
+ Limit (actual time=0.020..0.021 rows=2 loops=1)
+   Buffers: shared hit=3
+   ->  Sort (actual time=0.019..0.020 rows=2 loops=1)
+         Sort Key: created_at DESC, id
+         Sort Method: quicksort  Memory: 27kB
+         Buffers: shared hit=3
+         ->  Index Scan using observations_account_id_idx on observations (actual time=0.012..0.012 rows=2 loops=1)
+               Index Cond: (account_id = '7c8ec64b-530d-47dc-bd95-46a840466b4b'::uuid)
+               Buffers: shared hit=3
+ Planning Time: 0.128 ms
+ Execution Time: 0.046 ms
+(11 rows)
+

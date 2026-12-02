@@ -60,7 +60,25 @@ type DetectionDetails struct {
 	Reasons                 []detection.Reason     `json:"reasons"`
 	PotentialLinkedAccounts []LinkedAccountDetails `json:"potentialLinkedAccounts"`
 	Exploration             ExplorationDetails     `json:"exploration"`
+	Observations            ObservationRetrieval   `json:"observations"`
 	Email                   EmailDetails           `json:"email"`
+}
+
+// ObservationRetrieval is the outcome of the direct candidate retrieval
+// (observations sharing a signal with the current one). Truncated lists the
+// tiers whose row limit was reached: their older matches were not compared,
+// so the direct links are not exhaustive.
+type ObservationRetrieval struct {
+	Rows      int                        `json:"rows"`
+	Truncated []string                   `json:"truncated"`
+	Limits    observationDAO.MatchLimits `json:"limits"`
+}
+
+// matchLimits are the row limits of the direct candidate retrieval.
+var matchLimits = observationDAO.MatchLimits{
+	Identifiers: detection.MaxIdentifierObservations,
+	Fingerprint: detection.MaxFingerprintObservations,
+	Address:     detection.MaxAddressObservations,
 }
 
 // ExplorationDetails is the cost and completeness of the graph exploration.
@@ -92,9 +110,10 @@ type EmailRetrieval struct {
 // assessment is the detection result of an attempt with the cost of its
 // graph exploration and email retrieval.
 type assessment struct {
-	result      detection.Result
-	exploration ExplorationDetails
-	email       EmailDetails
+	result       detection.Result
+	exploration  ExplorationDetails
+	observations ObservationRetrieval
+	email        EmailDetails
 }
 
 // LinkedAccountDetails adds the email to a linked account, for display.
@@ -185,7 +204,8 @@ func parseRedeemData(c *fiber.Ctx) (RedeemData, error) {
 
 // newRedeemObservation builds the observation of the current attempt. The
 // account and identifiers come from the middleware, never from the body; the
-// address is stored both as submitted and normalized.
+// address is stored both as submitted and normalized. An address with a field
+// that is empty once normalized (only spaces or punctuation) is rejected.
 func newRedeemObservation(c *fiber.Ctx, address *AddressData) (*models.Observation, error) {
 	accountID, ok := c.Locals("uuid").(uuid.UUID)
 	deviceID, okDevice := c.Locals(middleware.DeviceIDLocal).(*uuid.UUID)
@@ -206,6 +226,9 @@ func newRedeemObservation(c *fiber.Ctx, address *AddressData) (*models.Observati
 	if address != nil {
 		original := models.Address(*address)
 		normalized := detection.NormalizeAddress(original)
+		if !detection.CompleteAddress(&normalized) {
+			return nil, fiber.NewError(fiber.StatusBadRequest, "Invalid payload")
+		}
 		observation.Address, observation.NormalizedAddress = &original, &normalized
 	}
 
@@ -266,10 +289,12 @@ func assess(tx *gorm.DB, promotionID uuid.UUID, observation *models.Observation)
 	}
 	logEmailRetrieval(observation.AccountID, emailDetails.Retrieval)
 
-	history, err := observationDAO.GetMatchingObservations(tx, *observation)
+	history, truncated, err := observationDAO.GetMatchingObservations(tx, *observation, matchLimits)
 	if err != nil {
 		return assessment{}, err
 	}
+	retrieval := ObservationRetrieval{Rows: len(history), Truncated: truncated, Limits: matchLimits}
+	logObservationRetrieval(observation.AccountID, retrieval)
 
 	seed := detection.EmailSeed{Linked: emailLinked}
 	if currentEmail != nil {
@@ -300,7 +325,18 @@ func assess(tx *gorm.DB, promotionID uuid.UUID, observation *models.Observation)
 		LinkedAccounts:    linked,
 		LinkedRedemptions: redemptions,
 	})
-	return assessment{result, details, emailDetails}, nil
+	return assessment{result, details, retrieval, emailDetails}, nil
+}
+
+// logObservationRetrieval warns when a row limit truncated the direct
+// candidate retrieval: the direct links are then not exhaustive.
+func logObservationRetrieval(accountID uuid.UUID, r ObservationRetrieval) {
+	if len(r.Truncated) > 0 {
+		log.Printf("WARNING observation retrieval truncated (tiers %s, limits %+v, account %s): direct links are not exhaustive; rows=%d",
+			strings.Join(r.Truncated, ","), r.Limits, accountID, r.Rows)
+		return
+	}
+	log.Printf("observation retrieval (account %s): rows=%d", accountID, r.Rows)
 }
 
 // currentEmailFeatures returns the stored email features of the account, or
@@ -360,11 +396,11 @@ func logEmailRetrieval(accountID uuid.UUID, r EmailRetrieval) {
 // transaction.
 func graphLookup(tx *gorm.DB) detection.GraphLookup {
 	return detection.GraphLookup{
-		ObservationsByAccounts: func(accountIDs []uuid.UUID) ([]models.Observation, error) {
-			return observationDAO.GetObservationsByAccountIDs(tx, accountIDs)
+		ObservationsByAccounts: func(accountIDs []uuid.UUID) ([]models.Observation, bool, error) {
+			return observationDAO.GetObservationsByAccountIDs(tx, accountIDs, detection.MaxGraphObservations)
 		},
-		ObservationsByIdentifiers: func(deviceCookieIDs, localStorageIDs []uuid.UUID) ([]models.Observation, error) {
-			return observationDAO.GetObservationsByIdentifiers(tx, deviceCookieIDs, localStorageIDs)
+		ObservationsByIdentifiers: func(deviceCookieIDs, localStorageIDs []uuid.UUID) ([]models.Observation, bool, error) {
+			return observationDAO.GetObservationsByIdentifiers(tx, deviceCookieIDs, localStorageIDs, detection.MaxGraphObservations)
 		},
 		EmailsByAccounts: func(accountIDs []uuid.UUID) ([]models.AccountEmailFeature, error) {
 			return emailDAO.GetCanonicalEmailsByAccountIDs(tx, accountIDs)
@@ -435,6 +471,7 @@ func newDetectionDetails(tx *gorm.DB, outcome assessment) (*DetectionDetails, er
 		Reasons:                 result.Reasons,
 		PotentialLinkedAccounts: linked,
 		Exploration:             outcome.exploration,
+		Observations:            outcome.observations,
 		Email:                   outcome.email,
 	}, nil
 }

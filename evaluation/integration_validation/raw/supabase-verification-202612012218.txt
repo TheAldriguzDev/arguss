@@ -1,0 +1,89 @@
+== 1. Redemptions referencing their own redeem observation (same account)
+ redemptions | own_redeem_observation 
+-------------+------------------------
+           3 |                      3
+(1 row)
+
+== 2. Stored visitor IDs: always with a valid version and a 32-hex ID
+ with_visitor_id | valid | version_without_id 
+-----------------+-------+--------------------
+               6 |     6 |                  0
+(1 row)
+
+== 3. Device hashes: only with >= 5 valid components, screen resolution and every group
+ with_hash | meeting_requirements | components_without_hash 
+-----------+----------------------+-------------------------
+         6 |                    6 |                       0
+(1 row)
+
+== 4. Stored component keys (only the 7 supported ones may appear)
+      component      | count 
+---------------------+-------
+ colorDepth          |     6
+ colorGamut          |     6
+ hardwareConcurrency |     6
+ platform            |     6
+ screenResolution    |     6
+ timezone            |     6
+ touchSupport        |     6
+(7 rows)
+
+== 5. IP addresses (class) and HTTP headers
+      ip       | count | with_user_agent | with_accept_language 
+---------------+-------+-----------------+----------------------
+ 198.51.100.23 |     6 |               6 |                    6
+(1 row)
+
+== 6. Shipping addresses: stored with every normalized field non-empty
+ with_address | complete 
+--------------+----------
+            0 |        0
+(1 row)
+
+== 7. Visitor ID / device hash per browser profile family (distinct values per account)
+             email             | observations | visitor_ids | versions | hashes | visitor  | version |   hash   
+-------------------------------+--------------+-------------+----------+--------+----------+---------+----------
+ srnnxqspot.ggrstm@example.com |            2 |           1 |        1 |      1 | 0f687c4c | 5.3.0   | 38528015
+ nozsvppljw.upwlhk@example.com |            2 |           1 |        1 |      1 | 58a71a33 | 5.3.0   | 89121cce
+ xvfyeqqfuz.gjncvb@example.com |            2 |           1 |        1 |      1 | 0f687c4c | 5.3.0   | 38528015
+(3 rows)
+
+== 8. Fingerprint evidence is version-consistent: every stored fingerprint_id link has an observation
+      of the linked account with the same visitor ID and version as the redeem observation
+ fingerprint_links | same_version_observation 
+-------------------+--------------------------
+                14 |                       14
+(1 row)
+
+== 9. Same visitor ID, other version: never linked by fingerprint_id
+ cross_version_pairs | linked_by_visitor_id 
+---------------------+----------------------
+                  12 |                    0
+(1 row)
+
+== 10. risk_score = highest riskContribution; no self links; no duplicate linked accounts
+ redemptions | score_is_max_contribution | self_links | duplicate_links 
+-------------+---------------------------+------------+-----------------
+           3 |                         3 |          0 |               0
+(1 row)
+
+== 11. Supporting signals never link alone (ip_address / http_headers only)
+ entries_with_only_supporting_signals 
+--------------------------------------
+                                    0
+(1 row)
+
+== 12. Redemptions and redeem observations per account (rejected attempts store nothing)
+             email             | redemptions | redeem_observations | logins 
+-------------------------------+-------------+---------------------+--------
+ srnnxqspot.ggrstm@example.com |           1 |                   1 |      0
+ nozsvppljw.upwlhk@example.com |           1 |                   1 |      0
+ xvfyeqqfuz.gjncvb@example.com |           1 |                   1 |      0
+(3 rows)
+
+== 13. Promotions of the run (created for the run, deactivated afterwards)
+        code        | active | redemptions 
+--------------------+--------+-------------
+ IV-202612012218-IP | f      |           3
+(1 row)
+

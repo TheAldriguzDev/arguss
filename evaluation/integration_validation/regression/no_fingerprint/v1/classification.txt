@@ -1,0 +1,3 @@
+CHANGED D B#1: pending_review/80 -> pending_review/90 (linked 1 -> 1; new signals http_headers) => headers
+CHANGED E B#1: pending_review/80 -> pending_review/90 (linked 1 -> 1; new signals http_headers) => headers
+{"attempts":12,"unchanged":8,"fingerprint":0,"headers":2,"ip":0,"unexplained":0,"signalOnly":2,"missing":0}

@@ -1,0 +1,3 @@
+DIFF D|C#1 expectation_met: "true" -> "false"
+rows: original 21, rerun 21; compared columns: expected_status expected_score api_status api_score db_status db_score ui_score api_matches_db ui_matches_db requests linked reasons graph_queries expectation_met
+differences: 1

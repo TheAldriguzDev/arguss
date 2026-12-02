@@ -42,7 +42,8 @@ fe/
         ├── shared.js    runs on every page
         ├── api.js       backend helper (fetch + cookies, error messages)
         ├── pages/       page-specific logic
-        └── signals/     browser signal collection (storage.js: persistent identifiers)
+        └── signals/     browser signal collection (storage.js: persistent identifiers,
+                         fingerprint.js: FingerprintJS)
 ```
 
 ## Custom JavaScript
@@ -66,7 +67,8 @@ All scripts are ES modules (`<script type="module">`), which run deferred and in
   plus `detection` when the backend runs in development mode.
 
 `api.js` exports `post(path, body)` and `get(path)`; both wait for browser
-identification before sending.
+identification and, at most `FINGERPRINT_TIMEOUT_MS` (2 s), for the optional
+fingerprint before sending (see [Browser fingerprint](#browser-fingerprint)).
 
 ## Promotions (`/honey`)
 
@@ -83,6 +85,9 @@ clicks send a single request. The result appears below the promotions:
   approved or pending redemption of the promotion), amber "Possible promotion
   abuse" (`pending_review`), red "Redemption denied".
 - **Risk score** (0–100) with a bar and the review threshold (80).
+- Under the correlated accounts, a note when the graph exploration or the
+  direct candidate retrieval (`detection.observations.truncated`) stopped at
+  a limit: the list may then be incomplete.
 - **Correlated accounts**: email, short ID and a "Correlation and risk" column:
   the correlation (Direct / Indirect · mixed-signal / Email · depth 1
   (canonical, graph edge) / Email only (pairwise), "+ email" when both apply)
@@ -126,6 +131,25 @@ never contain identifiers.
 
 Signup, login and `/api/*` reject requests (400) unless both identifiers are
 valid, so they need cookies and local storage enabled. Logout does not.
+
+## Browser fingerprint
+
+`js/signals/fingerprint.js` loads FingerprintJS **5.3.0** (pinned) from
+jsDelivr with monitoring disabled and sends, in the `X-Argus-Fingerprint`
+header, the visitor ID, the library version and seven device components
+(screen resolution, color depth, color gamut, CPU threads, timezone,
+platform, touch support). It never throws: a blocked CDN, a failed import or
+a failed collection give no fingerprint.
+
+Collection starts once per page load, in parallel with `/browser/init`.
+Requests wait for it at most **2 s** (`FINGERPRINT_TIMEOUT_MS` in `api.js`):
+after that they are sent without the header, so a slow or unreachable CDN
+never blocks signup, login, logout, promotions or redemption by more than
+2 s. Collection keeps running, and later requests of the same page carry the
+fingerprint once it is available. The persistent identifiers are unaffected.
+The values are client-reported: the backend validates them, compares visitor
+IDs only between identical library versions, and treats them as correlation
+signals, never as authenticated identifiers.
 
 Requests use `credentials: "include"` so the browser stores and sends the HttpOnly
 `argus-id` JWT cookie. The frontend never reads the token.

@@ -10,3 +10,5 @@ The evaluation consists in analyzing the results, compare different detection st
 - [`graph_correlation/`](graph_correlation/README.md): browser identifier graph (depth 2).
 - [`email_correlation/`](email_correlation/README.md): email normalization, similarity and disposable detection.
 - [`multisignal_graph/`](multisignal_graph/README.md): previous pending reviews as evidence and canonical email graph edges (mixed-signal paths).
+- [`integration_review/`](integration_review/TECHNICAL_REPORT.md): review of the fingerprinting integration (Giovanni's merge, `702c8b1`).
+- [`integration_validation/`](integration_validation/README.md): fixes and validation of the fingerprinting integration (fingerprint validation and versions, device hash requirements, client IP attribution, address validation, bounded retrieval), scenarios A–M and regression.

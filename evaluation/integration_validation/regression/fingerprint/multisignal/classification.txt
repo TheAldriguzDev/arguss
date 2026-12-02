@@ -1,0 +1,19 @@
+CHANGED A A#1: approved/0 -> pending_review/81 (linked 0 -> 51; new signals fingerprint_id+device_hash+http_headers) => fingerprint
+CHANGED A B#1: pending_review/100 -> pending_review/90 (linked 1 -> 52; new signals fingerprint_id+device_hash+http_headers) => fingerprint
+CHANGED B X#1: approved/0 -> pending_review/81 (linked 0 -> 51; new signals fingerprint_id+device_hash+http_headers) => fingerprint
+CHANGED B B#1: pending_review/86 -> pending_review/81 (linked 2 -> 52; new signals fingerprint_id+device_hash+http_headers) => fingerprint
+CHANGED C C#1: approved/0 -> pending_review/81 (linked 1 -> 52; new signals fingerprint_id+device_hash+http_headers) => fingerprint
+CHANGED D A#1: approved/0 -> pending_review/81 (linked 0 -> 52; new signals fingerprint_id+device_hash+http_headers) => fingerprint
+CHANGED D C#1: pending_review/86 -> pending_review/81 (linked 2 -> 53; new signals fingerprint_id+device_hash+http_headers) => fingerprint
+CHANGED E A#1: approved/0 -> pending_review/81 (linked 0 -> 52; new signals fingerprint_id+device_hash+http_headers) => fingerprint
+CHANGED E B#1: pending_review/100 -> pending_review/90 (linked 1 -> 53; new signals fingerprint_id+device_hash+http_headers) => fingerprint
+CHANGED E C#1: approved/41 -> pending_review/81 (linked 1 -> 52; new signals fingerprint_id+device_hash+http_headers) => fingerprint
+CHANGED F A#1: approved/0 -> pending_review/81 (linked 0 -> 52; new signals fingerprint_id+device_hash+http_headers) => fingerprint
+CHANGED F B#1: pending_review/100 -> pending_review/90 (linked 1 -> 53; new signals fingerprint_id+device_hash+http_headers) => fingerprint
+CHANGED F B#2: pending_review/100 -> pending_review/90 (linked 1 -> 53; new signals fingerprint_id+device_hash+http_headers) => fingerprint
+CHANGED F B#3: pending_review/100 -> pending_review/90 (linked 1 -> 53; new signals fingerprint_id+device_hash+http_headers) => fingerprint
+CHANGED G A#1: approved/0 -> pending_review/81 (linked 0 -> 51; new signals fingerprint_id+device_hash+http_headers) => fingerprint
+CHANGED G B#1: approved/0 -> pending_review/81 (linked 0 -> 51; new signals fingerprint_id+device_hash+http_headers) => fingerprint
+CHANGED H A#1: approved/0 -> pending_review/81 (linked 0 -> 51; new signals fingerprint_id+device_hash+http_headers) => fingerprint
+CHANGED H A#2: denied/0 -> pending_review/81 (linked 0 -> 51; new signals fingerprint_id+device_hash+http_headers) => fingerprint
+{"attempts":21,"unchanged":0,"fingerprint":18,"headers":0,"ip":0,"unexplained":0,"signalOnly":3,"missing":0}

@@ -49,6 +49,7 @@ func Connect(t *testing.T) *gorm.DB {
 		t.Skip("DATABASE_URL not configured in be/.env")
 	}
 	if connectErr != nil {
+		// database.Connect already sanitizes its errors (no URL or credentials).
 		t.Fatalf("connect to database: %v", connectErr)
 	}
 

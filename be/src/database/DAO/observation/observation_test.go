@@ -9,6 +9,9 @@ import (
 	"github.com/google/uuid"
 )
 
+// unlimited is large enough for every test fixture.
+var unlimited = MatchLimits{Identifiers: 1000, Fingerprint: 1000, Address: 1000}
+
 // ids returns the set of observation IDs.
 func ids(observations []models.Observation) map[uuid.UUID]bool {
 	set := map[uuid.UUID]bool{}
@@ -72,13 +75,13 @@ func TestGetMatchingObservations(t *testing.T) {
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			observations, err := GetMatchingObservations(tx, models.Observation{DeviceCookieID: &tc.device, LocalStorageID: &tc.local})
+			observations, truncated, err := GetMatchingObservations(tx, models.Observation{DeviceCookieID: &tc.device, LocalStorageID: &tc.local}, unlimited)
 			if err != nil {
 				t.Fatal(err)
 			}
 			got := ids(observations)
-			if len(got) != len(tc.want) {
-				t.Fatalf("got %d observations want %d: %+v", len(got), len(tc.want), observations)
+			if len(got) != len(tc.want) || len(truncated) != 0 {
+				t.Fatalf("got %d observations want %d (truncated %v): %+v", len(got), len(tc.want), truncated, observations)
 			}
 			for _, id := range tc.want {
 				if !got[id] {
@@ -94,8 +97,8 @@ func TestGetMatchingObservations(t *testing.T) {
 
 // Nil identifiers are never evidence: no query is run (a nil tx would panic).
 func TestGetMatchingObservationsNilIdentifiers(t *testing.T) {
-	observations, err := GetMatchingObservations(nil, models.Observation{DeviceCookieID: new(uuid.Nil), LocalStorageID: new(uuid.Nil)})
-	if err != nil || observations == nil || len(observations) != 0 {
+	observations, truncated, err := GetMatchingObservations(nil, models.Observation{DeviceCookieID: new(uuid.Nil), LocalStorageID: new(uuid.Nil)}, unlimited)
+	if err != nil || observations == nil || len(observations) != 0 || truncated == nil || len(truncated) != 0 {
 		t.Fatalf("got %#v err=%v, want empty slice", observations, err)
 	}
 }
@@ -108,8 +111,8 @@ func TestGetObservationsByAccountIDs(t *testing.T) {
 	redeemB := testdb.Observation(t, tx, b.ID, "redeem", nil, nil)
 	testdb.Observation(t, tx, other.ID, "signup", nil, nil)
 
-	observations, err := GetObservationsByAccountIDs(tx, []uuid.UUID{a.ID, b.ID})
-	if err != nil {
+	observations, truncated, err := GetObservationsByAccountIDs(tx, []uuid.UUID{a.ID, b.ID}, 100)
+	if err != nil || truncated {
 		t.Fatal(err)
 	}
 	if got := ids(observations); len(got) != 3 || !got[signupA.ID] || !got[loginA.ID] || !got[redeemB.ID] {
@@ -119,8 +122,8 @@ func TestGetObservationsByAccountIDs(t *testing.T) {
 
 // An empty account list runs no query (a nil tx would panic).
 func TestGetObservationsByAccountIDsEmpty(t *testing.T) {
-	observations, err := GetObservationsByAccountIDs(nil, nil)
-	if err != nil || observations == nil || len(observations) != 0 {
+	observations, truncated, err := GetObservationsByAccountIDs(nil, nil, 100)
+	if err != nil || truncated || observations == nil || len(observations) != 0 {
 		t.Fatalf("got %#v err=%v, want empty slice", observations, err)
 	}
 }
@@ -153,8 +156,8 @@ func TestGetObservationsByIdentifiers(t *testing.T) {
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			observations, err := GetObservationsByIdentifiers(tx, tc.devices, tc.locals)
-			if err != nil {
+			observations, truncated, err := GetObservationsByIdentifiers(tx, tc.devices, tc.locals, 100)
+			if err != nil || truncated {
 				t.Fatal(err)
 			}
 			got := ids(observations)
@@ -175,8 +178,8 @@ func TestGetObservationsByIdentifiers(t *testing.T) {
 
 // Only nil or no identifiers: no query is run (a nil tx would panic).
 func TestGetObservationsByIdentifiersNil(t *testing.T) {
-	observations, err := GetObservationsByIdentifiers(nil, []uuid.UUID{uuid.Nil}, nil)
-	if err != nil || observations == nil || len(observations) != 0 {
+	observations, truncated, err := GetObservationsByIdentifiers(nil, []uuid.UUID{uuid.Nil}, nil, 100)
+	if err != nil || truncated || observations == nil || len(observations) != 0 {
 		t.Fatalf("got %#v err=%v, want empty slice", observations, err)
 	}
 }

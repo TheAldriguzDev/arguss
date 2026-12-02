@@ -146,8 +146,10 @@ func TestRedeemBrowserAndEmailSameAccount(t *testing.T) {
 	status, _ := redeemDetails(t, newClient(t, b.ID, device, uuid.New()), promotion.Code)
 	r := storedRedemptions(t, db, b.ID)[0]
 	reasons, linked := decodeAssessment(t, r)
-	// Every test request comes from the same IP, a supporting signal.
-	want := []detection.Signal{detection.SignalDeviceCookieID, detection.SignalIPAddress, detection.SignalCanonicalEmail,
+	// In-memory test requests come from 0.0.0.0, which is not a reliable
+	// client address: no IP evidence (it was ip_address before the network
+	// metadata fix).
+	want := []detection.Signal{detection.SignalDeviceCookieID, detection.SignalCanonicalEmail,
 		detection.SignalEmailHandle, detection.SignalEmailStem}
 	if status != "pending_review" || r.RiskScore != detection.CanonicalEmailScore || len(linked) != 1 ||
 		linked[0].CorrelationType != detection.CorrelationDirect || !equalJSON(t, linked[0].MatchingSignals, want) || len(reasons) != 1 {

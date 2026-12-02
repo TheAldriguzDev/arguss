@@ -36,11 +36,21 @@ func NormalizeAddress(a models.Address) models.Address {
 	}
 }
 
-// sameAddress reports whether two normalized addresses share country, postal
-// code and house number, and have similar streets. The city is ignored: the
-// postal code determines it, and its name has several spellings.
+// CompleteAddress reports whether every field of a normalized address is
+// non-empty. Values made only of spaces or punctuation pass the request
+// validation but are empty once normalized: such addresses are rejected and
+// never compared.
+func CompleteAddress(a *models.Address) bool {
+	return a != nil && a.Street != "" && a.Number != "" && a.PostalCode != "" && a.City != "" && a.Country != ""
+}
+
+// sameAddress reports whether two complete normalized addresses share
+// country, postal code and house number, and have similar streets. The city
+// is ignored: the postal code determines it, and its name has several
+// spellings. Incomplete addresses (e.g. stored before validation after
+// normalization existed) never match.
 func sameAddress(a, b *models.Address) bool {
-	if a == nil || b == nil || a.Street == "" || a.Number == "" || a.PostalCode == "" {
+	if !CompleteAddress(a) || !CompleteAddress(b) {
 		return false
 	}
 	if a.Country != b.Country || a.PostalCode != b.PostalCode || a.Number != b.Number {

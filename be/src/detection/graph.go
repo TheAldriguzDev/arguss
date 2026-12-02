@@ -28,6 +28,20 @@ const (
 	// and canonical email (canonical emails of the frontier accounts, then
 	// accounts with those canonical emails).
 	MaxGraphQueries = queriesPerFamily * 2 * (MaxCorrelationDepth - 1)
+	// Observations returned by each batch query of the browser expansion
+	// (the newest first). Beyond it the exploration is reported as truncated.
+	MaxGraphObservations = 1000
+)
+
+// Row limits of the direct candidate retrieval (GetMatchingObservations),
+// per tier, newest observations first. Persistent identifiers have the
+// largest budget and are retrieved first, so weaker fingerprint and address
+// matches (shared by identical machines and households) can never crowd them
+// out. Reaching a limit is reported, never treated as exhaustive.
+const (
+	MaxIdentifierObservations  = 500
+	MaxFingerprintObservations = 100
+	MaxAddressObservations     = 100
 )
 
 // Batch queries per signal family and level.
@@ -38,6 +52,7 @@ const (
 	TruncatedByLinkedAccounts    = "max_linked_accounts"
 	TruncatedByIdentifierLookups = "max_identifier_lookups"
 	TruncatedByQueries           = "max_graph_queries"
+	TruncatedByObservations      = "max_graph_observations"
 )
 
 // GraphLookup retrieves the historical data needed to expand the account
@@ -45,11 +60,13 @@ const (
 // stays independent of it. The canonical email functions are optional: when
 // either is nil, only browser identifiers are graph edges.
 type GraphLookup struct {
-	// ObservationsByAccounts returns every observation of the given accounts.
-	ObservationsByAccounts func(accountIDs []uuid.UUID) ([]models.Observation, error)
-	// ObservationsByIdentifiers returns every observation whose device cookie
-	// ID or local storage ID is one of the given ones.
-	ObservationsByIdentifiers func(deviceCookieIDs, localStorageIDs []uuid.UUID) ([]models.Observation, error)
+	// ObservationsByAccounts returns the observations of the given accounts,
+	// up to MaxGraphObservations, and whether that limit was reached.
+	ObservationsByAccounts func(accountIDs []uuid.UUID) ([]models.Observation, bool, error)
+	// ObservationsByIdentifiers returns the observations whose device cookie
+	// ID or local storage ID is one of the given ones, up to
+	// MaxGraphObservations, and whether that limit was reached.
+	ObservationsByIdentifiers func(deviceCookieIDs, localStorageIDs []uuid.UUID) ([]models.Observation, bool, error)
 	// EmailsByAccounts returns the email features of the given accounts; only
 	// AccountID and CanonicalEmail are used.
 	EmailsByAccounts func(accountIDs []uuid.UUID) ([]models.AccountEmailFeature, error)
@@ -295,9 +312,12 @@ func (e *explorer) expand(frontier []LinkedAccount, depth int) ([]LinkedAccount,
 // with the frontier accounts.
 func (e *explorer) expandBrowser(frontier []LinkedAccount, found candidates) error {
 	e.stats.Queries++
-	observations, err := e.lookup.ObservationsByAccounts(LinkedAccountIDs(frontier))
+	observations, truncated, err := e.lookup.ObservationsByAccounts(LinkedAccountIDs(frontier))
 	if err != nil {
 		return err
+	}
+	if truncated {
+		e.truncate(TruncatedByObservations)
 	}
 
 	owners := map[identifier]map[uuid.UUID]bool{}
@@ -312,9 +332,13 @@ func (e *explorer) expandBrowser(frontier []LinkedAccount, found candidates) err
 	}
 
 	e.stats.Queries++
-	matches, err := e.lookup.ObservationsByIdentifiers(splitIdentifiers(selected))
+	devices, locals := splitIdentifiers(selected)
+	matches, truncated, err := e.lookup.ObservationsByIdentifiers(devices, locals)
 	if err != nil {
 		return err
+	}
+	if truncated {
+		e.truncate(TruncatedByObservations)
 	}
 	for _, o := range matches {
 		if _, visited := e.accounts[o.AccountID]; visited {

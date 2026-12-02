@@ -1,0 +1,6 @@
+DIFF M|B|1 observed_linked: "A:direct:100[cookie+local+canonical+handle+stem]{h=1,s=1}" -> "A:direct:100[cookie+local+http_headers+canonical+handle+stem]{h=1,s=1}"
+DIFF N|C|1 observed_linked: "X:direct:100[cookie+local];Y:email:65[handle+stem+numeric]{h=1,s=1}" -> "X:direct:100[cookie+local+http_headers];Y:email:65[handle+stem+numeric]{h=1,s=1}"
+DIFF O|B|1 observed_linked: "A:direct:100[cookie+local]" -> "A:direct:100[cookie+local+http_headers]"
+DIFF O|C|1 observed_linked: "A:direct:100[cookie+local];B:indirect:65[handle+stem]{h=1,s=1}" -> "A:direct:100[cookie+local+http_headers];B:indirect:65[handle+stem]{h=1,s=1}"
+rows: original 33, rerun 33; compared columns: expected_status observed_status expected_risk_score observed_risk_score expected_email_evidence observed_linked observed_reasons is_disposable email_linked email_truncated graph_queries http_status requests_sent api_matches_db ui_matches_db functional_result
+differences: 4

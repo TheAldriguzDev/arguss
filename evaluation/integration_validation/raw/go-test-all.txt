@@ -1,0 +1,1465 @@
+?   	argus_be	[no test files]
+=== RUN   TestBackfillIdempotent
+
+2026/12/01 16:44:44 [32mbe/src/database/DAO/email/email.go:136 [33mSLOW SQL >= 200ms
+[0m[31;1m[238.791ms] [33m[rows:7][35m INSERT INTO "account_email_features" ("account_id","is_disposable","canonical_email","domain","handle","normalized_handle","alphabetic_stem","alphabetic_tokens","numeric_tokens","token_key") VALUES ('0010d0c4-5848-44f0-a24b-f70594fc823c',false,'tommaso.neridowrsmpc@outlook.com','outlook.com','tommaso.neridowrsmpc','tommasoneridowrsmpc','tommasoneridowrsmpc','{tommaso,neridowrsmpc}','{}','neridowrsmpc|tommaso'),('0049189b-aebd-4644-8104-69dd6b4f62d7',false,'srnnxqspot.ggrstm@example.com','example.com','srnnxqspot.ggrstm','srnnxqspotggrstm','srnnxqspotggrstm','{srnnxqspot,ggrstm}','{}','ggrstm|srnnxqspot'),('0069ceb4-d274-4303-b99c-2c93ab8d75f4',false,'graph-b-b-202611302251@argus.test','argus.test','graph-b-b-202611302251','graphbb202611302251','graphbb','{graph,b,b}','{202611302251}','b|b|graph'),('010c1b20-cc48-4a57-a789-f50f71b87452',false,'martagallijyyffoxs@gmail.com','gmail.com','marta.gallijyyffoxs','martagallijyyffoxs','martagallijyyffoxs','{marta,gallijyyffoxs}','{}','gallijyyffoxs|marta'),('014a585a-cfba-4eda-9cdd-63a8ea30ebb5',false,'lucaabete1234@gmail.com','gmail.com','luca.a.b.ete1234','lucaabete1234','lucaabete','{luca,a,b,ete}','{1234}','a|b|ete|luca'),('01e59d8a-daa9-4144-a3ef-fd5c7cb9c5d9',false,'xwcfjgnlaj.dorrko@example.com','example.com','xwcfjgnlaj.dorrko','xwcfjgnlajdorrko','xwcfjgnlajdorrko','{xwcfjgnlaj,dorrko}','{}','dorrko|xwcfjgnlaj'),('02a03ded-9dfa-4de8-8a18-a1264a3afa9a',false,'pgyvjglhov.ymzvqz@example.com','example.com','pgyvjglhov.ymzvqz','pgyvjglhovymzvqz','pgyvjglhovymzvqz','{pgyvjglhov,ymzvqz}','{}','pgyvjglhov|ymzvqz') ON CONFLICT ("account_id") DO UPDATE SET "is_disposable"="excluded"."is_disposable","canonical_email"="excluded"."canonical_email","domain"="excluded"."domain","handle"="excluded"."handle","normalized_handle"="excluded"."normalized_handle","alphabetic_stem"="excluded"."alphabetic_stem","alphabetic_tokens"="excluded"."alphabetic_tokens","numeric_tokens"="excluded"."numeric_tokens","token_key"="excluded"."token_key","updated_at"="excluded"."updated_at" RETURNING "created_at","updated_at"[0m
+
+2026/12/01 16:45:01 [32mbe/cmd/backfill-email-features/main_test.go:98 [33mSLOW SQL >= 200ms
+[0m[31;1m[463.581ms] [33m[rows:655][35m SELECT account_id, concat_ws(' ', is_disposable, canonical_email, domain, handle, normalized_handle,
+		alphabetic_stem, alphabetic_tokens::text, numeric_tokens::text, token_key) AS row FROM account_email_features[0m
+--- PASS: TestBackfillIdempotent (35.51s)
+=== RUN   TestBackfillDryRunWritesNothing
+
+2026/12/01 16:45:19 [31;1mbe/src/database/DAO/email/email.go:68 [35;1mrecord not found
+[0m[33m[122.989ms] [34;1m[rows:0][0m SELECT * FROM "account_email_features" WHERE account_id = '44ac0e33-2394-49f9-84d9-a8facb2badb0' ORDER BY "account_email_features"."account_id" LIMIT 1
+--- PASS: TestBackfillDryRunWritesNothing (1.11s)
+PASS
+ok  	argus_be/cmd/backfill-email-features	36.821s
+=== RUN   TestParseTrustedProxies
+--- PASS: TestParseTrustedProxies (0.00s)
+PASS
+ok  	argus_be/src/config	0.293s
+=== RUN   TestSanitizeError
+--- PASS: TestSanitizeError (0.00s)
+PASS
+ok  	argus_be/src/database	0.409s
+=== RUN   TestGetAccountsByIDs
+--- PASS: TestGetAccountsByIDs (1.38s)
+=== RUN   TestGetAccountsByIDsEmptyInput
+--- PASS: TestGetAccountsByIDsEmptyInput (0.00s)
+PASS
+ok  	argus_be/src/database/DAO/account	2.270s
+=== RUN   TestEmailFeaturesPersistence
+
+2026/12/01 16:44:45 [32mbe/src/database/DAO/email/email.go:68 [33mSLOW SQL >= 200ms
+[0m[31;1m[223.039ms] [33m[rows:1][35m SELECT * FROM "account_email_features" WHERE account_id = 'ec7476b0-8554-4be8-a08d-d0c8b8d0c160' ORDER BY "account_email_features"."account_id" LIMIT 1[0m
+--- PASS: TestEmailFeaturesPersistence (1.42s)
+=== RUN   TestEmailFeaturesTextArrays
+--- PASS: TestEmailFeaturesTextArrays (0.59s)
+=== RUN   TestGetEmailFeaturesMissing
+
+2026/12/01 16:44:45 [31;1mbe/src/database/DAO/email/email.go:68 [35;1mrecord not found
+[0m[33m[63.000ms] [34;1m[rows:0][0m SELECT * FROM "account_email_features" WHERE account_id = '41ca39e1-5f4c-4ce5-8804-f439aac630cf' ORDER BY "account_email_features"."account_id" LIMIT 1
+--- PASS: TestGetEmailFeaturesMissing (0.27s)
+=== RUN   TestUpsertEmailFeaturesIdempotent
+--- PASS: TestUpsertEmailFeaturesIdempotent (0.85s)
+=== RUN   TestGetEmailCandidatesExact
+
+2026/12/01 16:44:48 [32mbe/src/database/DAO/email/email.go:157 [33mSLOW SQL >= 200ms
+[0m[31;1m[210.533ms] [33m[rows:1][35m SELECT set_config('pg_trgm.similarity_threshold', '0.5', true)[0m
+--- PASS: TestGetEmailCandidatesExact (1.57s)
+=== RUN   TestGetEmailCandidatesFuzzy
+--- PASS: TestGetEmailCandidatesFuzzy (1.32s)
+=== RUN   TestCandidateThresholdDoesNotLeak
+
+2026/12/01 16:44:50 [32mbe/src/database/DAO/email/email.go:162 [33mSLOW SQL >= 200ms
+[0m[31;1m[206.319ms] [33m[rows:0][35m (SELECT * FROM public.account_email_features WHERE canonical_email = 'none@bnodblnf.test' AND account_id <> 'a8622d0b-406e-4021-a341-94c96d9a442f') UNION ALL (SELECT * FROM public.account_email_features WHERE account_id <> 'a8622d0b-406e-4021-a341-94c96d9a442f' AND canonical_email <> 'none@bnodblnf.test' AND (normalized_handle = 'fdhiacnc' OR normalized_handle OPERATOR(extensions.%) 'fdhiacnc') ORDER BY (COALESCE(normalized_handle = 'fdhiacnc', false)) DESC, GREATEST(COALESCE(extensions.similarity(normalized_handle, 'fdhiacnc'), 0)) DESC, account_id LIMIT 2)[0m
+--- PASS: TestCandidateThresholdDoesNotLeak (0.84s)
+=== RUN   TestGetEmailCandidatesLimit
+--- PASS: TestGetEmailCandidatesLimit (1.96s)
+=== RUN   TestGetEmailCandidatesMissingFeatures
+--- PASS: TestGetEmailCandidatesMissingFeatures (1.32s)
+=== RUN   TestCanonicalEmailLookups
+
+2026/12/01 16:44:54 [32mbe/src/database/DAO/email/email.go:90 [33mSLOW SQL >= 200ms
+[0m[31;1m[205.302ms] [33m[rows:2][35m SELECT "account_id","canonical_email" FROM "account_email_features" WHERE account_id IN ('0722f0ea-22ab-4ec3-9468-110ff40b3f5a','ff15180a-efa4-4398-a4e0-6b9f7471676a','3c05a95c-60aa-47af-bada-d2753f914cb8') ORDER BY account_id[0m
+--- PASS: TestCanonicalEmailLookups (1.31s)
+PASS
+ok  	argus_be/src/database/DAO/email	12.176s
+=== RUN   TestGetObservationsByAccountID
+
+2026/12/01 16:44:44 [32mbe/src/database/testdb/testdb.go:119 [33mSLOW SQL >= 200ms
+[0m[31;1m[214.905ms] [33m[rows:1][35m INSERT INTO "accounts" ("first_name","middle_names","last_name","email","phone_number","password_hash","role","status","email_verified_at","created_at") VALUES ('Test','','Account','2ec251f4-b359-457b-8899-617365928965@argus.test',NULL,'not-a-real-hash','customer','active',NULL,'2026-12-01 16:44:44.779') RETURNING "id"[0m
+--- PASS: TestGetObservationsByAccountID (1.69s)
+=== RUN   TestGetObservationsByAccountIDEmpty
+--- PASS: TestGetObservationsByAccountIDEmpty (0.27s)
+=== RUN   TestGetMatchingObservations
+=== RUN   TestGetMatchingObservations/either_identifier_(OR)
+=== RUN   TestGetMatchingObservations/device_only
+
+2026/12/01 16:44:47 [32mbe/src/database/DAO/observation/observation.go:86 [33mSLOW SQL >= 200ms
+[0m[31;1m[213.857ms] [33m[rows:2][35m SELECT * FROM ((SELECT *, 0 AS tier FROM observations WHERE ((device_cookie_id = '5976d792-9953-4ffb-a477-a9842b888798')) ORDER BY created_at DESC, id LIMIT 1001)) AS matches ORDER BY tier, created_at DESC, id[0m
+=== RUN   TestGetMatchingObservations/local_only
+=== RUN   TestGetMatchingObservations/no_match
+--- PASS: TestGetMatchingObservations (1.44s)
+    --- PASS: TestGetMatchingObservations/either_identifier_(OR) (0.13s)
+    --- PASS: TestGetMatchingObservations/device_only (0.21s)
+    --- PASS: TestGetMatchingObservations/local_only (0.18s)
+    --- PASS: TestGetMatchingObservations/no_match (0.07s)
+=== RUN   TestGetMatchingObservationsNilIdentifiers
+--- PASS: TestGetMatchingObservationsNilIdentifiers (0.00s)
+=== RUN   TestGetObservationsByAccountIDs
+--- PASS: TestGetObservationsByAccountIDs (1.04s)
+=== RUN   TestGetObservationsByAccountIDsEmpty
+--- PASS: TestGetObservationsByAccountIDsEmpty (0.00s)
+=== RUN   TestGetObservationsByIdentifiers
+=== RUN   TestGetObservationsByIdentifiers/devices_and_locals_(OR)
+=== RUN   TestGetObservationsByIdentifiers/devices_only
+=== RUN   TestGetObservationsByIdentifiers/locals_only
+=== RUN   TestGetObservationsByIdentifiers/nil_UUIDs_are_ignored
+
+2026/12/01 16:44:50 [32mbe/src/database/DAO/observation/observation.go:205 [33mSLOW SQL >= 200ms
+[0m[31;1m[205.899ms] [33m[rows:1][35m SELECT * FROM "observations" WHERE device_cookie_id IN ('c54acd62-aea4-4881-bbf4-28981183241b') ORDER BY created_at DESC, id LIMIT 101[0m
+=== RUN   TestGetObservationsByIdentifiers/no_match
+--- PASS: TestGetObservationsByIdentifiers (1.97s)
+    --- PASS: TestGetObservationsByIdentifiers/devices_and_locals_(OR) (0.20s)
+    --- PASS: TestGetObservationsByIdentifiers/devices_only (0.19s)
+    --- PASS: TestGetObservationsByIdentifiers/locals_only (0.13s)
+    --- PASS: TestGetObservationsByIdentifiers/nil_UUIDs_are_ignored (0.21s)
+    --- PASS: TestGetObservationsByIdentifiers/no_match (0.19s)
+=== RUN   TestGetObservationsByIdentifiersNil
+--- PASS: TestGetObservationsByIdentifiersNil (0.00s)
+=== RUN   TestObservationSignalsPersistence
+--- PASS: TestObservationSignalsPersistence (0.58s)
+=== RUN   TestGetMatchingObservationsFingerprint
+--- PASS: TestGetMatchingObservationsFingerprint (1.12s)
+=== RUN   TestGetMatchingObservationsAddress
+
+2026/12/01 16:44:52 [32mbe/src/database/DAO/observation/observation.go:86 [33mSLOW SQL >= 200ms
+[0m[31;1m[214.859ms] [33m[rows:1][35m SELECT * FROM ((SELECT *, 2 AS tier FROM observations WHERE ((normalized_address->>'country' = 'it' AND normalized_address->>'postalCode' = '79573564')) ORDER BY created_at DESC, id LIMIT 1001)) AS matches ORDER BY tier, created_at DESC, id[0m
+--- PASS: TestGetMatchingObservationsAddress (0.86s)
+=== RUN   TestGetMatchingObservationsLimits
+=== RUN   TestGetMatchingObservationsLimits/within_limits
+=== RUN   TestGetMatchingObservationsLimits/exact_limits_are_not_truncation
+
+2026/12/01 16:44:54 [32mbe/src/database/DAO/observation/observation.go:86 [33mSLOW SQL >= 200ms
+[0m[31;1m[204.757ms] [33m[rows:8][35m SELECT * FROM ((SELECT *, 0 AS tier FROM observations WHERE ((device_cookie_id = 'c5d73158-5e56-4d02-ae20-627e3d7d60e1')) ORDER BY created_at DESC, id LIMIT 2) UNION ALL (SELECT *, 1 AS tier FROM observations WHERE ((fingerprint_id = 'dd037341-7762-470c-87b9-ae19ae6c' AND fingerprint_version = '5.3.0') OR (device_hash = 'ada3230c-9729-4a6c-b128-a8cca9f0467f')) AND ((device_cookie_id = 'c5d73158-5e56-4d02-ae20-627e3d7d60e1')) IS NOT TRUE ORDER BY created_at DESC, id LIMIT 5) UNION ALL (SELECT *, 2 AS tier FROM observations WHERE ((normalized_address->>'country' = 'it' AND normalized_address->>'postalCode' = '8197ecb2')) AND ((device_cookie_id = 'c5d73158-5e56-4d02-ae20-627e3d7d60e1')) IS NOT TRUE AND ((fingerprint_id = 'dd037341-7762-470c-87b9-ae19ae6c' AND fingerprint_version = '5.3.0') OR (device_hash = 'ada3230c-9729-4a6c-b128-a8cca9f0467f')) IS NOT TRUE ORDER BY created_at DESC, id LIMIT 4)) AS matches ORDER BY tier, created_at DESC, id[0m
+=== RUN   TestGetMatchingObservationsLimits/weak_tiers_truncated,_newest_kept
+=== RUN   TestGetMatchingObservationsLimits/strong_match_survives_a_full_weak_budget
+--- PASS: TestGetMatchingObservationsLimits (2.62s)
+    --- PASS: TestGetMatchingObservationsLimits/within_limits (0.26s)
+    --- PASS: TestGetMatchingObservationsLimits/exact_limits_are_not_truncation (0.27s)
+    --- PASS: TestGetMatchingObservationsLimits/weak_tiers_truncated,_newest_kept (0.26s)
+    --- PASS: TestGetMatchingObservationsLimits/strong_match_survives_a_full_weak_budget (0.26s)
+=== RUN   TestBatchQueryLimits
+--- PASS: TestBatchQueryLimits (0.92s)
+PASS
+ok  	argus_be/src/database/DAO/observation	13.548s
+=== RUN   TestGetActivePromotions
+
+2026/12/01 16:44:44 [32mbe/src/database/testdb/testdb.go:119 [33mSLOW SQL >= 200ms
+[0m[31;1m[211.447ms] [33m[rows:1][35m INSERT INTO "promotions" ("code","description","active") VALUES ('TEST-49c10af7-0684-49a2-b63a-70ba364cade5','',true) RETURNING "id","created_at"[0m
+--- PASS: TestGetActivePromotions (1.25s)
+=== RUN   TestGetActivePromotionsEmpty
+--- PASS: TestGetActivePromotionsEmpty (0.40s)
+=== RUN   TestGetPromotionByCode
+
+2026/12/01 16:44:45 [32mbe/src/database/DAO/promotion/promotion.go:26 [33mSLOW SQL >= 200ms
+[0m[31;1m[201.579ms] [33m[rows:1][35m SELECT * FROM "promotions" WHERE code = 'TEST-e95cb671-2f28-47b7-9143-c6af8e7475d2' ORDER BY "promotions"."id" LIMIT 1[0m
+--- PASS: TestGetPromotionByCode (0.46s)
+=== RUN   TestGetPromotionByCodeMissing
+
+2026/12/01 16:44:45 [31;1mbe/src/database/DAO/promotion/promotion.go:26 [35;1mrecord not found
+[0m[33m[78.187ms] [34;1m[rows:0][0m SELECT * FROM "promotions" WHERE code = 'MISSING-3318ef7b-2d0c-4cb2-b0ea-9e9b9f70b0cb' ORDER BY "promotions"."id" LIMIT 1
+--- PASS: TestGetPromotionByCodeMissing (0.20s)
+PASS
+ok  	argus_be/src/database/DAO/promotion	2.867s
+=== RUN   TestCreateRedemptionJSONB
+
+2026/12/01 16:44:45 [32mbe/src/database/testdb/testdb.go:119 [33mSLOW SQL >= 200ms
+[0m[31;1m[201.599ms] [33m[rows:1][35m INSERT INTO "observations" ("account_id","event_type","device_cookie_id","local_storage_id","fingerprint_id","fingerprint_version","fingerprint_components","device_hash","ip_address","user_agent","accept_language","address","normalized_address") VALUES ('ca5b8915-a676-4553-8264-8dd81f19b030','redeem',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL) RETURNING "id","created_at"[0m
+--- PASS: TestCreateRedemptionJSONB (1.81s)
+=== RUN   TestCreateRedemptionJSONBDefaults
+
+2026/12/01 16:44:46 [32mbe/src/database/DAO/redemption/redemption.go:15 [33mSLOW SQL >= 200ms
+[0m[31;1m[201.069ms] [33m[rows:1][35m INSERT INTO "redemptions" ("account_id","promotion_id","observation_id","risk_score","status") VALUES ('764b9d65-e0ba-4db9-8623-3d050fd5e4ae','69081827-3b04-4960-836c-9c29a4995162','4fbe1a4c-28c9-4f57-a6cc-a7e054009c27',10,'denied') RETURNING "id","reasons","potential_linked_accounts","created_at"[0m
+--- PASS: TestCreateRedemptionJSONBDefaults (0.72s)
+=== RUN   TestHasApprovedRedemption
+=== RUN   TestHasApprovedRedemption/approved
+=== RUN   TestHasApprovedRedemption/only_denied_or_pending
+=== RUN   TestHasApprovedRedemption/different_promotion
+=== RUN   TestHasApprovedRedemption/unknown_account
+--- PASS: TestHasApprovedRedemption (1.45s)
+    --- PASS: TestHasApprovedRedemption/approved (0.19s)
+    --- PASS: TestHasApprovedRedemption/only_denied_or_pending (0.06s)
+    --- PASS: TestHasApprovedRedemption/different_promotion (0.06s)
+    --- PASS: TestHasApprovedRedemption/unknown_account (0.14s)
+=== RUN   TestGetRedemptionStatusesByAccounts
+--- PASS: TestGetRedemptionStatusesByAccounts (2.93s)
+=== RUN   TestGetRedemptionStatusesByAccountsEmptyInput
+--- PASS: TestGetRedemptionStatusesByAccountsEmptyInput (0.00s)
+PASS
+ok  	argus_be/src/database/DAO/redemption	8.095s
+?   	argus_be/src/database/models	[no test files]
+?   	argus_be/src/database/testdb	[no test files]
+=== RUN   TestNormalizeAddress
+--- PASS: TestNormalizeAddress (0.00s)
+=== RUN   TestSameAddress
+--- PASS: TestSameAddress (0.00s)
+=== RUN   TestFindLinkedAccounts
+=== RUN   TestFindLinkedAccounts/no_historical_observations
+=== RUN   TestFindLinkedAccounts/no_matching_identifiers
+=== RUN   TestFindLinkedAccounts/cookie_only
+=== RUN   TestFindLinkedAccounts/local_storage_only
+=== RUN   TestFindLinkedAccounts/both_in_the_same_observation
+=== RUN   TestFindLinkedAccounts/both_across_different_observations
+=== RUN   TestFindLinkedAccounts/duplicate_observations_do_not_add_strength
+=== RUN   TestFindLinkedAccounts/current_account_is_excluded
+=== RUN   TestFindLinkedAccounts/missing_identifiers_never_match
+=== RUN   TestFindLinkedAccounts/missing_historical_identifier_does_not_match
+=== RUN   TestFindLinkedAccounts/nil_UUIDs_never_match
+=== RUN   TestFindLinkedAccounts/multiple_accounts_sorted_by_ID
+=== RUN   TestFindLinkedAccounts/identifiers_matching_different_accounts_stay_separate
+--- PASS: TestFindLinkedAccounts (0.00s)
+    --- PASS: TestFindLinkedAccounts/no_historical_observations (0.00s)
+    --- PASS: TestFindLinkedAccounts/no_matching_identifiers (0.00s)
+    --- PASS: TestFindLinkedAccounts/cookie_only (0.00s)
+    --- PASS: TestFindLinkedAccounts/local_storage_only (0.00s)
+    --- PASS: TestFindLinkedAccounts/both_in_the_same_observation (0.00s)
+    --- PASS: TestFindLinkedAccounts/both_across_different_observations (0.00s)
+    --- PASS: TestFindLinkedAccounts/duplicate_observations_do_not_add_strength (0.00s)
+    --- PASS: TestFindLinkedAccounts/current_account_is_excluded (0.00s)
+    --- PASS: TestFindLinkedAccounts/missing_identifiers_never_match (0.00s)
+    --- PASS: TestFindLinkedAccounts/missing_historical_identifier_does_not_match (0.00s)
+    --- PASS: TestFindLinkedAccounts/nil_UUIDs_never_match (0.00s)
+    --- PASS: TestFindLinkedAccounts/multiple_accounts_sorted_by_ID (0.00s)
+    --- PASS: TestFindLinkedAccounts/identifiers_matching_different_accounts_stay_separate (0.00s)
+=== RUN   TestFindLinkedAccountsDeterministic
+--- PASS: TestFindLinkedAccountsDeterministic (0.00s)
+=== RUN   TestLinkedAccountIDs
+--- PASS: TestLinkedAccountIDs (0.00s)
+=== RUN   TestAssessRedemption
+=== RUN   TestAssessRedemption/no_linked_accounts
+=== RUN   TestAssessRedemption/linked_accounts_without_redemptions
+=== RUN   TestAssessRedemption/linked_account_redeemed,_both_signals
+=== RUN   TestAssessRedemption/linked_account_redeemed,_cookie_only
+=== RUN   TestAssessRedemption/linked_account_redeemed,_local_storage_only
+=== RUN   TestAssessRedemption/redemption_of_a_different_promotion
+=== RUN   TestAssessRedemption/pending_and_denied_redemptions:_pending_weighs_0.9
+=== RUN   TestAssessRedemption/denied_redemptions_only
+=== RUN   TestAssessRedemption/redemption_of_a_non-linked_account
+=== RUN   TestAssessRedemption/maximum_of_individual_scores,_never_summed
+=== RUN   TestAssessRedemption/two_single-signal_accounts_stay_at_80
+=== RUN   TestAssessRedemption/duplicate_redemption
+=== RUN   TestAssessRedemption/duplicate_redemption_with_abuse_evidence
+=== RUN   TestAssessRedemption/indirect_account_without_redemption
+=== RUN   TestAssessRedemption/indirect_account_redeemed:_50_and_approved
+=== RUN   TestAssessRedemption/indirect_pending,_denied_or_other_promotion_redemptions
+=== RUN   TestAssessRedemption/indirect_denied_or_other_promotion_redemptions
+=== RUN   TestAssessRedemption/several_indirect_accounts_redeemed_stay_at_50
+=== RUN   TestAssessRedemption/direct_and_indirect_redeemed:_maximum,_direct_scoring_unchanged
+=== RUN   TestAssessRedemption/single-signal_direct_and_indirect_redeemed:_80
+=== RUN   TestAssessRedemption/duplicate_redemption_with_indirect_evidence
+--- PASS: TestAssessRedemption (0.00s)
+    --- PASS: TestAssessRedemption/no_linked_accounts (0.00s)
+    --- PASS: TestAssessRedemption/linked_accounts_without_redemptions (0.00s)
+    --- PASS: TestAssessRedemption/linked_account_redeemed,_both_signals (0.00s)
+    --- PASS: TestAssessRedemption/linked_account_redeemed,_cookie_only (0.00s)
+    --- PASS: TestAssessRedemption/linked_account_redeemed,_local_storage_only (0.00s)
+    --- PASS: TestAssessRedemption/redemption_of_a_different_promotion (0.00s)
+    --- PASS: TestAssessRedemption/pending_and_denied_redemptions:_pending_weighs_0.9 (0.00s)
+    --- PASS: TestAssessRedemption/denied_redemptions_only (0.00s)
+    --- PASS: TestAssessRedemption/redemption_of_a_non-linked_account (0.00s)
+    --- PASS: TestAssessRedemption/maximum_of_individual_scores,_never_summed (0.00s)
+    --- PASS: TestAssessRedemption/two_single-signal_accounts_stay_at_80 (0.00s)
+    --- PASS: TestAssessRedemption/duplicate_redemption (0.00s)
+    --- PASS: TestAssessRedemption/duplicate_redemption_with_abuse_evidence (0.00s)
+    --- PASS: TestAssessRedemption/indirect_account_without_redemption (0.00s)
+    --- PASS: TestAssessRedemption/indirect_account_redeemed:_50_and_approved (0.00s)
+    --- PASS: TestAssessRedemption/indirect_pending,_denied_or_other_promotion_redemptions (0.00s)
+    --- PASS: TestAssessRedemption/indirect_denied_or_other_promotion_redemptions (0.00s)
+    --- PASS: TestAssessRedemption/several_indirect_accounts_redeemed_stay_at_50 (0.00s)
+    --- PASS: TestAssessRedemption/direct_and_indirect_redeemed:_maximum,_direct_scoring_unchanged (0.00s)
+    --- PASS: TestAssessRedemption/single-signal_direct_and_indirect_redeemed:_80 (0.00s)
+    --- PASS: TestAssessRedemption/duplicate_redemption_with_indirect_evidence (0.00s)
+=== RUN   TestSplitIdentifiersDoNotReachFullScore
+--- PASS: TestSplitIdentifiersDoNotReachFullScore (0.00s)
+=== RUN   TestResultJSON
+=== RUN   TestResultJSON/empty_arrays,_never_null
+=== RUN   TestResultJSON/linked_accounts_without_redemptions
+=== RUN   TestResultJSON/linked_account_redeemed
+=== RUN   TestResultJSON/linked_account_pending_review
+=== RUN   TestResultJSON/indirect_account_redeemed
+=== RUN   TestResultJSON/duplicate_reason_omits_account_and_signals
+--- PASS: TestResultJSON (0.00s)
+    --- PASS: TestResultJSON/empty_arrays,_never_null (0.00s)
+    --- PASS: TestResultJSON/linked_accounts_without_redemptions (0.00s)
+    --- PASS: TestResultJSON/linked_account_redeemed (0.00s)
+    --- PASS: TestResultJSON/linked_account_pending_review (0.00s)
+    --- PASS: TestResultJSON/indirect_account_redeemed (0.00s)
+    --- PASS: TestResultJSON/duplicate_reason_omits_account_and_signals (0.00s)
+=== RUN   TestFindLinkedAccountsSignals
+--- PASS: TestFindLinkedAccountsSignals (0.00s)
+=== RUN   TestWeightedScore
+--- PASS: TestWeightedScore (0.00s)
+=== RUN   TestEmailScore
+=== RUN   TestEmailScore/canonical
+=== RUN   TestEmailScore/canonical_outranks_the_rest
+=== RUN   TestEmailScore/handle
+=== RUN   TestEmailScore/stem_and_numbers
+=== RUN   TestEmailScore/tokens
+=== RUN   TestEmailScore/stem
+=== RUN   TestEmailScore/fuzzy
+=== RUN   TestEmailScore/numbers_alone
+=== RUN   TestEmailScore/same_domain_alone
+=== RUN   TestEmailScore/disposable_alone
+=== RUN   TestEmailScore/generic_handle
+=== RUN   TestEmailScore/short_handle
+--- PASS: TestEmailScore (0.00s)
+    --- PASS: TestEmailScore/canonical (0.00s)
+    --- PASS: TestEmailScore/canonical_outranks_the_rest (0.00s)
+    --- PASS: TestEmailScore/handle (0.00s)
+    --- PASS: TestEmailScore/stem_and_numbers (0.00s)
+    --- PASS: TestEmailScore/tokens (0.00s)
+    --- PASS: TestEmailScore/stem (0.00s)
+    --- PASS: TestEmailScore/fuzzy (0.00s)
+    --- PASS: TestEmailScore/numbers_alone (0.00s)
+    --- PASS: TestEmailScore/same_domain_alone (0.00s)
+    --- PASS: TestEmailScore/disposable_alone (0.00s)
+    --- PASS: TestEmailScore/generic_handle (0.00s)
+    --- PASS: TestEmailScore/short_handle (0.00s)
+=== RUN   TestFuzzyEmailScore
+--- PASS: TestFuzzyEmailScore (0.00s)
+=== RUN   TestFindEmailLinkedAccounts
+--- PASS: TestFindEmailLinkedAccounts (0.00s)
+=== RUN   TestMergeLinkedAccounts
+--- PASS: TestMergeLinkedAccounts (0.00s)
+=== RUN   TestMergeDifferentAccounts
+--- PASS: TestMergeDifferentAccounts (0.00s)
+=== RUN   TestAssessEmailRedemption
+=== RUN   TestAssessEmailRedemption/canonical_match,_no_prior_redemption
+=== RUN   TestAssessEmailRedemption/canonical_match,_prior_approved_redemption
+=== RUN   TestAssessEmailRedemption/cross-provider_handle,_prior_approved_redemption
+=== RUN   TestAssessEmailRedemption/fuzzy,_prior_approved_redemption
+=== RUN   TestAssessEmailRedemption/browser_and_email_on_the_same_account:_maximum
+=== RUN   TestAssessEmailRedemption/browser_stronger_than_email
+=== RUN   TestAssessEmailRedemption/indirect_with_stronger_email_evidence
+=== RUN   TestAssessEmailRedemption/email_accounts_never_summed
+=== RUN   TestAssessEmailRedemption/duplicate_redemption_still_denied
+--- PASS: TestAssessEmailRedemption (0.00s)
+    --- PASS: TestAssessEmailRedemption/canonical_match,_no_prior_redemption (0.00s)
+    --- PASS: TestAssessEmailRedemption/canonical_match,_prior_approved_redemption (0.00s)
+    --- PASS: TestAssessEmailRedemption/cross-provider_handle,_prior_approved_redemption (0.00s)
+    --- PASS: TestAssessEmailRedemption/fuzzy,_prior_approved_redemption (0.00s)
+    --- PASS: TestAssessEmailRedemption/browser_and_email_on_the_same_account:_maximum (0.00s)
+    --- PASS: TestAssessEmailRedemption/browser_stronger_than_email (0.00s)
+    --- PASS: TestAssessEmailRedemption/indirect_with_stronger_email_evidence (0.00s)
+    --- PASS: TestAssessEmailRedemption/email_accounts_never_summed (0.00s)
+    --- PASS: TestAssessEmailRedemption/duplicate_redemption_still_denied (0.00s)
+=== RUN   TestEmailLinkedAccountJSON
+--- PASS: TestEmailLinkedAccountJSON (0.00s)
+=== RUN   TestExploreLinkedAccounts
+=== RUN   TestExploreLinkedAccounts/no_linked_accounts:_no_query
+=== RUN   TestExploreLinkedAccounts/direct_only:_nothing_new_to_look_up
+=== RUN   TestExploreLinkedAccounts/indirect_through_one_intermediate_account
+=== RUN   TestExploreLinkedAccounts/multiple_indirect_accounts,_sorted
+=== RUN   TestExploreLinkedAccounts/multiple_paths:_one_shortest_path_through_the_smallest_intermediate
+=== RUN   TestExploreLinkedAccounts/direct_correlation_takes_precedence_over_indirect
+=== RUN   TestExploreLinkedAccounts/cycle_A-B-D-A_terminates_without_duplicates
+=== RUN   TestExploreLinkedAccounts/cycle_back_to_the_current_account
+=== RUN   TestExploreLinkedAccounts/missing_and_nil_identifiers_never_link
+=== RUN   TestExploreLinkedAccounts/current_observation_without_identifiers
+=== RUN   TestExploreLinkedAccounts/cookie_and_local_storage_IDs_are_never_confused
+=== RUN   TestExploreLinkedAccounts/duplicate_observations_add_no_strength_or_entries
+=== RUN   TestExploreLinkedAccounts/maximum_depth_2:_deeper_accounts_are_not_explored
+=== RUN   TestExploreLinkedAccounts/depth_3_reaches_one_more_level
+=== RUN   TestExploreLinkedAccounts/account_limit_truncates_indirect_accounts
+=== RUN   TestExploreLinkedAccounts/direct_accounts_are_never_dropped_by_the_account_limit
+=== RUN   TestExploreLinkedAccounts/identifier_limit_takes_cookies_first
+=== RUN   TestExploreLinkedAccounts/query_limit_stops_before_an_incomplete_level
+--- PASS: TestExploreLinkedAccounts (0.00s)
+    --- PASS: TestExploreLinkedAccounts/no_linked_accounts:_no_query (0.00s)
+    --- PASS: TestExploreLinkedAccounts/direct_only:_nothing_new_to_look_up (0.00s)
+    --- PASS: TestExploreLinkedAccounts/indirect_through_one_intermediate_account (0.00s)
+    --- PASS: TestExploreLinkedAccounts/multiple_indirect_accounts,_sorted (0.00s)
+    --- PASS: TestExploreLinkedAccounts/multiple_paths:_one_shortest_path_through_the_smallest_intermediate (0.00s)
+    --- PASS: TestExploreLinkedAccounts/direct_correlation_takes_precedence_over_indirect (0.00s)
+    --- PASS: TestExploreLinkedAccounts/cycle_A-B-D-A_terminates_without_duplicates (0.00s)
+    --- PASS: TestExploreLinkedAccounts/cycle_back_to_the_current_account (0.00s)
+    --- PASS: TestExploreLinkedAccounts/missing_and_nil_identifiers_never_link (0.00s)
+    --- PASS: TestExploreLinkedAccounts/current_observation_without_identifiers (0.00s)
+    --- PASS: TestExploreLinkedAccounts/cookie_and_local_storage_IDs_are_never_confused (0.00s)
+    --- PASS: TestExploreLinkedAccounts/duplicate_observations_add_no_strength_or_entries (0.00s)
+    --- PASS: TestExploreLinkedAccounts/maximum_depth_2:_deeper_accounts_are_not_explored (0.00s)
+    --- PASS: TestExploreLinkedAccounts/depth_3_reaches_one_more_level (0.00s)
+    --- PASS: TestExploreLinkedAccounts/account_limit_truncates_indirect_accounts (0.00s)
+    --- PASS: TestExploreLinkedAccounts/direct_accounts_are_never_dropped_by_the_account_limit (0.00s)
+    --- PASS: TestExploreLinkedAccounts/identifier_limit_takes_cookies_first (0.00s)
+    --- PASS: TestExploreLinkedAccounts/query_limit_stops_before_an_incomplete_level (0.00s)
+=== RUN   TestExploreLinkedAccountsDeterministic
+--- PASS: TestExploreLinkedAccountsDeterministic (0.00s)
+=== RUN   TestExploreLinkedAccountsNonEdgeSignal
+--- PASS: TestExploreLinkedAccountsNonEdgeSignal (0.00s)
+=== RUN   TestExploreLinkedAccountsLookupError
+--- PASS: TestExploreLinkedAccountsLookupError (0.00s)
+=== RUN   TestExplorationLimits
+--- PASS: TestExplorationLimits (0.00s)
+=== RUN   TestGraphCorrelationScoring
+=== RUN   TestGraphCorrelationScoring/no_previous_redemption
+=== RUN   TestGraphCorrelationScoring/indirect_account_redeemed
+=== RUN   TestGraphCorrelationScoring/direct_and_indirect_accounts_redeemed
+--- PASS: TestGraphCorrelationScoring (0.00s)
+    --- PASS: TestGraphCorrelationScoring/no_previous_redemption (0.00s)
+    --- PASS: TestGraphCorrelationScoring/indirect_account_redeemed (0.00s)
+    --- PASS: TestGraphCorrelationScoring/direct_and_indirect_accounts_redeemed (0.00s)
+=== RUN   TestExploreMultiSignalGraph
+=== RUN   TestExploreMultiSignalGraph/canonical_email_to_browser:_C_-email->_B_-browser->_A
+=== RUN   TestExploreMultiSignalGraph/browser_to_canonical_email:_C_-browser->_B_-email->_A
+=== RUN   TestExploreMultiSignalGraph/canonical_email_and_a_single_identifier
+=== RUN   TestExploreMultiSignalGraph/strongest_path_wins_over_the_smallest_intermediate
+=== RUN   TestExploreMultiSignalGraph/equal_paths:_smallest_intermediate
+=== RUN   TestExploreMultiSignalGraph/direct_correlation_takes_precedence_over_a_mixed_path
+=== RUN   TestExploreMultiSignalGraph/browser_and_canonical_email_on_the_same_first-level_account
+=== RUN   TestExploreMultiSignalGraph/weaker_email_links_are_never_expanded
+=== RUN   TestExploreMultiSignalGraph/canonical_emails_are_exact:_similar_ones_never_link
+=== RUN   TestExploreMultiSignalGraph/cycle_B-A-D-B_through_mixed_edges_terminates_without_duplicates
+=== RUN   TestExploreMultiSignalGraph/current_account's_canonical_email_is_never_looked_up_again
+=== RUN   TestExploreMultiSignalGraph/identifier_limit_counts_canonical_emails,_browser_first
+=== RUN   TestExploreMultiSignalGraph/query_limit_counts_both_families
+=== RUN   TestExploreMultiSignalGraph/account_limit_never_drops_first-level_canonical_matches
+--- PASS: TestExploreMultiSignalGraph (0.00s)
+    --- PASS: TestExploreMultiSignalGraph/canonical_email_to_browser:_C_-email->_B_-browser->_A (0.00s)
+    --- PASS: TestExploreMultiSignalGraph/browser_to_canonical_email:_C_-browser->_B_-email->_A (0.00s)
+    --- PASS: TestExploreMultiSignalGraph/canonical_email_and_a_single_identifier (0.00s)
+    --- PASS: TestExploreMultiSignalGraph/strongest_path_wins_over_the_smallest_intermediate (0.00s)
+    --- PASS: TestExploreMultiSignalGraph/equal_paths:_smallest_intermediate (0.00s)
+    --- PASS: TestExploreMultiSignalGraph/direct_correlation_takes_precedence_over_a_mixed_path (0.00s)
+    --- PASS: TestExploreMultiSignalGraph/browser_and_canonical_email_on_the_same_first-level_account (0.00s)
+    --- PASS: TestExploreMultiSignalGraph/weaker_email_links_are_never_expanded (0.00s)
+    --- PASS: TestExploreMultiSignalGraph/canonical_emails_are_exact:_similar_ones_never_link (0.00s)
+    --- PASS: TestExploreMultiSignalGraph/cycle_B-A-D-B_through_mixed_edges_terminates_without_duplicates (0.00s)
+    --- PASS: TestExploreMultiSignalGraph/current_account's_canonical_email_is_never_looked_up_again (0.00s)
+    --- PASS: TestExploreMultiSignalGraph/identifier_limit_counts_canonical_emails,_browser_first (0.00s)
+    --- PASS: TestExploreMultiSignalGraph/query_limit_counts_both_families (0.00s)
+    --- PASS: TestExploreMultiSignalGraph/account_limit_never_drops_first-level_canonical_matches (0.00s)
+=== RUN   TestPathScore
+=== RUN   TestPathScore/canonical_email_(95)_+_both_identifiers_(100)
+=== RUN   TestPathScore/both_identifiers_(100)_+_canonical_email_(95)
+=== RUN   TestPathScore/canonical_email_(95)_+_single_identifier_(80)
+=== RUN   TestPathScore/single_identifier_(80)_+_canonical_email_(95)
+=== RUN   TestPathScore/browser_only,_both_identifiers:_fixed_50
+=== RUN   TestPathScore/browser_only,_single_identifiers:_fixed_50
+=== RUN   TestPathScore/canonical_email_on_both_steps
+=== RUN   TestPathScore/browser_and_canonical_email_on_one_edge:_max,_never_summed
+--- PASS: TestPathScore (0.00s)
+    --- PASS: TestPathScore/canonical_email_(95)_+_both_identifiers_(100) (0.00s)
+    --- PASS: TestPathScore/both_identifiers_(100)_+_canonical_email_(95) (0.00s)
+    --- PASS: TestPathScore/canonical_email_(95)_+_single_identifier_(80) (0.00s)
+    --- PASS: TestPathScore/single_identifier_(80)_+_canonical_email_(95) (0.00s)
+    --- PASS: TestPathScore/browser_only,_both_identifiers:_fixed_50 (0.00s)
+    --- PASS: TestPathScore/browser_only,_single_identifiers:_fixed_50 (0.00s)
+    --- PASS: TestPathScore/canonical_email_on_both_steps (0.00s)
+    --- PASS: TestPathScore/browser_and_canonical_email_on_one_edge:_max,_never_summed (0.00s)
+=== RUN   TestStatusWeightedRisk
+=== RUN   TestStatusWeightedRisk/100,_approved
+=== RUN   TestStatusWeightedRisk/100,_pending_review
+=== RUN   TestStatusWeightedRisk/95,_approved
+=== RUN   TestStatusWeightedRisk/95,_pending_review
+=== RUN   TestStatusWeightedRisk/80,_pending_review
+=== RUN   TestStatusWeightedRisk/65,_pending_review
+=== RUN   TestStatusWeightedRisk/95,_denied
+=== RUN   TestStatusWeightedRisk/95,_no_previous_redemption
+--- PASS: TestStatusWeightedRisk (0.00s)
+    --- PASS: TestStatusWeightedRisk/100,_approved (0.00s)
+    --- PASS: TestStatusWeightedRisk/100,_pending_review (0.00s)
+    --- PASS: TestStatusWeightedRisk/95,_approved (0.00s)
+    --- PASS: TestStatusWeightedRisk/95,_pending_review (0.00s)
+    --- PASS: TestStatusWeightedRisk/80,_pending_review (0.00s)
+    --- PASS: TestStatusWeightedRisk/65,_pending_review (0.00s)
+    --- PASS: TestStatusWeightedRisk/95,_denied (0.00s)
+    --- PASS: TestStatusWeightedRisk/95,_no_previous_redemption (0.00s)
+=== RUN   TestPreviousRedemptionStatus
+=== RUN   TestPreviousRedemptionStatus/approved
+=== RUN   TestPreviousRedemptionStatus/pending_review
+=== RUN   TestPreviousRedemptionStatus/denied
+=== RUN   TestPreviousRedemptionStatus/no_previous_redemption
+=== RUN   TestPreviousRedemptionStatus/multiple_pending_review_attempts_never_accumulate
+=== RUN   TestPreviousRedemptionStatus/approved_takes_precedence_over_pending_review
+=== RUN   TestPreviousRedemptionStatus/pending_review_takes_precedence_over_denied
+=== RUN   TestPreviousRedemptionStatus/different_promotion
+=== RUN   TestPreviousRedemptionStatus/different_promotion_approved,_this_one_pending
+=== RUN   TestPreviousRedemptionStatus/unknown_statuses_are_ignored
+--- PASS: TestPreviousRedemptionStatus (0.00s)
+    --- PASS: TestPreviousRedemptionStatus/approved (0.00s)
+    --- PASS: TestPreviousRedemptionStatus/pending_review (0.00s)
+    --- PASS: TestPreviousRedemptionStatus/denied (0.00s)
+    --- PASS: TestPreviousRedemptionStatus/no_previous_redemption (0.00s)
+    --- PASS: TestPreviousRedemptionStatus/multiple_pending_review_attempts_never_accumulate (0.00s)
+    --- PASS: TestPreviousRedemptionStatus/approved_takes_precedence_over_pending_review (0.00s)
+    --- PASS: TestPreviousRedemptionStatus/pending_review_takes_precedence_over_denied (0.00s)
+    --- PASS: TestPreviousRedemptionStatus/different_promotion (0.00s)
+    --- PASS: TestPreviousRedemptionStatus/different_promotion_approved,_this_one_pending (0.00s)
+    --- PASS: TestPreviousRedemptionStatus/unknown_statuses_are_ignored (0.00s)
+=== RUN   TestPendingReviewDoesNotAmplify
+--- PASS: TestPendingReviewDoesNotAmplify (0.00s)
+=== RUN   TestMixedSignalScenario
+=== RUN   TestMixedSignalScenario/B_pending,_A_approved
+=== RUN   TestMixedSignalScenario/B_pending_only
+=== RUN   TestMixedSignalScenario/A_approved_only
+=== RUN   TestMixedSignalScenario/A_pending_only:_85.5_x_0.9
+=== RUN   TestMixedSignalScenario/no_previous_redemption
+--- PASS: TestMixedSignalScenario (0.00s)
+    --- PASS: TestMixedSignalScenario/B_pending,_A_approved (0.00s)
+    --- PASS: TestMixedSignalScenario/B_pending_only (0.00s)
+    --- PASS: TestMixedSignalScenario/A_approved_only (0.00s)
+    --- PASS: TestMixedSignalScenario/A_pending_only:_85.5_x_0.9 (0.00s)
+    --- PASS: TestMixedSignalScenario/no_previous_redemption (0.00s)
+=== RUN   TestMixedSignalOppositeDirection
+--- PASS: TestMixedSignalOppositeDirection (0.00s)
+=== RUN   TestExploreMultiSignalDeterministic
+--- PASS: TestExploreMultiSignalDeterministic (0.00s)
+=== RUN   TestExploreMultiSignalLookup
+--- PASS: TestExploreMultiSignalLookup (0.00s)
+=== RUN   TestFingerprintVersionCompatibility
+--- PASS: TestFingerprintVersionCompatibility (0.00s)
+=== RUN   TestMissingDeviceHashNeverMatches
+--- PASS: TestMissingDeviceHashNeverMatches (0.00s)
+=== RUN   TestCompleteAddress
+--- PASS: TestCompleteAddress (0.00s)
+=== RUN   TestEmptyNormalizedAddressNeverMatches
+--- PASS: TestEmptyNormalizedAddressNeverMatches (0.00s)
+=== RUN   TestExplorationTruncatedByObservations
+--- PASS: TestExplorationTruncatedByObservations (0.00s)
+=== RUN   TestRetrievalLimits
+--- PASS: TestRetrievalLimits (0.00s)
+PASS
+ok  	argus_be/src/detection	1.296s
+?   	argus_be/src/logger	[no test files]
+?   	argus_be/src/server/handler	[no test files]
+=== RUN   TestNewObservationUsesLocals
+--- PASS: TestNewObservationUsesLocals (0.00s)
+=== RUN   TestNewObservationWithoutLocalsIsNull
+--- PASS: TestNewObservationWithoutLocalsIsNull (0.00s)
+=== RUN   TestPersistSignup
+
+2026/12/01 16:44:45 [32mbe/src/database/DAO/account/account.go:11 [33mSLOW SQL >= 200ms
+[0m[31;1m[201.719ms] [33m[rows:1][35m INSERT INTO "accounts" ("first_name","middle_names","last_name","email","phone_number","password_hash","role","status","email_verified_at","created_at") VALUES ('Signup','','Synthetic','mar.coe0ffa013@gmail.com',NULL,'not-a-real-hash','customer','active',NULL,'2026-12-01 16:44:45.32') RETURNING "id"[0m
+--- PASS: TestPersistSignup (2.77s)
+=== RUN   TestPersistSignupRollback
+=== RUN   TestPersistSignupRollback/email_features_fail_(invalid_UTF-8)
+
+2026/12/01 16:44:47 [31;1mbe/src/database/DAO/email/email.go:60 [35;1mERROR: invalid byte sequence for encoding "UTF8": 0xff (SQLSTATE 22021)
+[0m[33m[133.280ms] [34;1m[rows:0][0m INSERT INTO "account_email_features" ("account_id","is_disposable","canonical_email","domain","handle","normalized_handle","alphabetic_stem","alphabetic_tokens","numeric_tokens","token_key") VALUES ('e059b94e-dda9-4b2f-990a-1a288b8ea7ef',false,'bad�@example.com','example.com','bad�',NULL,NULL,'{}','{}',NULL) RETURNING "created_at","updated_at"
+    signup_test.go:92: signup failed as expected: ERROR: invalid byte sequence for encoding "UTF8": 0xff (SQLSTATE 22021)
+
+2026/12/01 16:44:47 [32mbe/src/server/handler/auth/signup_test.go:95 [33mSLOW SQL >= 200ms
+[0m[31;1m[251.022ms] [33m[rows:1][35m SELECT count(*) FROM "accounts" WHERE email = 'rollback-4ff60921-1f97-4b04-9275-551e81ceb370@argus.test'[0m
+
+2026/12/01 16:44:48 [32mbe/src/server/handler/auth/signup_test.go:97 [33mSLOW SQL >= 200ms
+[0m[31;1m[205.056ms] [33m[rows:1][35m SELECT count(*) FROM "account_email_features" WHERE account_id = 'e059b94e-dda9-4b2f-990a-1a288b8ea7ef'[0m
+
+2026/12/01 16:44:48 [31;1mbe/src/database/DAO/email/email.go:68 [35;1mrecord not found
+[0m[33m[73.668ms] [34;1m[rows:0][0m SELECT * FROM "account_email_features" WHERE account_id = 'e059b94e-dda9-4b2f-990a-1a288b8ea7ef' ORDER BY "account_email_features"."account_id" LIMIT 1
+=== RUN   TestPersistSignupRollback/observation_fails_(event_type_check)
+
+2026/12/01 16:44:48 [31;1mbe/src/database/DAO/observation/observation.go:14 [35;1mviolates check constraint: ERROR: new row for relation "observations" violates check constraint "observations_event_type_check" (SQLSTATE 23514)
+[0m[33m[138.888ms] [34;1m[rows:0][0m INSERT INTO "observations" ("account_id","event_type","device_cookie_id","local_storage_id","fingerprint_id","fingerprint_version","fingerprint_components","device_hash","ip_address","user_agent","accept_language","address","normalized_address") VALUES ('669ff7e0-e1dc-4804-b7f5-968f0fd6168f','not-an-event',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL) RETURNING "id","created_at"
+    signup_test.go:92: signup failed as expected: violates check constraint: ERROR: new row for relation "observations" violates check constraint "observations_event_type_check" (SQLSTATE 23514)
+
+2026/12/01 16:44:48 [31;1mbe/src/database/DAO/email/email.go:68 [35;1mrecord not found
+[0m[33m[62.928ms] [34;1m[rows:0][0m SELECT * FROM "account_email_features" WHERE account_id = '669ff7e0-e1dc-4804-b7f5-968f0fd6168f' ORDER BY "account_email_features"."account_id" LIMIT 1
+--- PASS: TestPersistSignupRollback (1.76s)
+    --- PASS: TestPersistSignupRollback/email_features_fail_(invalid_UTF-8) (0.93s)
+    --- PASS: TestPersistSignupRollback/observation_fails_(event_type_check) (0.83s)
+PASS
+ok  	argus_be/src/server/handler/auth	5.968s
+=== RUN   TestParseID
+=== RUN   TestParseID/valid_v4
+=== RUN   TestParseID/empty
+=== RUN   TestParseID/garbage
+=== RUN   TestParseID/nil_uuid
+=== RUN   TestParseID/version_1
+=== RUN   TestParseID/uppercase
+=== RUN   TestParseID/urn_form
+=== RUN   TestParseID/braces
+=== RUN   TestParseID/no_hyphens
+--- PASS: TestParseID (0.00s)
+    --- PASS: TestParseID/valid_v4 (0.00s)
+    --- PASS: TestParseID/empty (0.00s)
+    --- PASS: TestParseID/garbage (0.00s)
+    --- PASS: TestParseID/nil_uuid (0.00s)
+    --- PASS: TestParseID/version_1 (0.00s)
+    --- PASS: TestParseID/uppercase (0.00s)
+    --- PASS: TestParseID/urn_form (0.00s)
+    --- PASS: TestParseID/braces (0.00s)
+    --- PASS: TestParseID/no_hyphens (0.00s)
+=== RUN   TestInitFirstVisitWithoutBody
+--- PASS: TestInitFirstVisitWithoutBody (0.00s)
+=== RUN   TestInitPreservesHeaderAndCookie
+--- PASS: TestInitPreservesHeaderAndCookie (0.00s)
+=== RUN   TestInitReplacesOnlyInvalidIdentifiers
+--- PASS: TestInitReplacesOnlyInvalidIdentifiers (0.00s)
+=== RUN   TestClientIP
+=== RUN   TestClientIP/public_peer,_no_proxy
+=== RUN   TestClientIP/public_IPv6_peer
+=== RUN   TestClientIP/IPv4-mapped_peer
+=== RUN   TestClientIP/loopback_peer_(local_proxy_or_local_client)
+=== RUN   TestClientIP/IPv6_loopback
+=== RUN   TestClientIP/private_peer_(LAN,_container_network)
+=== RUN   TestClientIP/unspecified_peer_(in-memory_test_request)
+=== RUN   TestClientIP/link-local_peer
+=== RUN   TestClientIP/spoofed_header,_untrusted_peer
+=== RUN   TestClientIP/spoofed_header,_untrusted_loopback_peer
+=== RUN   TestClientIP/trusted_proxy
+=== RUN   TestClientIP/client-prepended_entry_ignored
+=== RUN   TestClientIP/chain_of_trusted_proxies
+=== RUN   TestClientIP/trusted_proxy_without_header
+=== RUN   TestClientIP/trusted_proxy,_malformed_entry
+=== RUN   TestClientIP/trusted_proxy,_entry_with_port
+=== RUN   TestClientIP/trusted_proxy,_private_client
+=== RUN   TestClientIP/trusted_proxy,_only_trusted_entries
+--- PASS: TestClientIP (0.00s)
+    --- PASS: TestClientIP/public_peer,_no_proxy (0.00s)
+    --- PASS: TestClientIP/public_IPv6_peer (0.00s)
+    --- PASS: TestClientIP/IPv4-mapped_peer (0.00s)
+    --- PASS: TestClientIP/loopback_peer_(local_proxy_or_local_client) (0.00s)
+    --- PASS: TestClientIP/IPv6_loopback (0.00s)
+    --- PASS: TestClientIP/private_peer_(LAN,_container_network) (0.00s)
+    --- PASS: TestClientIP/unspecified_peer_(in-memory_test_request) (0.00s)
+    --- PASS: TestClientIP/link-local_peer (0.00s)
+    --- PASS: TestClientIP/spoofed_header,_untrusted_peer (0.00s)
+    --- PASS: TestClientIP/spoofed_header,_untrusted_loopback_peer (0.00s)
+    --- PASS: TestClientIP/trusted_proxy (0.00s)
+    --- PASS: TestClientIP/client-prepended_entry_ignored (0.00s)
+    --- PASS: TestClientIP/chain_of_trusted_proxies (0.00s)
+    --- PASS: TestClientIP/trusted_proxy_without_header (0.00s)
+    --- PASS: TestClientIP/trusted_proxy,_malformed_entry (0.00s)
+    --- PASS: TestClientIP/trusted_proxy,_entry_with_port (0.00s)
+    --- PASS: TestClientIP/trusted_proxy,_private_client (0.00s)
+    --- PASS: TestClientIP/trusted_proxy,_only_trusted_entries (0.00s)
+=== RUN   TestHeaderValue
+--- PASS: TestHeaderValue (0.00s)
+=== RUN   TestAddSignals
+--- PASS: TestAddSignals (0.00s)
+=== RUN   TestAddSignalsInvalidFingerprint
+--- PASS: TestAddSignalsInvalidFingerprint (0.00s)
+=== RUN   TestParseFingerprintOversized
+--- PASS: TestParseFingerprintOversized (0.00s)
+=== RUN   TestParseFingerprintVisitorID
+--- PASS: TestParseFingerprintVisitorID (0.00s)
+=== RUN   TestParseComponents
+--- PASS: TestParseComponents (0.00s)
+=== RUN   TestDeviceHashRequirements
+--- PASS: TestDeviceHashRequirements (0.00s)
+=== RUN   TestDeviceHashDeterministic
+--- PASS: TestDeviceHashDeterministic (0.00s)
+=== RUN   TestParseFingerprintPartsAreIndependent
+--- PASS: TestParseFingerprintPartsAreIndependent (0.00s)
+PASS
+ok  	argus_be/src/server/handler/browser	1.553s
+?   	argus_be/src/server/handler/service	[no test files]
+=== RUN   TestBrowserIdentification
+=== RUN   TestBrowserIdentification/both_valid
+=== RUN   TestBrowserIdentification/only_cookie_valid
+=== RUN   TestBrowserIdentification/only_header_valid
+=== RUN   TestBrowserIdentification/malformed_header
+=== RUN   TestBrowserIdentification/malformed_cookie
+=== RUN   TestBrowserIdentification/both_missing
+=== RUN   TestBrowserIdentification/both_malformed
+--- PASS: TestBrowserIdentification (0.00s)
+    --- PASS: TestBrowserIdentification/both_valid (0.00s)
+    --- PASS: TestBrowserIdentification/only_cookie_valid (0.00s)
+    --- PASS: TestBrowserIdentification/only_header_valid (0.00s)
+    --- PASS: TestBrowserIdentification/malformed_header (0.00s)
+    --- PASS: TestBrowserIdentification/malformed_cookie (0.00s)
+    --- PASS: TestBrowserIdentification/both_missing (0.00s)
+    --- PASS: TestBrowserIdentification/both_malformed (0.00s)
+=== RUN   TestJWTValidationAndRenewal
+=== RUN   TestJWTValidationAndRenewal/valid
+=== RUN   TestJWTValidationAndRenewal/renew
+=== RUN   TestJWTValidationAndRenewal/missing_cookie
+=== RUN   TestJWTValidationAndRenewal/missing_expiry
+=== RUN   TestJWTValidationAndRenewal/expired
+=== RUN   TestJWTValidationAndRenewal/invalid_expiry
+=== RUN   TestJWTValidationAndRenewal/wrong_algorithm
+=== RUN   TestJWTValidationAndRenewal/wrong_secret
+=== RUN   TestJWTValidationAndRenewal/invalid_identity
+=== RUN   TestJWTValidationAndRenewal/wrong_identity_type
+--- PASS: TestJWTValidationAndRenewal (0.00s)
+    --- PASS: TestJWTValidationAndRenewal/valid (0.00s)
+    --- PASS: TestJWTValidationAndRenewal/renew (0.00s)
+    --- PASS: TestJWTValidationAndRenewal/missing_cookie (0.00s)
+    --- PASS: TestJWTValidationAndRenewal/missing_expiry (0.00s)
+    --- PASS: TestJWTValidationAndRenewal/expired (0.00s)
+    --- PASS: TestJWTValidationAndRenewal/invalid_expiry (0.00s)
+    --- PASS: TestJWTValidationAndRenewal/wrong_algorithm (0.00s)
+    --- PASS: TestJWTValidationAndRenewal/wrong_secret (0.00s)
+    --- PASS: TestJWTValidationAndRenewal/invalid_identity (0.00s)
+    --- PASS: TestJWTValidationAndRenewal/wrong_identity_type (0.00s)
+=== RUN   TestHealthCORSRecoveryAndRateLimiting
+2026/12/01 16:44:44 HTTP error: private internal error
+--- PASS: TestHealthCORSRecoveryAndRateLimiting (0.00s)
+PASS
+ok  	argus_be/src/server/middleware	1.638s
+=== RUN   TestBrowserIdentificationRoutes
+=== RUN   TestBrowserIdentificationRoutes/signup_requires_ids
+=== RUN   TestBrowserIdentificationRoutes/login_requires_ids
+=== RUN   TestBrowserIdentificationRoutes/logout_without_ids
+=== RUN   TestBrowserIdentificationRoutes/init_without_ids
+=== RUN   TestBrowserIdentificationRoutes/api_requires_session_first
+=== RUN   TestBrowserIdentificationRoutes/api_requires_ids
+=== RUN   TestBrowserIdentificationRoutes/api_with_session_and_ids
+--- PASS: TestBrowserIdentificationRoutes (0.00s)
+    --- PASS: TestBrowserIdentificationRoutes/signup_requires_ids (0.00s)
+    --- PASS: TestBrowserIdentificationRoutes/login_requires_ids (0.00s)
+    --- PASS: TestBrowserIdentificationRoutes/logout_without_ids (0.00s)
+    --- PASS: TestBrowserIdentificationRoutes/init_without_ids (0.00s)
+    --- PASS: TestBrowserIdentificationRoutes/api_requires_session_first (0.00s)
+    --- PASS: TestBrowserIdentificationRoutes/api_requires_ids (0.00s)
+    --- PASS: TestBrowserIdentificationRoutes/api_with_session_and_ids (0.00s)
+=== RUN   TestPromotionsRequiresSessionAndIdentifiers
+=== RUN   TestPromotionsRequiresSessionAndIdentifiers/no_session
+=== RUN   TestPromotionsRequiresSessionAndIdentifiers/no_session_nor_ids
+=== RUN   TestPromotionsRequiresSessionAndIdentifiers/no_ids
+--- PASS: TestPromotionsRequiresSessionAndIdentifiers (0.00s)
+    --- PASS: TestPromotionsRequiresSessionAndIdentifiers/no_session (0.00s)
+    --- PASS: TestPromotionsRequiresSessionAndIdentifiers/no_session_nor_ids (0.00s)
+    --- PASS: TestPromotionsRequiresSessionAndIdentifiers/no_ids (0.00s)
+=== RUN   TestPromotionsReturnsActivePromotions
+--- PASS: TestPromotionsReturnsActivePromotions (1.18s)
+=== RUN   TestPromotionsEmptyArray
+--- PASS: TestPromotionsEmptyArray (0.32s)
+=== RUN   TestRedeemEmailCorrelation
+=== RUN   TestRedeemEmailCorrelation/canonical_match,_prior_redemption
+
+2026/12/01 16:44:47 [32mbe/src/database/DAO/email/email.go:68 [33mSLOW SQL >= 200ms
+[0m[31;1m[202.811ms] [33m[rows:1][35m SELECT * FROM "account_email_features" WHERE account_id = '6d641aeb-8294-41e1-bba8-f812cc14c59e' ORDER BY "account_email_features"."account_id" LIMIT 1[0m
+2026/12/01 16:44:47 email candidate retrieval (account 6d641aeb-8294-41e1-bba8-f812cc14c59e): candidates=1 linked=1 elapsed=330.4ms
+2026/12/01 16:44:48 observation retrieval (account 6d641aeb-8294-41e1-bba8-f812cc14c59e): rows=0
+2026/12/01 16:44:48 graph exploration (account 6d641aeb-8294-41e1-bba8-f812cc14c59e): queries=2 identifiers=0 canonical_emails=0 elapsed=311.5ms
+
+2026/12/01 16:44:48 [32mbe/src/database/DAO/redemption/redemption.go:25 [33mSLOW SQL >= 200ms
+[0m[31;1m[207.702ms] [33m[rows:1][35m SELECT count(*) FROM "redemptions" WHERE account_id = '6d641aeb-8294-41e1-bba8-f812cc14c59e' AND promotion_id = 'ecddf466-4e7d-41cc-a471-20f998e68b58' AND status = 'approved'[0m
+
+2026/12/01 16:44:49 [32mbe/src/database/DAO/redemption/redemption.go:15 [33mSLOW SQL >= 200ms
+[0m[31;1m[213.086ms] [33m[rows:1][35m INSERT INTO "redemptions" ("account_id","promotion_id","observation_id","risk_score","status","reasons","potential_linked_accounts") VALUES ('6d641aeb-8294-41e1-bba8-f812cc14c59e','ecddf466-4e7d-41cc-a471-20f998e68b58','c57034ce-421a-4e1c-be95-9bb4023161c9',0,'approved','[]','[{"accountId":"851d48c8-acec-4b72-b210-25582726c88a","correlationType":"email","depth":1,"matchingSignals":["canonical_email_match","email_handle_match","email_stem_match"],"path":["6d641aeb-8294-41e1-bba8-f812cc14c59e","851d48c8-acec-4b72-b210-25582726c88a"],"emailEvidence":{"signals":["canonical_email_match","email_handle_match","email_stem_match"],"handleSimilarity":1,"stemSimilarity":1,"score":95,"explanation":"Same canonical email address once the provider''s aliases (Gmail dots, plus suffixes) are removed."},"correlationScore":95,"previousRedemptionStatus":"none","statusWeight":0,"riskContribution":0}]') RETURNING "id","reasons","potential_linked_accounts","created_at"[0m
+2026/12/01 16:44:49 email candidate retrieval (account 851d48c8-acec-4b72-b210-25582726c88a): candidates=1 linked=1 elapsed=185.3ms
+2026/12/01 16:44:49 observation retrieval (account 851d48c8-acec-4b72-b210-25582726c88a): rows=0
+
+2026/12/01 16:44:50 [32mbe/src/database/DAO/observation/observation.go:205 [33mSLOW SQL >= 200ms
+[0m[31;1m[206.072ms] [33m[rows:1][35m SELECT * FROM "observations" WHERE device_cookie_id IN ('1684ed11-4366-4750-9600-172e311a60aa') OR local_storage_id IN ('43d047f3-6fd4-4c00-aec6-7a754dd71554') ORDER BY created_at DESC, id LIMIT 1001[0m
+2026/12/01 16:44:50 graph exploration (account 851d48c8-acec-4b72-b210-25582726c88a): queries=3 identifiers=2 canonical_emails=0 elapsed=332.8ms
+
+2026/12/01 16:44:51 [32mbe/src/server/route/redeem_test.go:138 [33mSLOW SQL >= 200ms
+[0m[31;1m[315.055ms] [33m[rows:1][35m SELECT * FROM "redemptions" WHERE account_id = '851d48c8-acec-4b72-b210-25582726c88a'[0m
+=== RUN   TestRedeemEmailCorrelation/canonical_match,_no_prior_redemption
+2026/12/01 16:44:52 email candidate retrieval (account 82e6ecd8-4d85-4362-b571-c6b2f44293e1): candidates=1 linked=1 elapsed=128.6ms
+2026/12/01 16:44:52 observation retrieval (account 82e6ecd8-4d85-4362-b571-c6b2f44293e1): rows=0
+2026/12/01 16:44:52 graph exploration (account 82e6ecd8-4d85-4362-b571-c6b2f44293e1): queries=2 identifiers=0 canonical_emails=0 elapsed=189.6ms
+=== RUN   TestRedeemEmailCorrelation/cross-provider_handle,_prior_redemption
+2026/12/01 16:44:54 email candidate retrieval (account 3b168d41-c91c-43b4-9091-a1ff6bd7f76c): candidates=1 linked=1 elapsed=131.2ms
+2026/12/01 16:44:54 observation retrieval (account 3b168d41-c91c-43b4-9091-a1ff6bd7f76c): rows=0
+2026/12/01 16:44:54 graph exploration (account 3b168d41-c91c-43b4-9091-a1ff6bd7f76c): queries=0 identifiers=0 canonical_emails=0 elapsed=0.0ms
+2026/12/01 16:44:55 email candidate retrieval (account 7b9a6230-c08c-4f15-a87a-ef8d9fc173b0): candidates=1 linked=1 elapsed=203.0ms
+2026/12/01 16:44:55 observation retrieval (account 7b9a6230-c08c-4f15-a87a-ef8d9fc173b0): rows=0
+2026/12/01 16:44:55 graph exploration (account 7b9a6230-c08c-4f15-a87a-ef8d9fc173b0): queries=0 identifiers=0 canonical_emails=0 elapsed=0.0ms
+--- PASS: TestRedeemEmailCorrelation (9.57s)
+    --- PASS: TestRedeemEmailCorrelation/canonical_match,_prior_redemption (4.71s)
+    --- PASS: TestRedeemEmailCorrelation/canonical_match,_no_prior_redemption (2.05s)
+    --- PASS: TestRedeemEmailCorrelation/cross-provider_handle,_prior_redemption (2.81s)
+=== RUN   TestRedeemBrowserAndEmailSameAccount
+2026/12/01 16:44:57 email candidate retrieval (account ca78dde6-e19d-41e0-915c-7c5a226dcefb): candidates=1 linked=1 elapsed=185.5ms
+2026/12/01 16:44:57 observation retrieval (account ca78dde6-e19d-41e0-915c-7c5a226dcefb): rows=1
+2026/12/01 16:44:57 graph exploration (account ca78dde6-e19d-41e0-915c-7c5a226dcefb): queries=2 identifiers=0 canonical_emails=0 elapsed=135.7ms
+2026/12/01 16:44:58 email candidate retrieval (account 42562a54-7866-4927-a443-638b1f9ad615): candidates=1 linked=1 elapsed=222.0ms
+2026/12/01 16:44:58 observation retrieval (account 42562a54-7866-4927-a443-638b1f9ad615): rows=2
+2026/12/01 16:44:58 graph exploration (account 42562a54-7866-4927-a443-638b1f9ad615): queries=3 identifiers=1 canonical_emails=0 elapsed=298.2ms
+--- PASS: TestRedeemBrowserAndEmailSameAccount (3.40s)
+=== RUN   TestRedeemDisposableEmail
+2026/12/01 16:45:00 email candidate retrieval (account 6486c821-0ad1-48af-89bb-c2fc5dfd2836): candidates=0 linked=0 elapsed=192.5ms
+2026/12/01 16:45:00 observation retrieval (account 6486c821-0ad1-48af-89bb-c2fc5dfd2836): rows=0
+2026/12/01 16:45:00 graph exploration (account 6486c821-0ad1-48af-89bb-c2fc5dfd2836): queries=0 identifiers=0 canonical_emails=0 elapsed=0.0ms
+--- PASS: TestRedeemDisposableEmail (1.51s)
+=== RUN   TestRedeemWithoutEmailFeatures
+
+2026/12/01 16:45:01 [31;1mbe/src/database/DAO/email/email.go:68 [35;1mrecord not found
+[0m[33m[64.725ms] [34;1m[rows:0][0m SELECT * FROM "account_email_features" WHERE account_id = '5d3e4075-cf40-47c4-a393-2b98b29b222d' ORDER BY "account_email_features"."account_id" LIMIT 1
+2026/12/01 16:45:01 WARNING email correlation skipped (account 5d3e4075-cf40-47c4-a393-2b98b29b222d): no email features stored; run the backfill
+2026/12/01 16:45:01 observation retrieval (account 5d3e4075-cf40-47c4-a393-2b98b29b222d): rows=0
+2026/12/01 16:45:01 graph exploration (account 5d3e4075-cf40-47c4-a393-2b98b29b222d): queries=0 identifiers=0 canonical_emails=0 elapsed=0.0ms
+--- PASS: TestRedeemWithoutEmailFeatures (1.05s)
+=== RUN   TestRedeemMixedSignalScenario
+2026/12/01 16:45:03 email candidate retrieval (account d398220e-80fe-4283-9ff0-1b4a929af544): candidates=0 linked=0 elapsed=130.0ms
+2026/12/01 16:45:03 observation retrieval (account d398220e-80fe-4283-9ff0-1b4a929af544): rows=1
+2026/12/01 16:45:03 graph exploration (account d398220e-80fe-4283-9ff0-1b4a929af544): queries=0 identifiers=0 canonical_emails=0 elapsed=0.0ms
+2026/12/01 16:45:04 email candidate retrieval (account d63ad237-f5ee-46f5-b3a9-d58878fbaa24): candidates=1 linked=1 elapsed=193.2ms
+2026/12/01 16:45:04 observation retrieval (account d63ad237-f5ee-46f5-b3a9-d58878fbaa24): rows=3
+2026/12/01 16:45:04 graph exploration (account d63ad237-f5ee-46f5-b3a9-d58878fbaa24): queries=3 identifiers=1 canonical_emails=1 elapsed=517.4ms
+
+2026/12/01 16:45:04 [32mbe/src/database/DAO/redemption/redemption.go:51 [33mSLOW SQL >= 200ms
+[0m[31;1m[203.011ms] [33m[rows:1][35m SELECT DISTINCT "account_id","promotion_id","status" FROM "redemptions" WHERE account_id IN ('07a91269-0bb5-4e18-ba9e-8b246feb5701','d398220e-80fe-4283-9ff0-1b4a929af544') AND promotion_id = 'c4ca587b-e168-4309-ad0f-db6843cc41cb' ORDER BY account_id, status[0m
+2026/12/01 16:45:05 email candidate retrieval (account 07a91269-0bb5-4e18-ba9e-8b246feb5701): candidates=1 linked=1 elapsed=129.9ms
+2026/12/01 16:45:05 observation retrieval (account 07a91269-0bb5-4e18-ba9e-8b246feb5701): rows=1
+2026/12/01 16:45:06 graph exploration (account 07a91269-0bb5-4e18-ba9e-8b246feb5701): queries=3 identifiers=2 canonical_emails=0 elapsed=261.9ms
+--- PASS: TestRedeemMixedSignalScenario (4.94s)
+=== RUN   TestRedeemMixedSignalOppositeDirection
+2026/12/01 16:45:08 email candidate retrieval (account b3ec5aab-7702-47b7-aaa1-87fe8ef38886): candidates=1 linked=1 elapsed=191.3ms
+2026/12/01 16:45:08 observation retrieval (account b3ec5aab-7702-47b7-aaa1-87fe8ef38886): rows=1
+2026/12/01 16:45:08 graph exploration (account b3ec5aab-7702-47b7-aaa1-87fe8ef38886): queries=2 identifiers=0 canonical_emails=0 elapsed=132.9ms
+2026/12/01 16:45:09 email candidate retrieval (account f85a028d-388d-45ec-b737-c80df6c71cf7): candidates=0 linked=0 elapsed=128.1ms
+2026/12/01 16:45:09 observation retrieval (account f85a028d-388d-45ec-b737-c80df6c71cf7): rows=2
+2026/12/01 16:45:09 graph exploration (account f85a028d-388d-45ec-b737-c80df6c71cf7): queries=3 identifiers=1 canonical_emails=1 elapsed=259.0ms
+--- PASS: TestRedeemMixedSignalOppositeDirection (3.64s)
+=== RUN   TestRedeemRepeatedPendingAttempts
+2026/12/01 16:45:11 email candidate retrieval (account 72fad32b-dc55-42a4-90b0-98218123a5b5): candidates=0 linked=0 elapsed=189.8ms
+2026/12/01 16:45:11 observation retrieval (account 72fad32b-dc55-42a4-90b0-98218123a5b5): rows=1
+2026/12/01 16:45:11 graph exploration (account 72fad32b-dc55-42a4-90b0-98218123a5b5): queries=0 identifiers=0 canonical_emails=0 elapsed=0.0ms
+2026/12/01 16:45:12 email candidate retrieval (account 5859a31f-06b9-4bd6-b845-98d9c9494ec2): candidates=1 linked=1 elapsed=182.4ms
+2026/12/01 16:45:12 observation retrieval (account 5859a31f-06b9-4bd6-b845-98d9c9494ec2): rows=3
+2026/12/01 16:45:13 graph exploration (account 5859a31f-06b9-4bd6-b845-98d9c9494ec2): queries=3 identifiers=1 canonical_emails=1 elapsed=266.1ms
+2026/12/01 16:45:13 email candidate retrieval (account 5859a31f-06b9-4bd6-b845-98d9c9494ec2): candidates=1 linked=1 elapsed=189.3ms
+2026/12/01 16:45:14 observation retrieval (account 5859a31f-06b9-4bd6-b845-98d9c9494ec2): rows=4
+2026/12/01 16:45:14 graph exploration (account 5859a31f-06b9-4bd6-b845-98d9c9494ec2): queries=3 identifiers=1 canonical_emails=1 elapsed=262.0ms
+2026/12/01 16:45:15 email candidate retrieval (account 5859a31f-06b9-4bd6-b845-98d9c9494ec2): candidates=1 linked=1 elapsed=135.5ms
+2026/12/01 16:45:15 observation retrieval (account 5859a31f-06b9-4bd6-b845-98d9c9494ec2): rows=5
+2026/12/01 16:45:15 graph exploration (account 5859a31f-06b9-4bd6-b845-98d9c9494ec2): queries=3 identifiers=1 canonical_emails=1 elapsed=313.4ms
+2026/12/01 16:45:16 email candidate retrieval (account 9ffd44d0-3923-4392-8f31-846643b752dc): candidates=1 linked=1 elapsed=211.7ms
+2026/12/01 16:45:16 observation retrieval (account 9ffd44d0-3923-4392-8f31-846643b752dc): rows=1
+2026/12/01 16:45:16 graph exploration (account 9ffd44d0-3923-4392-8f31-846643b752dc): queries=3 identifiers=2 canonical_emails=0 elapsed=194.8ms
+
+2026/12/01 16:45:17 [32mbe/src/server/route/redeem_test.go:138 [33mSLOW SQL >= 200ms
+[0m[31;1m[205.358ms] [33m[rows:1][35m SELECT * FROM "redemptions" WHERE account_id = '9ffd44d0-3923-4392-8f31-846643b752dc'[0m
+--- PASS: TestRedeemRepeatedPendingAttempts (7.02s)
+=== RUN   TestRedeemFuzzyEmailIsNotAGraphEdge
+2026/12/01 16:45:18 email candidate retrieval (account 063cc94a-3a9a-47ca-b32e-2bc834abee5e): candidates=0 linked=0 elapsed=132.3ms
+2026/12/01 16:45:18 observation retrieval (account 063cc94a-3a9a-47ca-b32e-2bc834abee5e): rows=1
+2026/12/01 16:45:18 graph exploration (account 063cc94a-3a9a-47ca-b32e-2bc834abee5e): queries=0 identifiers=0 canonical_emails=0 elapsed=0.0ms
+2026/12/01 16:45:19 email candidate retrieval (account fff81361-6e49-44f2-9171-873179757e61): candidates=1 linked=1 elapsed=189.6ms
+2026/12/01 16:45:19 observation retrieval (account fff81361-6e49-44f2-9171-873179757e61): rows=3
+2026/12/01 16:45:20 graph exploration (account fff81361-6e49-44f2-9171-873179757e61): queries=3 identifiers=1 canonical_emails=1 elapsed=271.8ms
+2026/12/01 16:45:20 email candidate retrieval (account 7f88491d-791f-4b72-b5e1-d873c8a05cbe): candidates=1 linked=1 elapsed=130.6ms
+2026/12/01 16:45:21 observation retrieval (account 7f88491d-791f-4b72-b5e1-d873c8a05cbe): rows=1
+2026/12/01 16:45:21 graph exploration (account 7f88491d-791f-4b72-b5e1-d873c8a05cbe): queries=0 identifiers=0 canonical_emails=0 elapsed=0.0ms
+--- PASS: TestRedeemFuzzyEmailIsNotAGraphEdge (4.32s)
+=== RUN   TestRedeemCanonicalMatchPendingOnly
+2026/12/01 16:45:23 email candidate retrieval (account 76ff42fc-0394-4bb7-af83-18a0c6e4e541): candidates=1 linked=1 elapsed=129.0ms
+2026/12/01 16:45:23 observation retrieval (account 76ff42fc-0394-4bb7-af83-18a0c6e4e541): rows=1
+2026/12/01 16:45:23 graph exploration (account 76ff42fc-0394-4bb7-af83-18a0c6e4e541): queries=2 identifiers=0 canonical_emails=0 elapsed=130.1ms
+2026/12/01 16:45:24 email candidate retrieval (account d3e010e3-723d-461c-b901-d32fcfaef5ba): candidates=1 linked=1 elapsed=208.8ms
+2026/12/01 16:45:24 observation retrieval (account d3e010e3-723d-461c-b901-d32fcfaef5ba): rows=2
+2026/12/01 16:45:24 graph exploration (account d3e010e3-723d-461c-b901-d32fcfaef5ba): queries=3 identifiers=1 canonical_emails=1 elapsed=192.6ms
+2026/12/01 16:45:25 email candidate retrieval (account b0a88b85-fd84-478f-ae64-4cdf60114610): candidates=1 linked=1 elapsed=134.3ms
+2026/12/01 16:45:25 observation retrieval (account b0a88b85-fd84-478f-ae64-4cdf60114610): rows=1
+2026/12/01 16:45:25 graph exploration (account b0a88b85-fd84-478f-ae64-4cdf60114610): queries=3 identifiers=2 canonical_emails=0 elapsed=257.2ms
+
+2026/12/01 16:45:26 [32mbe/src/server/route/redeem_test.go:138 [33mSLOW SQL >= 200ms
+[0m[31;1m[208.118ms] [33m[rows:1][35m SELECT * FROM "redemptions" WHERE account_id = 'b0a88b85-fd84-478f-ae64-4cdf60114610'[0m
+2026/12/01 16:45:27 email candidate retrieval (account 00eb15dc-942e-497e-b094-e2a76f35ed61): candidates=1 linked=1 elapsed=137.6ms
+2026/12/01 16:45:27 observation retrieval (account 00eb15dc-942e-497e-b094-e2a76f35ed61): rows=1
+2026/12/01 16:45:27 graph exploration (account 00eb15dc-942e-497e-b094-e2a76f35ed61): queries=3 identifiers=2 canonical_emails=0 elapsed=261.1ms
+--- PASS: TestRedeemCanonicalMatchPendingOnly (6.10s)
+=== RUN   TestRedeemUnrelatedAccounts
+2026/12/01 16:45:28 email candidate retrieval (account 6bc895e6-1adc-4446-aae4-db98c2d243ad): candidates=0 linked=0 elapsed=131.2ms
+2026/12/01 16:45:28 observation retrieval (account 6bc895e6-1adc-4446-aae4-db98c2d243ad): rows=1
+2026/12/01 16:45:28 graph exploration (account 6bc895e6-1adc-4446-aae4-db98c2d243ad): queries=0 identifiers=0 canonical_emails=0 elapsed=0.0ms
+2026/12/01 16:45:29 email candidate retrieval (account 348c684a-55a4-4ffb-bb55-8bf22ab08262): candidates=0 linked=0 elapsed=141.7ms
+2026/12/01 16:45:29 observation retrieval (account 348c684a-55a4-4ffb-bb55-8bf22ab08262): rows=1
+2026/12/01 16:45:29 graph exploration (account 348c684a-55a4-4ffb-bb55-8bf22ab08262): queries=0 identifiers=0 canonical_emails=0 elapsed=0.0ms
+--- PASS: TestRedeemUnrelatedAccounts (2.10s)
+=== RUN   TestRedeemPersistsSignals
+
+2026/12/01 16:45:30 [31;1mbe/src/database/DAO/email/email.go:68 [35;1mrecord not found
+[0m[33m[141.436ms] [34;1m[rows:0][0m SELECT * FROM "account_email_features" WHERE account_id = 'eea01efd-b5ce-4ae5-9297-afa757714bb3' ORDER BY "account_email_features"."account_id" LIMIT 1
+2026/12/01 16:45:30 WARNING email correlation skipped (account eea01efd-b5ce-4ae5-9297-afa757714bb3): no email features stored; run the backfill
+2026/12/01 16:45:30 observation retrieval (account eea01efd-b5ce-4ae5-9297-afa757714bb3): rows=2
+2026/12/01 16:45:30 graph exploration (account eea01efd-b5ce-4ae5-9297-afa757714bb3): queries=0 identifiers=0 canonical_emails=0 elapsed=0.0ms
+
+2026/12/01 16:45:31 [31;1mbe/src/database/DAO/email/email.go:68 [35;1mrecord not found
+[0m[33m[62.841ms] [34;1m[rows:0][0m SELECT * FROM "account_email_features" WHERE account_id = 'a9c1d0ca-c9a8-4588-8f4f-703a7c2f816f' ORDER BY "account_email_features"."account_id" LIMIT 1
+2026/12/01 16:45:31 WARNING email correlation skipped (account a9c1d0ca-c9a8-4588-8f4f-703a7c2f816f): no email features stored; run the backfill
+2026/12/01 16:45:31 observation retrieval (account a9c1d0ca-c9a8-4588-8f4f-703a7c2f816f): rows=0
+2026/12/01 16:45:31 graph exploration (account a9c1d0ca-c9a8-4588-8f4f-703a7c2f816f): queries=0 identifiers=0 canonical_emails=0 elapsed=0.0ms
+--- PASS: TestRedeemPersistsSignals (1.90s)
+=== RUN   TestSignupAndLoginPersistSignals
+--- PASS: TestSignupAndLoginPersistSignals (1.07s)
+=== RUN   TestRedeemFingerprintCorrelation
+=== RUN   TestRedeemFingerprintCorrelation/same_visitor_ID_and_device
+
+2026/12/01 16:45:33 [31;1mbe/src/database/DAO/email/email.go:68 [35;1mrecord not found
+[0m[33m[65.308ms] [34;1m[rows:0][0m SELECT * FROM "account_email_features" WHERE account_id = 'a14df0cd-afbe-45dd-b3d0-749328afd849' ORDER BY "account_email_features"."account_id" LIMIT 1
+2026/12/01 16:45:33 WARNING email correlation skipped (account a14df0cd-afbe-45dd-b3d0-749328afd849): no email features stored; run the backfill
+2026/12/01 16:45:33 observation retrieval (account a14df0cd-afbe-45dd-b3d0-749328afd849): rows=0
+2026/12/01 16:45:33 graph exploration (account a14df0cd-afbe-45dd-b3d0-749328afd849): queries=0 identifiers=0 canonical_emails=0 elapsed=0.0ms
+
+2026/12/01 16:45:34 [31;1mbe/src/database/DAO/email/email.go:68 [35;1mrecord not found
+[0m[33m[65.458ms] [34;1m[rows:0][0m SELECT * FROM "account_email_features" WHERE account_id = '1699869a-558a-47c5-a3f6-7399e0112ad8' ORDER BY "account_email_features"."account_id" LIMIT 1
+2026/12/01 16:45:34 WARNING email correlation skipped (account 1699869a-558a-47c5-a3f6-7399e0112ad8): no email features stored; run the backfill
+2026/12/01 16:45:34 observation retrieval (account 1699869a-558a-47c5-a3f6-7399e0112ad8): rows=1
+2026/12/01 16:45:34 graph exploration (account 1699869a-558a-47c5-a3f6-7399e0112ad8): queries=0 identifiers=0 canonical_emails=0 elapsed=0.0ms
+=== RUN   TestRedeemFingerprintCorrelation/same_visitor_ID,_other_library_version
+
+2026/12/01 16:45:35 [31;1mbe/src/database/DAO/email/email.go:68 [35;1mrecord not found
+[0m[33m[62.148ms] [34;1m[rows:0][0m SELECT * FROM "account_email_features" WHERE account_id = '149cd958-321f-42a8-8692-bb871842daa6' ORDER BY "account_email_features"."account_id" LIMIT 1
+2026/12/01 16:45:35 WARNING email correlation skipped (account 149cd958-321f-42a8-8692-bb871842daa6): no email features stored; run the backfill
+2026/12/01 16:45:35 observation retrieval (account 149cd958-321f-42a8-8692-bb871842daa6): rows=0
+2026/12/01 16:45:35 graph exploration (account 149cd958-321f-42a8-8692-bb871842daa6): queries=0 identifiers=0 canonical_emails=0 elapsed=0.0ms
+
+2026/12/01 16:45:36 [31;1mbe/src/database/DAO/email/email.go:68 [35;1mrecord not found
+[0m[33m[66.315ms] [34;1m[rows:0][0m SELECT * FROM "account_email_features" WHERE account_id = '6893b6f5-1847-4d67-9a0a-3a8a4646e695' ORDER BY "account_email_features"."account_id" LIMIT 1
+2026/12/01 16:45:36 WARNING email correlation skipped (account 6893b6f5-1847-4d67-9a0a-3a8a4646e695): no email features stored; run the backfill
+2026/12/01 16:45:36 observation retrieval (account 6893b6f5-1847-4d67-9a0a-3a8a4646e695): rows=1
+2026/12/01 16:45:36 graph exploration (account 6893b6f5-1847-4d67-9a0a-3a8a4646e695): queries=0 identifiers=0 canonical_emails=0 elapsed=0.0ms
+
+2026/12/01 16:45:36 [32mbe/src/server/route/redeem_test.go:138 [33mSLOW SQL >= 200ms
+[0m[31;1m[212.046ms] [33m[rows:1][35m SELECT * FROM "redemptions" WHERE account_id = '6893b6f5-1847-4d67-9a0a-3a8a4646e695'[0m
+=== RUN   TestRedeemFingerprintCorrelation/same_visitor_ID,_unknown_version
+
+2026/12/01 16:45:37 [31;1mbe/src/database/DAO/email/email.go:68 [35;1mrecord not found
+[0m[33m[68.703ms] [34;1m[rows:0][0m SELECT * FROM "account_email_features" WHERE account_id = 'fc680551-fab4-455d-ba0a-5bd7225d6c63' ORDER BY "account_email_features"."account_id" LIMIT 1
+2026/12/01 16:45:37 WARNING email correlation skipped (account fc680551-fab4-455d-ba0a-5bd7225d6c63): no email features stored; run the backfill
+2026/12/01 16:45:37 observation retrieval (account fc680551-fab4-455d-ba0a-5bd7225d6c63): rows=0
+2026/12/01 16:45:37 graph exploration (account fc680551-fab4-455d-ba0a-5bd7225d6c63): queries=0 identifiers=0 canonical_emails=0 elapsed=0.0ms
+
+2026/12/01 16:45:38 [31;1mbe/src/database/DAO/email/email.go:68 [35;1mrecord not found
+[0m[33m[63.532ms] [34;1m[rows:0][0m SELECT * FROM "account_email_features" WHERE account_id = '20128173-9492-4a69-9e51-2cf342ec99af' ORDER BY "account_email_features"."account_id" LIMIT 1
+2026/12/01 16:45:38 WARNING email correlation skipped (account 20128173-9492-4a69-9e51-2cf342ec99af): no email features stored; run the backfill
+2026/12/01 16:45:38 observation retrieval (account 20128173-9492-4a69-9e51-2cf342ec99af): rows=1
+2026/12/01 16:45:38 graph exploration (account 20128173-9492-4a69-9e51-2cf342ec99af): queries=0 identifiers=0 canonical_emails=0 elapsed=0.0ms
+=== RUN   TestRedeemFingerprintCorrelation/same_visitor_ID,_insufficient_components
+
+2026/12/01 16:45:39 [31;1mbe/src/database/DAO/email/email.go:68 [35;1mrecord not found
+[0m[33m[130.325ms] [34;1m[rows:0][0m SELECT * FROM "account_email_features" WHERE account_id = '4ee161d4-1cd7-4ba6-b359-891b4e68d6e0' ORDER BY "account_email_features"."account_id" LIMIT 1
+2026/12/01 16:45:39 WARNING email correlation skipped (account 4ee161d4-1cd7-4ba6-b359-891b4e68d6e0): no email features stored; run the backfill
+2026/12/01 16:45:39 observation retrieval (account 4ee161d4-1cd7-4ba6-b359-891b4e68d6e0): rows=0
+2026/12/01 16:45:39 graph exploration (account 4ee161d4-1cd7-4ba6-b359-891b4e68d6e0): queries=0 identifiers=0 canonical_emails=0 elapsed=0.0ms
+
+2026/12/01 16:45:40 [31;1mbe/src/database/DAO/email/email.go:68 [35;1mrecord not found
+[0m[33m[65.125ms] [34;1m[rows:0][0m SELECT * FROM "account_email_features" WHERE account_id = '5c64f2e7-e5fe-4c0e-900d-d047ffdff3a6' ORDER BY "account_email_features"."account_id" LIMIT 1
+2026/12/01 16:45:40 WARNING email correlation skipped (account 5c64f2e7-e5fe-4c0e-900d-d047ffdff3a6): no email features stored; run the backfill
+2026/12/01 16:45:40 observation retrieval (account 5c64f2e7-e5fe-4c0e-900d-d047ffdff3a6): rows=1
+2026/12/01 16:45:40 graph exploration (account 5c64f2e7-e5fe-4c0e-900d-d047ffdff3a6): queries=0 identifiers=0 canonical_emails=0 elapsed=0.0ms
+=== RUN   TestRedeemFingerprintCorrelation/other_device
+
+2026/12/01 16:45:41 [31;1mbe/src/database/DAO/email/email.go:68 [35;1mrecord not found
+[0m[33m[62.203ms] [34;1m[rows:0][0m SELECT * FROM "account_email_features" WHERE account_id = '90908bc3-b20f-4603-b3a7-2f440bc5e241' ORDER BY "account_email_features"."account_id" LIMIT 1
+2026/12/01 16:45:41 WARNING email correlation skipped (account 90908bc3-b20f-4603-b3a7-2f440bc5e241): no email features stored; run the backfill
+2026/12/01 16:45:41 observation retrieval (account 90908bc3-b20f-4603-b3a7-2f440bc5e241): rows=0
+2026/12/01 16:45:41 graph exploration (account 90908bc3-b20f-4603-b3a7-2f440bc5e241): queries=0 identifiers=0 canonical_emails=0 elapsed=0.0ms
+
+2026/12/01 16:45:42 [31;1mbe/src/database/DAO/email/email.go:68 [35;1mrecord not found
+[0m[33m[65.656ms] [34;1m[rows:0][0m SELECT * FROM "account_email_features" WHERE account_id = '5f3fc87a-39ef-4dcf-8fb9-697a56b142b1' ORDER BY "account_email_features"."account_id" LIMIT 1
+2026/12/01 16:45:42 WARNING email correlation skipped (account 5f3fc87a-39ef-4dcf-8fb9-697a56b142b1): no email features stored; run the backfill
+2026/12/01 16:45:42 observation retrieval (account 5f3fc87a-39ef-4dcf-8fb9-697a56b142b1): rows=0
+2026/12/01 16:45:42 graph exploration (account 5f3fc87a-39ef-4dcf-8fb9-697a56b142b1): queries=0 identifiers=0 canonical_emails=0 elapsed=0.0ms
+=== RUN   TestRedeemFingerprintCorrelation/malformed_fingerprint
+
+2026/12/01 16:45:43 [31;1mbe/src/database/DAO/email/email.go:68 [35;1mrecord not found
+[0m[33m[62.450ms] [34;1m[rows:0][0m SELECT * FROM "account_email_features" WHERE account_id = '31433032-69ea-4f82-9858-b77bf90150b1' ORDER BY "account_email_features"."account_id" LIMIT 1
+2026/12/01 16:45:43 WARNING email correlation skipped (account 31433032-69ea-4f82-9858-b77bf90150b1): no email features stored; run the backfill
+2026/12/01 16:45:43 observation retrieval (account 31433032-69ea-4f82-9858-b77bf90150b1): rows=0
+2026/12/01 16:45:43 graph exploration (account 31433032-69ea-4f82-9858-b77bf90150b1): queries=0 identifiers=0 canonical_emails=0 elapsed=0.0ms
+
+2026/12/01 16:45:43 [32mbe/src/server/route/redeem_test.go:138 [33mSLOW SQL >= 200ms
+[0m[31;1m[211.276ms] [33m[rows:1][35m SELECT * FROM "redemptions" WHERE account_id = '31433032-69ea-4f82-9858-b77bf90150b1'[0m
+
+2026/12/01 16:45:43 [31;1mbe/src/database/DAO/email/email.go:68 [35;1mrecord not found
+[0m[33m[63.566ms] [34;1m[rows:0][0m SELECT * FROM "account_email_features" WHERE account_id = '36d927b0-525d-4f7c-a4ef-b7f54fe81852' ORDER BY "account_email_features"."account_id" LIMIT 1
+2026/12/01 16:45:43 WARNING email correlation skipped (account 36d927b0-525d-4f7c-a4ef-b7f54fe81852): no email features stored; run the backfill
+2026/12/01 16:45:44 observation retrieval (account 36d927b0-525d-4f7c-a4ef-b7f54fe81852): rows=0
+2026/12/01 16:45:44 graph exploration (account 36d927b0-525d-4f7c-a4ef-b7f54fe81852): queries=0 identifiers=0 canonical_emails=0 elapsed=0.0ms
+=== RUN   TestRedeemFingerprintCorrelation/no_fingerprint
+
+2026/12/01 16:45:45 [31;1mbe/src/database/DAO/email/email.go:68 [35;1mrecord not found
+[0m[33m[63.332ms] [34;1m[rows:0][0m SELECT * FROM "account_email_features" WHERE account_id = '675844f7-afdc-49d2-b6ba-c1507031e95d' ORDER BY "account_email_features"."account_id" LIMIT 1
+2026/12/01 16:45:45 WARNING email correlation skipped (account 675844f7-afdc-49d2-b6ba-c1507031e95d): no email features stored; run the backfill
+2026/12/01 16:45:45 observation retrieval (account 675844f7-afdc-49d2-b6ba-c1507031e95d): rows=0
+2026/12/01 16:45:45 graph exploration (account 675844f7-afdc-49d2-b6ba-c1507031e95d): queries=0 identifiers=0 canonical_emails=0 elapsed=0.0ms
+
+2026/12/01 16:45:45 [31;1mbe/src/database/DAO/email/email.go:68 [35;1mrecord not found
+[0m[33m[63.795ms] [34;1m[rows:0][0m SELECT * FROM "account_email_features" WHERE account_id = 'a95b2936-719a-46ce-abb3-e5987f9285e6' ORDER BY "account_email_features"."account_id" LIMIT 1
+2026/12/01 16:45:45 WARNING email correlation skipped (account a95b2936-719a-46ce-abb3-e5987f9285e6): no email features stored; run the backfill
+2026/12/01 16:45:45 observation retrieval (account a95b2936-719a-46ce-abb3-e5987f9285e6): rows=0
+2026/12/01 16:45:45 graph exploration (account a95b2936-719a-46ce-abb3-e5987f9285e6): queries=0 identifiers=0 canonical_emails=0 elapsed=0.0ms
+--- PASS: TestRedeemFingerprintCorrelation (13.35s)
+    --- PASS: TestRedeemFingerprintCorrelation/same_visitor_ID_and_device (1.95s)
+    --- PASS: TestRedeemFingerprintCorrelation/same_visitor_ID,_other_library_version (1.97s)
+    --- PASS: TestRedeemFingerprintCorrelation/same_visitor_ID,_unknown_version (2.04s)
+    --- PASS: TestRedeemFingerprintCorrelation/same_visitor_ID,_insufficient_components (1.95s)
+    --- PASS: TestRedeemFingerprintCorrelation/other_device (1.84s)
+    --- PASS: TestRedeemFingerprintCorrelation/malformed_fingerprint (1.76s)
+    --- PASS: TestRedeemFingerprintCorrelation/no_fingerprint (1.84s)
+=== RUN   TestRedeemInvalidFingerprintKeepsIdentifiers
+
+2026/12/01 16:45:46 [31;1mbe/src/database/DAO/email/email.go:68 [35;1mrecord not found
+[0m[33m[64.063ms] [34;1m[rows:0][0m SELECT * FROM "account_email_features" WHERE account_id = 'd7cdd7e1-f486-492b-8f80-1adbc8494441' ORDER BY "account_email_features"."account_id" LIMIT 1
+2026/12/01 16:45:46 WARNING email correlation skipped (account d7cdd7e1-f486-492b-8f80-1adbc8494441): no email features stored; run the backfill
+2026/12/01 16:45:46 observation retrieval (account d7cdd7e1-f486-492b-8f80-1adbc8494441): rows=0
+2026/12/01 16:45:46 graph exploration (account d7cdd7e1-f486-492b-8f80-1adbc8494441): queries=0 identifiers=0 canonical_emails=0 elapsed=0.0ms
+
+2026/12/01 16:45:47 [31;1mbe/src/database/DAO/email/email.go:68 [35;1mrecord not found
+[0m[33m[64.185ms] [34;1m[rows:0][0m SELECT * FROM "account_email_features" WHERE account_id = '167ae458-8096-4d0d-8010-d011ede63506' ORDER BY "account_email_features"."account_id" LIMIT 1
+2026/12/01 16:45:47 WARNING email correlation skipped (account 167ae458-8096-4d0d-8010-d011ede63506): no email features stored; run the backfill
+2026/12/01 16:45:47 observation retrieval (account 167ae458-8096-4d0d-8010-d011ede63506): rows=1
+2026/12/01 16:45:47 graph exploration (account 167ae458-8096-4d0d-8010-d011ede63506): queries=3 identifiers=1 canonical_emails=0 elapsed=200.4ms
+--- PASS: TestRedeemInvalidFingerprintKeepsIdentifiers (2.03s)
+=== RUN   TestRedeemSharedNetwork
+
+2026/12/01 16:45:48 [31;1mbe/src/database/DAO/email/email.go:68 [35;1mrecord not found
+[0m[33m[117.999ms] [34;1m[rows:0][0m SELECT * FROM "account_email_features" WHERE account_id = '69952556-beae-4d48-9cfa-616a10cdcbc4' ORDER BY "account_email_features"."account_id" LIMIT 1
+2026/12/01 16:45:48 WARNING email correlation skipped (account 69952556-beae-4d48-9cfa-616a10cdcbc4): no email features stored; run the backfill
+2026/12/01 16:45:48 observation retrieval (account 69952556-beae-4d48-9cfa-616a10cdcbc4): rows=0
+2026/12/01 16:45:48 graph exploration (account 69952556-beae-4d48-9cfa-616a10cdcbc4): queries=0 identifiers=0 canonical_emails=0 elapsed=0.0ms
+
+2026/12/01 16:45:49 [31;1mbe/src/database/DAO/email/email.go:68 [35;1mrecord not found
+[0m[33m[71.062ms] [34;1m[rows:0][0m SELECT * FROM "account_email_features" WHERE account_id = 'dcd96f8b-ff80-41c8-9316-a4fcf92ffddf' ORDER BY "account_email_features"."account_id" LIMIT 1
+2026/12/01 16:45:49 WARNING email correlation skipped (account dcd96f8b-ff80-41c8-9316-a4fcf92ffddf): no email features stored; run the backfill
+2026/12/01 16:45:49 observation retrieval (account dcd96f8b-ff80-41c8-9316-a4fcf92ffddf): rows=0
+2026/12/01 16:45:49 graph exploration (account dcd96f8b-ff80-41c8-9316-a4fcf92ffddf): queries=0 identifiers=0 canonical_emails=0 elapsed=0.0ms
+
+2026/12/01 16:45:50 [31;1mbe/src/database/DAO/email/email.go:68 [35;1mrecord not found
+[0m[33m[74.397ms] [34;1m[rows:0][0m SELECT * FROM "account_email_features" WHERE account_id = '08870f49-f24b-4973-977e-045f2b1a36f5' ORDER BY "account_email_features"."account_id" LIMIT 1
+2026/12/01 16:45:50 WARNING email correlation skipped (account 08870f49-f24b-4973-977e-045f2b1a36f5): no email features stored; run the backfill
+2026/12/01 16:45:50 observation retrieval (account 08870f49-f24b-4973-977e-045f2b1a36f5): rows=1
+2026/12/01 16:45:50 graph exploration (account 08870f49-f24b-4973-977e-045f2b1a36f5): queries=3 identifiers=1 canonical_emails=0 elapsed=187.8ms
+
+2026/12/01 16:45:51 [31;1mbe/src/database/DAO/email/email.go:68 [35;1mrecord not found
+[0m[33m[144.632ms] [34;1m[rows:0][0m SELECT * FROM "account_email_features" WHERE account_id = '1a96cef1-a7af-42c4-912a-15c55231bf3d' ORDER BY "account_email_features"."account_id" LIMIT 1
+2026/12/01 16:45:51 WARNING email correlation skipped (account 1a96cef1-a7af-42c4-912a-15c55231bf3d): no email features stored; run the backfill
+2026/12/01 16:45:51 observation retrieval (account 1a96cef1-a7af-42c4-912a-15c55231bf3d): rows=0
+2026/12/01 16:45:51 graph exploration (account 1a96cef1-a7af-42c4-912a-15c55231bf3d): queries=0 identifiers=0 canonical_emails=0 elapsed=0.0ms
+--- PASS: TestRedeemSharedNetwork (3.67s)
+=== RUN   TestRedeemAddressCorrelation
+=== RUN   TestRedeemAddressCorrelation/same_address,_other_spelling
+
+2026/12/01 16:45:52 [31;1mbe/src/database/DAO/email/email.go:68 [35;1mrecord not found
+[0m[33m[63.300ms] [34;1m[rows:0][0m SELECT * FROM "account_email_features" WHERE account_id = 'f4868b3a-063a-43bc-8391-3256ea96b332' ORDER BY "account_email_features"."account_id" LIMIT 1
+2026/12/01 16:45:52 WARNING email correlation skipped (account f4868b3a-063a-43bc-8391-3256ea96b332): no email features stored; run the backfill
+2026/12/01 16:45:52 observation retrieval (account f4868b3a-063a-43bc-8391-3256ea96b332): rows=0
+2026/12/01 16:45:52 graph exploration (account f4868b3a-063a-43bc-8391-3256ea96b332): queries=0 identifiers=0 canonical_emails=0 elapsed=0.0ms
+
+2026/12/01 16:45:53 [32mbe/src/server/route/redeem_test.go:138 [33mSLOW SQL >= 200ms
+[0m[31;1m[213.970ms] [33m[rows:1][35m SELECT * FROM "redemptions" WHERE account_id = 'f4868b3a-063a-43bc-8391-3256ea96b332'[0m
+
+2026/12/01 16:45:53 [31;1mbe/src/database/DAO/email/email.go:68 [35;1mrecord not found
+[0m[33m[63.524ms] [34;1m[rows:0][0m SELECT * FROM "account_email_features" WHERE account_id = 'aa0d371f-d5ad-485c-aa0e-8f3d39845660' ORDER BY "account_email_features"."account_id" LIMIT 1
+2026/12/01 16:45:53 WARNING email correlation skipped (account aa0d371f-d5ad-485c-aa0e-8f3d39845660): no email features stored; run the backfill
+2026/12/01 16:45:53 observation retrieval (account aa0d371f-d5ad-485c-aa0e-8f3d39845660): rows=1
+2026/12/01 16:45:53 graph exploration (account aa0d371f-d5ad-485c-aa0e-8f3d39845660): queries=0 identifiers=0 canonical_emails=0 elapsed=0.0ms
+=== RUN   TestRedeemAddressCorrelation/same_postal_code,_other_street
+
+2026/12/01 16:45:54 [31;1mbe/src/database/DAO/email/email.go:68 [35;1mrecord not found
+[0m[33m[114.712ms] [34;1m[rows:0][0m SELECT * FROM "account_email_features" WHERE account_id = 'd9ec9003-e3a6-4f79-a09b-7eee6c0347fb' ORDER BY "account_email_features"."account_id" LIMIT 1
+2026/12/01 16:45:54 WARNING email correlation skipped (account d9ec9003-e3a6-4f79-a09b-7eee6c0347fb): no email features stored; run the backfill
+2026/12/01 16:45:54 observation retrieval (account d9ec9003-e3a6-4f79-a09b-7eee6c0347fb): rows=0
+2026/12/01 16:45:54 graph exploration (account d9ec9003-e3a6-4f79-a09b-7eee6c0347fb): queries=0 identifiers=0 canonical_emails=0 elapsed=0.0ms
+
+2026/12/01 16:45:55 [31;1mbe/src/database/DAO/email/email.go:68 [35;1mrecord not found
+[0m[33m[62.965ms] [34;1m[rows:0][0m SELECT * FROM "account_email_features" WHERE account_id = '299ac7d5-91a1-4598-a34f-c0c233a509a8' ORDER BY "account_email_features"."account_id" LIMIT 1
+2026/12/01 16:45:55 WARNING email correlation skipped (account 299ac7d5-91a1-4598-a34f-c0c233a509a8): no email features stored; run the backfill
+2026/12/01 16:45:55 observation retrieval (account 299ac7d5-91a1-4598-a34f-c0c233a509a8): rows=1
+2026/12/01 16:45:55 graph exploration (account 299ac7d5-91a1-4598-a34f-c0c233a509a8): queries=0 identifiers=0 canonical_emails=0 elapsed=0.0ms
+
+2026/12/01 16:45:55 [32mbe/src/server/route/redeem_test.go:138 [33mSLOW SQL >= 200ms
+[0m[31;1m[205.442ms] [33m[rows:1][35m SELECT * FROM "redemptions" WHERE account_id = '299ac7d5-91a1-4598-a34f-c0c233a509a8'[0m
+=== RUN   TestRedeemAddressCorrelation/unrelated_address
+
+2026/12/01 16:45:56 [31;1mbe/src/database/DAO/email/email.go:68 [35;1mrecord not found
+[0m[33m[63.167ms] [34;1m[rows:0][0m SELECT * FROM "account_email_features" WHERE account_id = 'e549cc99-a477-415a-9e6a-5a688bce2b0c' ORDER BY "account_email_features"."account_id" LIMIT 1
+2026/12/01 16:45:56 WARNING email correlation skipped (account e549cc99-a477-415a-9e6a-5a688bce2b0c): no email features stored; run the backfill
+2026/12/01 16:45:56 observation retrieval (account e549cc99-a477-415a-9e6a-5a688bce2b0c): rows=0
+2026/12/01 16:45:56 graph exploration (account e549cc99-a477-415a-9e6a-5a688bce2b0c): queries=0 identifiers=0 canonical_emails=0 elapsed=0.0ms
+
+2026/12/01 16:45:57 [31;1mbe/src/database/DAO/email/email.go:68 [35;1mrecord not found
+[0m[33m[62.934ms] [34;1m[rows:0][0m SELECT * FROM "account_email_features" WHERE account_id = '354d807e-2a2b-4fa2-8152-dd68c178627f' ORDER BY "account_email_features"."account_id" LIMIT 1
+2026/12/01 16:45:57 WARNING email correlation skipped (account 354d807e-2a2b-4fa2-8152-dd68c178627f): no email features stored; run the backfill
+2026/12/01 16:45:57 observation retrieval (account 354d807e-2a2b-4fa2-8152-dd68c178627f): rows=0
+2026/12/01 16:45:57 graph exploration (account 354d807e-2a2b-4fa2-8152-dd68c178627f): queries=0 identifiers=0 canonical_emails=0 elapsed=0.0ms
+--- PASS: TestRedeemAddressCorrelation (5.58s)
+    --- PASS: TestRedeemAddressCorrelation/same_address,_other_spelling (1.96s)
+    --- PASS: TestRedeemAddressCorrelation/same_postal_code,_other_street (1.84s)
+    --- PASS: TestRedeemAddressCorrelation/unrelated_address (1.78s)
+=== RUN   TestRedeemRejectsEmptyNormalizedAddress
+--- PASS: TestRedeemRejectsEmptyNormalizedAddress (0.58s)
+=== RUN   TestRedeemRequiresSessionAndIdentifiers
+=== RUN   TestRedeemRequiresSessionAndIdentifiers/no_session
+=== RUN   TestRedeemRequiresSessionAndIdentifiers/invalid_session
+=== RUN   TestRedeemRequiresSessionAndIdentifiers/no_identifiers
+=== RUN   TestRedeemRequiresSessionAndIdentifiers/invalid_device_cookie
+=== RUN   TestRedeemRequiresSessionAndIdentifiers/invalid_local_storage_ID
+--- PASS: TestRedeemRequiresSessionAndIdentifiers (0.00s)
+    --- PASS: TestRedeemRequiresSessionAndIdentifiers/no_session (0.00s)
+    --- PASS: TestRedeemRequiresSessionAndIdentifiers/invalid_session (0.00s)
+    --- PASS: TestRedeemRequiresSessionAndIdentifiers/no_identifiers (0.00s)
+    --- PASS: TestRedeemRequiresSessionAndIdentifiers/invalid_device_cookie (0.00s)
+    --- PASS: TestRedeemRequiresSessionAndIdentifiers/invalid_local_storage_ID (0.00s)
+=== RUN   TestRedeemRejectsInvalidRequests
+=== RUN   TestRedeemRejectsInvalidRequests/wrong_content_type
+=== RUN   TestRedeemRejectsInvalidRequests/bad_json
+=== RUN   TestRedeemRejectsInvalidRequests/missing_code
+=== RUN   TestRedeemRejectsInvalidRequests/blank_code
+=== RUN   TestRedeemRejectsInvalidRequests/code_too_long
+=== RUN   TestRedeemRejectsInvalidRequests/incomplete_address
+=== RUN   TestRedeemRejectsInvalidRequests/invalid_country
+=== RUN   TestRedeemRejectsInvalidRequests/unknown_code
+
+2026/12/01 16:45:58 [31;1mbe/src/database/DAO/promotion/promotion.go:26 [35;1mrecord not found
+[0m[33m[63.655ms] [34;1m[rows:0][0m SELECT * FROM "promotions" WHERE code = 'MISSING-ea8d2947-4dbb-4636-b23d-03689b5a3ca6' ORDER BY "promotions"."id" LIMIT 1 FOR UPDATE
+=== RUN   TestRedeemRejectsInvalidRequests/inactive_code
+--- PASS: TestRedeemRejectsInvalidRequests (0.91s)
+    --- PASS: TestRedeemRejectsInvalidRequests/wrong_content_type (0.00s)
+    --- PASS: TestRedeemRejectsInvalidRequests/bad_json (0.00s)
+    --- PASS: TestRedeemRejectsInvalidRequests/missing_code (0.00s)
+    --- PASS: TestRedeemRejectsInvalidRequests/blank_code (0.00s)
+    --- PASS: TestRedeemRejectsInvalidRequests/code_too_long (0.00s)
+    --- PASS: TestRedeemRejectsInvalidRequests/incomplete_address (0.00s)
+    --- PASS: TestRedeemRejectsInvalidRequests/invalid_country (0.00s)
+    --- PASS: TestRedeemRejectsInvalidRequests/unknown_code (0.19s)
+    --- PASS: TestRedeemRejectsInvalidRequests/inactive_code (0.27s)
+=== RUN   TestRedeemPersistsAssessment
+=== RUN   TestRedeemPersistsAssessment/unrelated_browser
+
+2026/12/01 16:45:59 [31;1mbe/src/database/DAO/email/email.go:68 [35;1mrecord not found
+[0m[33m[64.025ms] [34;1m[rows:0][0m SELECT * FROM "account_email_features" WHERE account_id = '00acb3c7-0cc8-4ce6-a645-e803f80f746b' ORDER BY "account_email_features"."account_id" LIMIT 1
+2026/12/01 16:45:59 WARNING email correlation skipped (account 00acb3c7-0cc8-4ce6-a645-e803f80f746b): no email features stored; run the backfill
+2026/12/01 16:45:59 observation retrieval (account 00acb3c7-0cc8-4ce6-a645-e803f80f746b): rows=1
+2026/12/01 16:45:59 graph exploration (account 00acb3c7-0cc8-4ce6-a645-e803f80f746b): queries=0 identifiers=0 canonical_emails=0 elapsed=0.0ms
+
+2026/12/01 16:46:00 [31;1mbe/src/database/DAO/email/email.go:68 [35;1mrecord not found
+[0m[33m[65.041ms] [34;1m[rows:0][0m SELECT * FROM "account_email_features" WHERE account_id = 'cc460116-bf84-460d-8149-cdf95ef2e2bd' ORDER BY "account_email_features"."account_id" LIMIT 1
+2026/12/01 16:46:00 WARNING email correlation skipped (account cc460116-bf84-460d-8149-cdf95ef2e2bd): no email features stored; run the backfill
+2026/12/01 16:46:00 observation retrieval (account cc460116-bf84-460d-8149-cdf95ef2e2bd): rows=1
+2026/12/01 16:46:00 graph exploration (account cc460116-bf84-460d-8149-cdf95ef2e2bd): queries=0 identifiers=0 canonical_emails=0 elapsed=0.0ms
+=== RUN   TestRedeemPersistsAssessment/both_identifiers_preserved
+
+2026/12/01 16:46:01 [31;1mbe/src/database/DAO/email/email.go:68 [35;1mrecord not found
+[0m[33m[144.953ms] [34;1m[rows:0][0m SELECT * FROM "account_email_features" WHERE account_id = '11ebfbe8-23f6-4cae-8c47-61d9e9074d98' ORDER BY "account_email_features"."account_id" LIMIT 1
+2026/12/01 16:46:01 WARNING email correlation skipped (account 11ebfbe8-23f6-4cae-8c47-61d9e9074d98): no email features stored; run the backfill
+2026/12/01 16:46:01 observation retrieval (account 11ebfbe8-23f6-4cae-8c47-61d9e9074d98): rows=1
+2026/12/01 16:46:01 graph exploration (account 11ebfbe8-23f6-4cae-8c47-61d9e9074d98): queries=0 identifiers=0 canonical_emails=0 elapsed=0.0ms
+
+2026/12/01 16:46:02 [31;1mbe/src/database/DAO/email/email.go:68 [35;1mrecord not found
+[0m[33m[67.866ms] [34;1m[rows:0][0m SELECT * FROM "account_email_features" WHERE account_id = '859050fb-24ba-48ff-82c0-73fb53eda402' ORDER BY "account_email_features"."account_id" LIMIT 1
+2026/12/01 16:46:02 WARNING email correlation skipped (account 859050fb-24ba-48ff-82c0-73fb53eda402): no email features stored; run the backfill
+2026/12/01 16:46:02 observation retrieval (account 859050fb-24ba-48ff-82c0-73fb53eda402): rows=3
+2026/12/01 16:46:02 graph exploration (account 859050fb-24ba-48ff-82c0-73fb53eda402): queries=2 identifiers=0 canonical_emails=0 elapsed=127.1ms
+=== RUN   TestRedeemPersistsAssessment/cookie_deleted
+
+2026/12/01 16:46:03 [31;1mbe/src/database/DAO/email/email.go:68 [35;1mrecord not found
+[0m[33m[129.461ms] [34;1m[rows:0][0m SELECT * FROM "account_email_features" WHERE account_id = 'ab06a622-7f8d-4279-8fb6-e38e4d69af18' ORDER BY "account_email_features"."account_id" LIMIT 1
+2026/12/01 16:46:03 WARNING email correlation skipped (account ab06a622-7f8d-4279-8fb6-e38e4d69af18): no email features stored; run the backfill
+2026/12/01 16:46:03 observation retrieval (account ab06a622-7f8d-4279-8fb6-e38e4d69af18): rows=1
+2026/12/01 16:46:03 graph exploration (account ab06a622-7f8d-4279-8fb6-e38e4d69af18): queries=0 identifiers=0 canonical_emails=0 elapsed=0.0ms
+
+2026/12/01 16:46:04 [31;1mbe/src/database/DAO/email/email.go:68 [35;1mrecord not found
+[0m[33m[62.219ms] [34;1m[rows:0][0m SELECT * FROM "account_email_features" WHERE account_id = 'c50f23c8-0989-4df8-a6b7-4f2e4645b053' ORDER BY "account_email_features"."account_id" LIMIT 1
+2026/12/01 16:46:04 WARNING email correlation skipped (account c50f23c8-0989-4df8-a6b7-4f2e4645b053): no email features stored; run the backfill
+2026/12/01 16:46:04 observation retrieval (account c50f23c8-0989-4df8-a6b7-4f2e4645b053): rows=3
+2026/12/01 16:46:04 graph exploration (account c50f23c8-0989-4df8-a6b7-4f2e4645b053): queries=3 identifiers=1 canonical_emails=0 elapsed=338.6ms
+
+2026/12/01 16:46:05 [32mbe/src/server/route/redeem_test.go:138 [33mSLOW SQL >= 200ms
+[0m[31;1m[206.172ms] [33m[rows:1][35m SELECT * FROM "redemptions" WHERE account_id = 'c50f23c8-0989-4df8-a6b7-4f2e4645b053'[0m
+=== RUN   TestRedeemPersistsAssessment/local_storage_deleted
+
+2026/12/01 16:46:05 [31;1mbe/src/database/DAO/email/email.go:68 [35;1mrecord not found
+[0m[33m[71.978ms] [34;1m[rows:0][0m SELECT * FROM "account_email_features" WHERE account_id = '38f2d4f4-76af-4d93-ae7a-81f44ad77dbe' ORDER BY "account_email_features"."account_id" LIMIT 1
+2026/12/01 16:46:05 WARNING email correlation skipped (account 38f2d4f4-76af-4d93-ae7a-81f44ad77dbe): no email features stored; run the backfill
+2026/12/01 16:46:05 observation retrieval (account 38f2d4f4-76af-4d93-ae7a-81f44ad77dbe): rows=1
+2026/12/01 16:46:05 graph exploration (account 38f2d4f4-76af-4d93-ae7a-81f44ad77dbe): queries=0 identifiers=0 canonical_emails=0 elapsed=0.0ms
+
+2026/12/01 16:46:06 [31;1mbe/src/database/DAO/email/email.go:68 [35;1mrecord not found
+[0m[33m[63.934ms] [34;1m[rows:0][0m SELECT * FROM "account_email_features" WHERE account_id = '04db9ae9-ae9b-4b91-9edc-4068bbaa2e48' ORDER BY "account_email_features"."account_id" LIMIT 1
+2026/12/01 16:46:06 WARNING email correlation skipped (account 04db9ae9-ae9b-4b91-9edc-4068bbaa2e48): no email features stored; run the backfill
+2026/12/01 16:46:06 observation retrieval (account 04db9ae9-ae9b-4b91-9edc-4068bbaa2e48): rows=3
+2026/12/01 16:46:06 graph exploration (account 04db9ae9-ae9b-4b91-9edc-4068bbaa2e48): queries=3 identifiers=1 canonical_emails=0 elapsed=274.2ms
+--- PASS: TestRedeemPersistsAssessment (8.26s)
+    --- PASS: TestRedeemPersistsAssessment/unrelated_browser (1.70s)
+    --- PASS: TestRedeemPersistsAssessment/both_identifiers_preserved (2.13s)
+    --- PASS: TestRedeemPersistsAssessment/cookie_deleted (2.27s)
+    --- PASS: TestRedeemPersistsAssessment/local_storage_deleted (2.16s)
+=== RUN   TestRedeemIndirectCorrelation
+=== RUN   TestRedeemIndirectCorrelation/indirect_account_redeemed
+
+2026/12/01 16:46:08 [31;1mbe/src/database/DAO/email/email.go:68 [35;1mrecord not found
+[0m[33m[63.016ms] [34;1m[rows:0][0m SELECT * FROM "account_email_features" WHERE account_id = '9b3ee8fb-fb2a-4df4-9e08-e610b6774f6a' ORDER BY "account_email_features"."account_id" LIMIT 1
+2026/12/01 16:46:08 WARNING email correlation skipped (account 9b3ee8fb-fb2a-4df4-9e08-e610b6774f6a): no email features stored; run the backfill
+2026/12/01 16:46:08 observation retrieval (account 9b3ee8fb-fb2a-4df4-9e08-e610b6774f6a): rows=2
+2026/12/01 16:46:08 graph exploration (account 9b3ee8fb-fb2a-4df4-9e08-e610b6774f6a): queries=2 identifiers=0 canonical_emails=0 elapsed=124.1ms
+
+2026/12/01 16:46:09 [31;1mbe/src/database/DAO/email/email.go:68 [35;1mrecord not found
+[0m[33m[64.986ms] [34;1m[rows:0][0m SELECT * FROM "account_email_features" WHERE account_id = 'f747ab3a-23d0-4df9-a67e-a608435f37a8' ORDER BY "account_email_features"."account_id" LIMIT 1
+2026/12/01 16:46:09 WARNING email correlation skipped (account f747ab3a-23d0-4df9-a67e-a608435f37a8): no email features stored; run the backfill
+2026/12/01 16:46:09 observation retrieval (account f747ab3a-23d0-4df9-a67e-a608435f37a8): rows=2
+2026/12/01 16:46:09 graph exploration (account f747ab3a-23d0-4df9-a67e-a608435f37a8): queries=3 identifiers=2 canonical_emails=0 elapsed=267.7ms
+=== RUN   TestRedeemIndirectCorrelation/direct_and_indirect_accounts_redeemed
+
+2026/12/01 16:46:10 [31;1mbe/src/database/DAO/email/email.go:68 [35;1mrecord not found
+[0m[33m[128.649ms] [34;1m[rows:0][0m SELECT * FROM "account_email_features" WHERE account_id = '4830c9f5-da95-4953-b43b-c53d6c59f8f2' ORDER BY "account_email_features"."account_id" LIMIT 1
+2026/12/01 16:46:10 WARNING email correlation skipped (account 4830c9f5-da95-4953-b43b-c53d6c59f8f2): no email features stored; run the backfill
+2026/12/01 16:46:10 observation retrieval (account 4830c9f5-da95-4953-b43b-c53d6c59f8f2): rows=2
+2026/12/01 16:46:11 graph exploration (account 4830c9f5-da95-4953-b43b-c53d6c59f8f2): queries=2 identifiers=0 canonical_emails=0 elapsed=126.2ms
+
+2026/12/01 16:46:11 [31;1mbe/src/database/DAO/email/email.go:68 [35;1mrecord not found
+[0m[33m[63.390ms] [34;1m[rows:0][0m SELECT * FROM "account_email_features" WHERE account_id = '0b5a9002-6816-4852-aeff-9508ebe0518b' ORDER BY "account_email_features"."account_id" LIMIT 1
+2026/12/01 16:46:11 WARNING email correlation skipped (account 0b5a9002-6816-4852-aeff-9508ebe0518b): no email features stored; run the backfill
+2026/12/01 16:46:11 observation retrieval (account 0b5a9002-6816-4852-aeff-9508ebe0518b): rows=1
+2026/12/01 16:46:11 graph exploration (account 0b5a9002-6816-4852-aeff-9508ebe0518b): queries=0 identifiers=0 canonical_emails=0 elapsed=0.0ms
+
+2026/12/01 16:46:12 [31;1mbe/src/database/DAO/email/email.go:68 [35;1mrecord not found
+[0m[33m[65.534ms] [34;1m[rows:0][0m SELECT * FROM "account_email_features" WHERE account_id = '6aabae50-095e-467d-af7d-5b8a05003126' ORDER BY "account_email_features"."account_id" LIMIT 1
+2026/12/01 16:46:12 WARNING email correlation skipped (account 6aabae50-095e-467d-af7d-5b8a05003126): no email features stored; run the backfill
+2026/12/01 16:46:12 observation retrieval (account 6aabae50-095e-467d-af7d-5b8a05003126): rows=3
+2026/12/01 16:46:12 graph exploration (account 6aabae50-095e-467d-af7d-5b8a05003126): queries=3 identifiers=2 canonical_emails=0 elapsed=197.3ms
+--- PASS: TestRedeemIndirectCorrelation (5.90s)
+    --- PASS: TestRedeemIndirectCorrelation/indirect_account_redeemed (2.69s)
+    --- PASS: TestRedeemIndirectCorrelation/direct_and_indirect_accounts_redeemed (3.21s)
+=== RUN   TestRedeemLinkedAccountsWithoutRedemptions
+
+2026/12/01 16:46:14 [31;1mbe/src/database/DAO/email/email.go:68 [35;1mrecord not found
+[0m[33m[68.146ms] [34;1m[rows:0][0m SELECT * FROM "account_email_features" WHERE account_id = '39a66489-ba0b-49d6-997b-a85602040dbb' ORDER BY "account_email_features"."account_id" LIMIT 1
+2026/12/01 16:46:14 WARNING email correlation skipped (account 39a66489-ba0b-49d6-997b-a85602040dbb): no email features stored; run the backfill
+2026/12/01 16:46:14 observation retrieval (account 39a66489-ba0b-49d6-997b-a85602040dbb): rows=3
+2026/12/01 16:46:14 graph exploration (account 39a66489-ba0b-49d6-997b-a85602040dbb): queries=2 identifiers=0 canonical_emails=0 elapsed=125.1ms
+--- PASS: TestRedeemLinkedAccountsWithoutRedemptions (1.70s)
+=== RUN   TestRedeemDuplicate
+
+2026/12/01 16:46:15 [31;1mbe/src/database/DAO/email/email.go:68 [35;1mrecord not found
+[0m[33m[65.565ms] [34;1m[rows:0][0m SELECT * FROM "account_email_features" WHERE account_id = 'ada4b523-4ab6-4300-9c1e-3f40bad0acb8' ORDER BY "account_email_features"."account_id" LIMIT 1
+2026/12/01 16:46:15 WARNING email correlation skipped (account ada4b523-4ab6-4300-9c1e-3f40bad0acb8): no email features stored; run the backfill
+2026/12/01 16:46:15 observation retrieval (account ada4b523-4ab6-4300-9c1e-3f40bad0acb8): rows=0
+2026/12/01 16:46:15 graph exploration (account ada4b523-4ab6-4300-9c1e-3f40bad0acb8): queries=0 identifiers=0 canonical_emails=0 elapsed=0.0ms
+
+2026/12/01 16:46:16 [31;1mbe/src/database/DAO/email/email.go:68 [35;1mrecord not found
+[0m[33m[64.259ms] [34;1m[rows:0][0m SELECT * FROM "account_email_features" WHERE account_id = 'ada4b523-4ab6-4300-9c1e-3f40bad0acb8' ORDER BY "account_email_features"."account_id" LIMIT 1
+2026/12/01 16:46:16 WARNING email correlation skipped (account ada4b523-4ab6-4300-9c1e-3f40bad0acb8): no email features stored; run the backfill
+2026/12/01 16:46:16 observation retrieval (account ada4b523-4ab6-4300-9c1e-3f40bad0acb8): rows=1
+2026/12/01 16:46:16 graph exploration (account ada4b523-4ab6-4300-9c1e-3f40bad0acb8): queries=0 identifiers=0 canonical_emails=0 elapsed=0.0ms
+--- PASS: TestRedeemDuplicate (1.71s)
+=== RUN   TestRedeemRollsBackOnPersistenceFailure
+
+2026/12/01 16:46:17 [31;1mbe/src/database/DAO/email/email.go:68 [35;1mrecord not found
+[0m[33m[140.452ms] [34;1m[rows:0][0m SELECT * FROM "account_email_features" WHERE account_id = 'cf4cf301-c6a2-45b4-a78a-cd2a42a5644a' ORDER BY "account_email_features"."account_id" LIMIT 1
+2026/12/01 16:46:17 WARNING email correlation skipped (account cf4cf301-c6a2-45b4-a78a-cd2a42a5644a): no email features stored; run the backfill
+2026/12/01 16:46:17 observation retrieval (account cf4cf301-c6a2-45b4-a78a-cd2a42a5644a): rows=0
+2026/12/01 16:46:17 graph exploration (account cf4cf301-c6a2-45b4-a78a-cd2a42a5644a): queries=0 identifiers=0 canonical_emails=0 elapsed=0.0ms
+2026/12/01 16:46:17 HTTP error: redeem promotion: simulated redemption failure
+
+2026/12/01 16:46:17 [34;1mbe/src/server/route/redeem_test.go:495
+[0m[35m[warn] [0mremoving callback `test:fail_redemption` from be/src/server/route/redeem_test.go:495
+--- PASS: TestRedeemRollsBackOnPersistenceFailure (0.91s)
+=== RUN   TestRedeemDeletedAccount
+
+2026/12/01 16:46:17 [31;1mbe/src/database/DAO/email/email.go:68 [35;1mrecord not found
+[0m[33m[70.983ms] [34;1m[rows:0][0m SELECT * FROM "account_email_features" WHERE account_id = '796dc644-26b9-4f36-98c8-6b3121983ab2' ORDER BY "account_email_features"."account_id" LIMIT 1
+2026/12/01 16:46:17 WARNING email correlation skipped (account 796dc644-26b9-4f36-98c8-6b3121983ab2): no email features stored; run the backfill
+2026/12/01 16:46:18 observation retrieval (account 796dc644-26b9-4f36-98c8-6b3121983ab2): rows=0
+2026/12/01 16:46:18 graph exploration (account 796dc644-26b9-4f36-98c8-6b3121983ab2): queries=0 identifiers=0 canonical_emails=0 elapsed=0.0ms
+
+2026/12/01 16:46:18 [31;1mbe/src/database/DAO/observation/observation.go:14 [35;1mviolates foreign key constraint: ERROR: insert or update on table "observations" violates foreign key constraint "observations_account_id_fkey" (SQLSTATE 23503)
+[0m[33m[128.146ms] [34;1m[rows:0][0m INSERT INTO "observations" ("account_id","event_type","device_cookie_id","local_storage_id","fingerprint_id","fingerprint_version","fingerprint_components","device_hash","ip_address","user_agent","accept_language","address","normalized_address") VALUES ('796dc644-26b9-4f36-98c8-6b3121983ab2','redeem','3c908c8e-d4dc-4b58-ba75-ceb61eb0912e','f1797373-4d88-46b6-8cbc-99d4230caf0f',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL) RETURNING "id","created_at"
+--- PASS: TestRedeemDeletedAccount (0.86s)
+=== RUN   TestRedeemDetectionVisibility
+=== RUN   TestRedeemDetectionVisibility/development
+
+2026/12/01 16:46:19 [31;1mbe/src/database/DAO/email/email.go:68 [35;1mrecord not found
+[0m[33m[62.569ms] [34;1m[rows:0][0m SELECT * FROM "account_email_features" WHERE account_id = '8049b281-0640-4279-9ec8-873f689dc0d2' ORDER BY "account_email_features"."account_id" LIMIT 1
+2026/12/01 16:46:19 WARNING email correlation skipped (account 8049b281-0640-4279-9ec8-873f689dc0d2): no email features stored; run the backfill
+2026/12/01 16:46:19 observation retrieval (account 8049b281-0640-4279-9ec8-873f689dc0d2): rows=2
+2026/12/01 16:46:19 graph exploration (account 8049b281-0640-4279-9ec8-873f689dc0d2): queries=2 identifiers=0 canonical_emails=0 elapsed=128.6ms
+
+2026/12/01 16:46:20 [31;1mbe/src/database/DAO/email/email.go:68 [35;1mrecord not found
+[0m[33m[63.284ms] [34;1m[rows:0][0m SELECT * FROM "account_email_features" WHERE account_id = '07103b14-b13b-474a-bc9c-32d05e5442a7' ORDER BY "account_email_features"."account_id" LIMIT 1
+2026/12/01 16:46:20 WARNING email correlation skipped (account 07103b14-b13b-474a-bc9c-32d05e5442a7): no email features stored; run the backfill
+2026/12/01 16:46:20 observation retrieval (account 07103b14-b13b-474a-bc9c-32d05e5442a7): rows=3
+2026/12/01 16:46:20 graph exploration (account 07103b14-b13b-474a-bc9c-32d05e5442a7): queries=2 identifiers=0 canonical_emails=0 elapsed=125.2ms
+=== RUN   TestRedeemDetectionVisibility/production
+
+2026/12/01 16:46:21 [31;1mbe/src/database/DAO/email/email.go:68 [35;1mrecord not found
+[0m[33m[62.926ms] [34;1m[rows:0][0m SELECT * FROM "account_email_features" WHERE account_id = '673a6d69-9023-4133-aa32-39d9492c8bae' ORDER BY "account_email_features"."account_id" LIMIT 1
+2026/12/01 16:46:21 WARNING email correlation skipped (account 673a6d69-9023-4133-aa32-39d9492c8bae): no email features stored; run the backfill
+2026/12/01 16:46:21 observation retrieval (account 673a6d69-9023-4133-aa32-39d9492c8bae): rows=2
+2026/12/01 16:46:21 graph exploration (account 673a6d69-9023-4133-aa32-39d9492c8bae): queries=2 identifiers=0 canonical_emails=0 elapsed=132.9ms
+
+2026/12/01 16:46:22 [31;1mbe/src/database/DAO/email/email.go:68 [35;1mrecord not found
+[0m[33m[62.215ms] [34;1m[rows:0][0m SELECT * FROM "account_email_features" WHERE account_id = '7e09d174-795c-437a-aa09-9d898dfda385' ORDER BY "account_email_features"."account_id" LIMIT 1
+2026/12/01 16:46:22 WARNING email correlation skipped (account 7e09d174-795c-437a-aa09-9d898dfda385): no email features stored; run the backfill
+2026/12/01 16:46:22 observation retrieval (account 7e09d174-795c-437a-aa09-9d898dfda385): rows=3
+2026/12/01 16:46:22 graph exploration (account 7e09d174-795c-437a-aa09-9d898dfda385): queries=2 identifiers=0 canonical_emails=0 elapsed=198.6ms
+--- PASS: TestRedeemDetectionVisibility (4.33s)
+    --- PASS: TestRedeemDetectionVisibility/development (2.23s)
+    --- PASS: TestRedeemDetectionVisibility/production (2.10s)
+=== RUN   TestRedeemConcurrentSameAccount
+
+2026/12/01 16:46:23 [32mbe/src/database/testdb/testdb.go:119 [33mSLOW SQL >= 200ms
+[0m[31;1m[325.167ms] [33m[rows:1][35m INSERT INTO "promotions" ("code","description","active") VALUES ('TEST-1d64039b-e008-4034-873a-d4a8938ab200','',true) RETURNING "id","created_at"[0m
+
+2026/12/01 16:46:23 [32mbe/src/database/testdb/testdb.go:119 [33mSLOW SQL >= 200ms
+[0m[31;1m[276.815ms] [33m[rows:1][35m INSERT INTO "observations" ("account_id","event_type","device_cookie_id","local_storage_id","fingerprint_id","fingerprint_version","fingerprint_components","device_hash","ip_address","user_agent","accept_language","address","normalized_address") VALUES ('82a1c004-7751-4c9a-a11f-2ee45484b3b7','signup','f5b88fd4-955c-4208-aaad-c76d6262374d','b375d915-643b-49ad-b07e-bf70cb6907c7',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL) RETURNING "id","created_at"[0m
+
+2026/12/01 16:46:23 [31;1mbe/src/database/DAO/email/email.go:68 [35;1mrecord not found
+[0m[33m[65.397ms] [34;1m[rows:0][0m SELECT * FROM "account_email_features" WHERE account_id = '82a1c004-7751-4c9a-a11f-2ee45484b3b7' ORDER BY "account_email_features"."account_id" LIMIT 1
+2026/12/01 16:46:23 WARNING email correlation skipped (account 82a1c004-7751-4c9a-a11f-2ee45484b3b7): no email features stored; run the backfill
+2026/12/01 16:46:23 observation retrieval (account 82a1c004-7751-4c9a-a11f-2ee45484b3b7): rows=1
+2026/12/01 16:46:23 graph exploration (account 82a1c004-7751-4c9a-a11f-2ee45484b3b7): queries=0 identifiers=0 canonical_emails=0 elapsed=0.0ms
+
+2026/12/01 16:46:24 [31;1mbe/src/database/DAO/email/email.go:68 [35;1mrecord not found
+[0m[33m[227.091ms] [34;1m[rows:0][0m SELECT * FROM "account_email_features" WHERE account_id = '82a1c004-7751-4c9a-a11f-2ee45484b3b7' ORDER BY "account_email_features"."account_id" LIMIT 1
+2026/12/01 16:46:24 WARNING email correlation skipped (account 82a1c004-7751-4c9a-a11f-2ee45484b3b7): no email features stored; run the backfill
+2026/12/01 16:46:24 observation retrieval (account 82a1c004-7751-4c9a-a11f-2ee45484b3b7): rows=2
+2026/12/01 16:46:24 graph exploration (account 82a1c004-7751-4c9a-a11f-2ee45484b3b7): queries=0 identifiers=0 canonical_emails=0 elapsed=0.0ms
+
+2026/12/01 16:46:25 [32mbe/src/database/DAO/observation/observation.go:14 [33mSLOW SQL >= 200ms
+[0m[31;1m[215.646ms] [33m[rows:1][35m INSERT INTO "observations" ("account_id","event_type","device_cookie_id","local_storage_id","fingerprint_id","fingerprint_version","fingerprint_components","device_hash","ip_address","user_agent","accept_language","address","normalized_address") VALUES ('82a1c004-7751-4c9a-a11f-2ee45484b3b7','redeem','f5b88fd4-955c-4208-aaad-c76d6262374d','b375d915-643b-49ad-b07e-bf70cb6907c7',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL) RETURNING "id","created_at"[0m
+
+2026/12/01 16:46:25 [32mbe/src/database/DAO/promotion/promotion.go:26 [33mSLOW SQL >= 200ms
+[0m[31;1m[1111.656ms] [33m[rows:1][35m SELECT * FROM "promotions" WHERE code = 'TEST-1d64039b-e008-4034-873a-d4a8938ab200' ORDER BY "promotions"."id" LIMIT 1 FOR UPDATE[0m
+
+2026/12/01 16:46:25 [31;1mbe/src/database/DAO/email/email.go:68 [35;1mrecord not found
+[0m[33m[143.698ms] [34;1m[rows:0][0m SELECT * FROM "account_email_features" WHERE account_id = '82a1c004-7751-4c9a-a11f-2ee45484b3b7' ORDER BY "account_email_features"."account_id" LIMIT 1
+2026/12/01 16:46:25 WARNING email correlation skipped (account 82a1c004-7751-4c9a-a11f-2ee45484b3b7): no email features stored; run the backfill
+2026/12/01 16:46:25 observation retrieval (account 82a1c004-7751-4c9a-a11f-2ee45484b3b7): rows=3
+2026/12/01 16:46:25 graph exploration (account 82a1c004-7751-4c9a-a11f-2ee45484b3b7): queries=0 identifiers=0 canonical_emails=0 elapsed=0.0ms
+
+2026/12/01 16:46:26 [32mbe/src/database/DAO/redemption/redemption.go:15 [33mSLOW SQL >= 200ms
+[0m[31;1m[234.728ms] [33m[rows:1][35m INSERT INTO "redemptions" ("account_id","promotion_id","observation_id","risk_score","status","reasons","potential_linked_accounts") VALUES ('82a1c004-7751-4c9a-a11f-2ee45484b3b7','3cdb1208-e0d2-486d-a7b2-91dc723626f4','6656e3f0-b66f-4bef-a923-a41330073c4c',0,'denied','[{"code":"duplicate_redemption","description":"This account has already redeemed this promotion."}]','[]') RETURNING "id","reasons","potential_linked_accounts","created_at"[0m
+
+2026/12/01 16:46:26 [32mbe/src/server/route/redeem_test.go:138 [33mSLOW SQL >= 200ms
+[0m[31;1m[228.491ms] [33m[rows:3][35m SELECT * FROM "observations" WHERE "observations"."id" IN ('80bac961-b1de-4a8d-8a7f-0e456d2a8829','6656e3f0-b66f-4bef-a923-a41330073c4c','a4250322-e48e-4041-98d3-5f6d7af735b8')[0m
+
+2026/12/01 16:46:26 [32mbe/src/server/route/redeem_test.go:138 [33mSLOW SQL >= 200ms
+[0m[31;1m[450.540ms] [33m[rows:3][35m SELECT * FROM "redemptions" WHERE account_id = '82a1c004-7751-4c9a-a11f-2ee45484b3b7'[0m
+
+2026/12/01 16:46:27 [32mbe/src/server/route/redeem_test.go:633 [33mSLOW SQL >= 200ms
+[0m[31;1m[214.347ms] [33m[rows:1][35m DELETE FROM accounts WHERE id IN ('82a1c004-7751-4c9a-a11f-2ee45484b3b7','00000000-0000-0000-0000-000000000000')[0m
+--- PASS: TestRedeemConcurrentSameAccount (4.54s)
+=== RUN   TestRedeemConcurrentSharedIdentifiers
+
+2026/12/01 16:46:27 [32mbe/src/database/testdb/testdb.go:119 [33mSLOW SQL >= 200ms
+[0m[31;1m[286.630ms] [33m[rows:1][35m INSERT INTO "promotions" ("code","description","active") VALUES ('TEST-a7e1aa14-9edd-4138-977a-d61f452a25ba','',true) RETURNING "id","created_at"[0m
+
+2026/12/01 16:46:27 [32mbe/src/database/testdb/testdb.go:119 [33mSLOW SQL >= 200ms
+[0m[31;1m[311.240ms] [33m[rows:1][35m INSERT INTO "accounts" ("first_name","middle_names","last_name","email","phone_number","password_hash","role","status","email_verified_at","created_at") VALUES ('Test','','Account','c540e8f6-fe02-4d70-979a-c324c6c17c2c@argus.test',NULL,'not-a-real-hash','customer','active',NULL,'2026-12-01 16:46:27.684') RETURNING "id"[0m
+
+2026/12/01 16:46:28 [32mbe/src/database/testdb/testdb.go:119 [33mSLOW SQL >= 200ms
+[0m[31;1m[306.124ms] [33m[rows:1][35m INSERT INTO "observations" ("account_id","event_type","device_cookie_id","local_storage_id","fingerprint_id","fingerprint_version","fingerprint_components","device_hash","ip_address","user_agent","accept_language","address","normalized_address") VALUES ('584e4ef2-75a4-4e9c-a609-90619ac59805','signup','730b6104-cabe-4abd-83ac-d310a62af57e','b79179db-cbd0-490f-bc3c-77425db4db9c',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL) RETURNING "id","created_at"[0m
+
+2026/12/01 16:46:28 [32mbe/src/database/testdb/testdb.go:119 [33mSLOW SQL >= 200ms
+[0m[31;1m[213.804ms] [33m[rows:1][35m INSERT INTO "accounts" ("first_name","middle_names","last_name","email","phone_number","password_hash","role","status","email_verified_at","created_at") VALUES ('Test','','Account','081d50e8-0c94-4f1f-9372-7bb9b2a3812e@argus.test',NULL,'not-a-real-hash','customer','active',NULL,'2026-12-01 16:46:28.28') RETURNING "id"[0m
+
+2026/12/01 16:46:28 [32mbe/src/database/testdb/testdb.go:119 [33mSLOW SQL >= 200ms
+[0m[31;1m[310.017ms] [33m[rows:1][35m INSERT INTO "observations" ("account_id","event_type","device_cookie_id","local_storage_id","fingerprint_id","fingerprint_version","fingerprint_components","device_hash","ip_address","user_agent","accept_language","address","normalized_address") VALUES ('68574079-6b73-449f-9f4c-d1b046cbaa1a','signup','730b6104-cabe-4abd-83ac-d310a62af57e','b79179db-cbd0-490f-bc3c-77425db4db9c',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL) RETURNING "id","created_at"[0m
+
+2026/12/01 16:46:28 [31;1mbe/src/database/DAO/email/email.go:68 [35;1mrecord not found
+[0m[33m[74.471ms] [34;1m[rows:0][0m SELECT * FROM "account_email_features" WHERE account_id = '584e4ef2-75a4-4e9c-a609-90619ac59805' ORDER BY "account_email_features"."account_id" LIMIT 1
+2026/12/01 16:46:28 WARNING email correlation skipped (account 584e4ef2-75a4-4e9c-a609-90619ac59805): no email features stored; run the backfill
+2026/12/01 16:46:29 observation retrieval (account 584e4ef2-75a4-4e9c-a609-90619ac59805): rows=2
+2026/12/01 16:46:29 graph exploration (account 584e4ef2-75a4-4e9c-a609-90619ac59805): queries=2 identifiers=0 canonical_emails=0 elapsed=312.9ms
+
+2026/12/01 16:46:29 [32mbe/src/database/DAO/account/account.go:33 [33mSLOW SQL >= 200ms
+[0m[31;1m[241.159ms] [33m[rows:1][35m SELECT * FROM "accounts" WHERE id IN ('68574079-6b73-449f-9f4c-d1b046cbaa1a')[0m
+
+2026/12/01 16:46:30 [32mbe/src/database/DAO/promotion/promotion.go:26 [33mSLOW SQL >= 200ms
+[0m[31;1m[1157.540ms] [33m[rows:1][35m SELECT * FROM "promotions" WHERE code = 'TEST-a7e1aa14-9edd-4138-977a-d61f452a25ba' ORDER BY "promotions"."id" LIMIT 1 FOR UPDATE[0m
+
+2026/12/01 16:46:30 [31;1mbe/src/database/DAO/email/email.go:68 [35;1mrecord not found
+[0m[33m[62.445ms] [34;1m[rows:0][0m SELECT * FROM "account_email_features" WHERE account_id = '68574079-6b73-449f-9f4c-d1b046cbaa1a' ORDER BY "account_email_features"."account_id" LIMIT 1
+2026/12/01 16:46:30 WARNING email correlation skipped (account 68574079-6b73-449f-9f4c-d1b046cbaa1a): no email features stored; run the backfill
+2026/12/01 16:46:30 observation retrieval (account 68574079-6b73-449f-9f4c-d1b046cbaa1a): rows=3
+2026/12/01 16:46:30 graph exploration (account 68574079-6b73-449f-9f4c-d1b046cbaa1a): queries=2 identifiers=0 canonical_emails=0 elapsed=164.0ms
+
+2026/12/01 16:46:30 [32mbe/src/server/route/redeem_test.go:138 [33mSLOW SQL >= 200ms
+[0m[31;1m[282.524ms] [33m[rows:1][35m SELECT * FROM "redemptions" WHERE account_id = '584e4ef2-75a4-4e9c-a609-90619ac59805'[0m
+--- PASS: TestRedeemConcurrentSharedIdentifiers (4.38s)
+=== RUN   TestRoutes
+=== RUN   TestRoutes/login_trims_email
+
+2026/12/01 16:46:31 [31;1mbe/src/database/DAO/account/account.go:17 [35;1mrecord not found
+[0m[33m[132.374ms] [34;1m[rows:0][0m SELECT * FROM "accounts" WHERE email = 'missing@argus.test' ORDER BY "accounts"."id" LIMIT 1
+=== RUN   TestRoutes/preserve_password_spaces
+
+2026/12/01 16:46:32 [31;1mbe/src/database/DAO/account/account.go:17 [35;1mrecord not found
+[0m[33m[62.241ms] [34;1m[rows:0][0m SELECT * FROM "accounts" WHERE email = 'missing@argus.test' ORDER BY "accounts"."id" LIMIT 1
+=== RUN   TestRoutes/bad_json
+=== RUN   TestRoutes/missing_password
+=== RUN   TestRoutes/empty_email
+=== RUN   TestRoutes/wrong_content_type
+=== RUN   TestRoutes/logout
+=== RUN   TestRoutes/protected_redeem
+=== RUN   TestRoutes/redeem_requires_json
+=== RUN   TestRoutes/unknown_route
+--- PASS: TestRoutes (0.45s)
+    --- PASS: TestRoutes/login_trims_email (0.26s)
+    --- PASS: TestRoutes/preserve_password_spaces (0.19s)
+    --- PASS: TestRoutes/bad_json (0.00s)
+    --- PASS: TestRoutes/missing_password (0.00s)
+    --- PASS: TestRoutes/empty_email (0.00s)
+    --- PASS: TestRoutes/wrong_content_type (0.00s)
+    --- PASS: TestRoutes/logout (0.00s)
+    --- PASS: TestRoutes/protected_redeem (0.00s)
+    --- PASS: TestRoutes/redeem_requires_json (0.00s)
+    --- PASS: TestRoutes/unknown_route (0.00s)
+PASS
+ok  	argus_be/src/server/route	108.631s
+=== RUN   TestIsDisposableEmail
+--- PASS: TestIsDisposableEmail (0.00s)
+=== RUN   TestDisposableListLoaded
+--- PASS: TestDisposableListLoaded (0.00s)
+=== RUN   TestTopLevelDomainsNeverMatch
+--- PASS: TestTopLevelDomainsNeverMatch (0.00s)
+=== RUN   TestExtractExample
+--- PASS: TestExtractExample (0.00s)
+=== RUN   TestExtract
+--- PASS: TestExtract (0.00s)
+=== RUN   TestExtractDisposable
+--- PASS: TestExtractDisposable (0.00s)
+=== RUN   TestExtractInvalid
+--- PASS: TestExtractInvalid (0.00s)
+=== RUN   TestExtractNeverNil
+--- PASS: TestExtractNeverNil (0.00s)
+=== RUN   TestCanonicalEmail
+--- PASS: TestCanonicalEmail (0.00s)
+=== RUN   TestCanonicalEmailInvalid
+--- PASS: TestCanonicalEmailInvalid (0.00s)
+=== RUN   TestNormalizeUnicode
+--- PASS: TestNormalizeUnicode (0.00s)
+=== RUN   TestSplitUsesLastAt
+--- PASS: TestSplitUsesLastAt (0.00s)
+=== RUN   TestLevenshtein
+--- PASS: TestLevenshtein (0.00s)
+=== RUN   TestSimilarity
+--- PASS: TestSimilarity (0.00s)
+=== RUN   TestNumericCompatible
+--- PASS: TestNumericCompatible (0.00s)
+=== RUN   TestCompare
+=== RUN   TestCompare/A_gmail_dots
+=== RUN   TestCompare/B_gmail_plus
+=== RUN   TestCompare/C_googlemail
+=== RUN   TestCompare/D_outlook_plus
+=== RUN   TestCompare/E_cross-provider_handle
+=== RUN   TestCompare/F_stem_and_numbers
+=== RUN   TestCompare/G_token_order
+=== RUN   TestCompare/H_fuzzy
+=== RUN   TestCompare/I_unrelated
+=== RUN   TestCompare/K_generic_handle
+=== RUN   TestCompare/outlook_dots_are_not_removed
+=== RUN   TestCompare/short_handle
+=== RUN   TestCompare/short_fuzzy
+=== RUN   TestCompare/generic_with_digits
+=== RUN   TestCompare/generic_long_handle
+=== RUN   TestCompare/numbers_only
+=== RUN   TestCompare/numbers_without_alphabetic_evidence
+=== RUN   TestCompare/same_domain_alone
+=== RUN   TestCompare/disposable_providers_alone
+=== RUN   TestCompare/incompatible_numbers
+=== RUN   TestCompare/canonical_match_with_a_short_handle
+=== RUN   TestCompare/short_stem_with_long_digits
+=== RUN   TestCompare/short_stem,_similar_digits
+--- PASS: TestCompare (0.00s)
+    --- PASS: TestCompare/A_gmail_dots (0.00s)
+    --- PASS: TestCompare/B_gmail_plus (0.00s)
+    --- PASS: TestCompare/C_googlemail (0.00s)
+    --- PASS: TestCompare/D_outlook_plus (0.00s)
+    --- PASS: TestCompare/E_cross-provider_handle (0.00s)
+    --- PASS: TestCompare/F_stem_and_numbers (0.00s)
+    --- PASS: TestCompare/G_token_order (0.00s)
+    --- PASS: TestCompare/H_fuzzy (0.00s)
+    --- PASS: TestCompare/I_unrelated (0.00s)
+    --- PASS: TestCompare/K_generic_handle (0.00s)
+    --- PASS: TestCompare/outlook_dots_are_not_removed (0.00s)
+    --- PASS: TestCompare/short_handle (0.00s)
+    --- PASS: TestCompare/short_fuzzy (0.00s)
+    --- PASS: TestCompare/generic_with_digits (0.00s)
+    --- PASS: TestCompare/generic_long_handle (0.00s)
+    --- PASS: TestCompare/numbers_only (0.00s)
+    --- PASS: TestCompare/numbers_without_alphabetic_evidence (0.00s)
+    --- PASS: TestCompare/same_domain_alone (0.00s)
+    --- PASS: TestCompare/disposable_providers_alone (0.00s)
+    --- PASS: TestCompare/incompatible_numbers (0.00s)
+    --- PASS: TestCompare/canonical_match_with_a_short_handle (0.00s)
+    --- PASS: TestCompare/short_stem_with_long_digits (0.00s)
+    --- PASS: TestCompare/short_stem,_similar_digits (0.00s)
+=== RUN   TestCompareSimilarityValues
+--- PASS: TestCompareSimilarityValues (0.00s)
+=== RUN   TestComparisonHas
+--- PASS: TestComparisonHas (0.00s)
+PASS
+ok  	argus_be/src/signals/email	1.454s

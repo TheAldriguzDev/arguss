@@ -2,6 +2,7 @@ package config
 
 import (
 	"errors"
+	"net/netip"
 	"os"
 	"strings"
 
@@ -18,6 +19,9 @@ var (
 	CookieSameSite string
 	// Return the detection details in redeem responses (honeypage demo only).
 	ExposeDetection bool
+	// Reverse proxies allowed to report the client address in
+	// X-Forwarded-For. Empty: the socket peer is the client.
+	TrustedProxies []netip.Prefix
 )
 
 func LoadConfig() error {
@@ -71,5 +75,35 @@ func LoadConfig() error {
 	// Detection details help attackers evade detection: never in production.
 	ExposeDetection = AppEnv == "development"
 
+	// Reverse proxies in front of the backend (none by default).
+	proxies, err := parseTrustedProxies(os.Getenv("TRUSTED_PROXIES"))
+	if err != nil {
+		return err
+	}
+	TrustedProxies = proxies
+
 	return nil
+}
+
+// parseTrustedProxies parses a comma-separated list of IP addresses and CIDR
+// ranges ("10.0.0.0/8, 192.0.2.7"). A single address becomes a one-address range.
+func parseTrustedProxies(value string) ([]netip.Prefix, error) {
+	proxies := []netip.Prefix{}
+	for _, entry := range strings.Split(value, ",") {
+		entry = strings.TrimSpace(entry)
+		if entry == "" {
+			continue
+		}
+		if prefix, err := netip.ParsePrefix(entry); err == nil {
+			proxies = append(proxies, prefix.Masked())
+			continue
+		}
+		addr, err := netip.ParseAddr(entry)
+		if err != nil {
+			return nil, errors.New("invalid TRUSTED_PROXIES entry: " + entry)
+		}
+		addr = addr.Unmap()
+		proxies = append(proxies, netip.PrefixFrom(addr, addr.BitLen()))
+	}
+	return proxies, nil
 }

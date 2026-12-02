@@ -441,10 +441,11 @@ func TestFindLinkedAccountsSignals(t *testing.T) {
 		o.IPAddress, o.UserAgent, o.AcceptLanguage = str("1.2.3.4"), str("Chrome"), str("it-IT")
 		return o
 	}
-	currentObs := network(models.Observation{AccountID: current, FingerprintID: str("fp"), DeviceHash: str("dev"), NormalizedAddress: &address})
+	// Visitor IDs are compared only with the same FingerprintJS version.
+	currentObs := network(models.Observation{AccountID: current, FingerprintID: str("fp"), FingerprintVersion: str("5.3.0"), DeviceHash: str("dev"), NormalizedAddress: &address})
 
 	got := FindLinkedAccounts(currentObs, []models.Observation{
-		network(models.Observation{AccountID: accountA, FingerprintID: str("fp"), DeviceHash: str("dev")}),
+		network(models.Observation{AccountID: accountA, FingerprintID: str("fp"), FingerprintVersion: str("5.3.0"), DeviceHash: str("dev")}),
 		models.Observation{AccountID: accountB, DeviceHash: str("dev"), NormalizedAddress: &typo},
 		network(models.Observation{AccountID: accountC}),
 	})

@@ -1,0 +1,1 @@
+{"attempts":21,"unchanged":14,"fingerprint":0,"headers":0,"ip":0,"unexplained":0,"signalOnly":7,"missing":0}

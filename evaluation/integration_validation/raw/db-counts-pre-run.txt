@@ -1,0 +1,5 @@
+           taken_at            | accounts | observations | redemptions | promotions |  promotion_codes   
+-------------------------------+----------+--------------+-------------+------------+--------------------
+ 2026-12-01 21:42:15.304599+00 |      412 |          813 |         367 |          1 | WELCOME20 (active)
+(1 row)
+

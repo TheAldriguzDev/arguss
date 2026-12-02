@@ -33,7 +33,7 @@ var matchers = []struct {
 }{
 	{SignalDeviceCookieID, false, func(a, b models.Observation) bool { return same(a.DeviceCookieID, b.DeviceCookieID) }},
 	{SignalLocalStorageID, false, func(a, b models.Observation) bool { return same(a.LocalStorageID, b.LocalStorageID) }},
-	{SignalFingerprintID, false, func(a, b models.Observation) bool { return same(a.FingerprintID, b.FingerprintID) }},
+	{SignalFingerprintID, false, sameFingerprint},
 	{SignalDeviceHash, false, func(a, b models.Observation) bool { return same(a.DeviceHash, b.DeviceHash) }},
 	{SignalShippingAddress, false, func(a, b models.Observation) bool { return sameAddress(a.NormalizedAddress, b.NormalizedAddress) }},
 	{SignalIPAddress, true, func(a, b models.Observation) bool { return same(a.IPAddress, b.IPAddress) }},
@@ -152,6 +152,15 @@ func LinkedAccountIDs(linked []LinkedAccount) []uuid.UUID {
 		ids = append(ids, account.AccountID)
 	}
 	return ids
+}
+
+// sameFingerprint reports whether two observations have the same visitor ID
+// from compatible FingerprintJS versions. FingerprintJS only "tries" to keep
+// visitor IDs stable within a minor version, and may change them in any
+// release, so versions are compatible only when both are known and equal.
+// Retrieval (observationDAO.GetMatchingObservations) applies the same rule.
+func sameFingerprint(a, b models.Observation) bool {
+	return same(a.FingerprintID, b.FingerprintID) && same(a.FingerprintVersion, b.FingerprintVersion)
 }
 
 // same reports whether both values are present, non-zero and equal.

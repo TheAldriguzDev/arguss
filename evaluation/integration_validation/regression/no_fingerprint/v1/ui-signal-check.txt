@@ -1,0 +1,1 @@
+attempts 12, UI consistent with the API (all chip labels mapped): 12

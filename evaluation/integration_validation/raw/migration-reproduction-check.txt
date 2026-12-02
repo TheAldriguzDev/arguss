@@ -1,0 +1,18 @@
+# Migration reproduction check (local PostgreSQL 14.24, temporary cluster, no Supabase access)
+# Applied: be/migrations/baseline.sql, email_features.sql, signals.sql, then all three again (idempotency: no errors).
+# diff: live Supabase inspection (<) vs local cluster (>), sections Columns..RLS/functions
+97a98,99
+>  promotions             | promotions_code_key                    | u       | UNIQUE (code)
+>  promotions             | promotions_pkey                        | p       | PRIMARY KEY (id)
+101,102d102
+<  promotions             | promotions_code_key                    | u       | UNIQUE (code)
+<  promotions             | promotions_pkey                        | p       | PRIMARY KEY (id)
+132d131
+<  extensions | gen_random_uuid
+135c134
+< (3 rows)
+---
+> (2 rows)
+# Result: columns, indexes, constraints (definitions), triggers and RLS identical.
+# Differences: constraint row order only (sorted by table OID = creation order), and the Supabase pgcrypto
+# copy of gen_random_uuid in schema extensions (PostgreSQL 13+ provides pg_catalog.gen_random_uuid).

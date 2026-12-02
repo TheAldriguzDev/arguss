@@ -40,22 +40,38 @@ async function request(path, body, method = "POST") {
   }
 }
 
+// Longest wait for the optional fingerprint before a request is sent without
+// it (slow or unreachable CDN, slow device). Collection keeps running, so
+// later requests carry the fingerprint once it is available.
+const FINGERPRINT_TIMEOUT_MS = 2000;
+
+// Resolves when the promise settles or after ms milliseconds, whichever is
+// first. Never rejects.
+function settleWithin(promise, ms) {
+  return new Promise((resolve) => {
+    const timer = setTimeout(resolve, ms);
+    promise.finally(() => { clearTimeout(timer); resolve(); });
+  });
+}
+
 // Browser identification and fingerprinting start once per page load, as soon
-// as this module is imported, and run in parallel. Neither rejects, so waiting
-// for them cannot block other requests.
+// as this module is imported, and run in parallel. Neither rejects. Requests
+// wait for the identifiers (required by the backend) and for the fingerprint
+// at most FINGERPRINT_TIMEOUT_MS (optional).
+const fingerprintCollected = getFingerprint().then((value) => { fingerprint = value; });
 const ready = Promise.all([
   initIdentifiers(request),
-  getFingerprint().then((value) => { fingerprint = value; }),
+  settleWithin(fingerprintCollected, FINGERPRINT_TIMEOUT_MS),
 ]);
 
-// POSTs to the backend after browser identification and fingerprinting have
-// completed, so every request carries up-to-date signals.
+// POSTs to the backend after browser identification and, within the timeout,
+// fingerprinting, so every request carries up-to-date signals.
 export async function post(path, body) {
   await ready;
   return request(path, body);
 }
 
-// GETs from the backend after browser identification and fingerprinting have completed.
+// GETs from the backend after browser identification and, within the timeout, fingerprinting.
 export async function get(path) {
   await ready;
   return request(path, undefined, "GET");

@@ -1,0 +1,147 @@
+== Extensions
+      extname       | extversion |   schema   
+--------------------+------------+------------
+ pg_stat_statements | 1.11       | extensions
+ pg_trgm            | 1.6        | extensions
+ pgcrypto           | 1.3        | extensions
+ plpgsql            | 1.0        | pg_catalog
+ supabase_vault     | 0.3.1      | vault
+ uuid-ossp          | 1.1        | extensions
+(6 rows)
+
+== Columns
+       table_name       | pos |        column_name        |        data_type         | is_nullable |  column_default   
+------------------------+-----+---------------------------+--------------------------+-------------+-------------------
+ account_email_features |   1 | account_id                | uuid                     | NO          | 
+ account_email_features |   2 | is_disposable             | boolean                  | NO          | false
+ account_email_features |   3 | canonical_email           | text                     | NO          | 
+ account_email_features |   4 | domain                    | text                     | NO          | 
+ account_email_features |   5 | handle                    | text                     | NO          | 
+ account_email_features |   6 | normalized_handle         | text                     | YES         | 
+ account_email_features |   7 | alphabetic_stem           | text                     | YES         | 
+ account_email_features |   8 | alphabetic_tokens         | ARRAY                    | NO          | '{}'::text[]
+ account_email_features |   9 | numeric_tokens            | ARRAY                    | NO          | '{}'::text[]
+ account_email_features |  10 | token_key                 | text                     | YES         | 
+ account_email_features |  11 | created_at                | timestamp with time zone | NO          | now()
+ account_email_features |  12 | updated_at                | timestamp with time zone | NO          | now()
+ accounts               |   1 | id                        | uuid                     | NO          | gen_random_uuid()
+ accounts               |   2 | email                     | text                     | NO          | 
+ accounts               |   3 | email_verified_at         | timestamp with time zone | YES         | 
+ accounts               |   4 | created_at                | timestamp with time zone | NO          | now()
+ accounts               |   5 | first_name                | text                     | NO          | ''::text
+ accounts               |   6 | last_name                 | text                     | NO          | ''::text
+ accounts               |   7 | middle_names              | text                     | NO          | ''::text
+ accounts               |   8 | password_hash             | text                     | NO          | 
+ accounts               |   9 | role                      | text                     | NO          | 'customer'::text
+ accounts               |  10 | status                    | text                     | NO          | 'active'::text
+ accounts               |  11 | phone_number              | text                     | YES         | 
+ accounts               |  12 | canonical_email           | text                     | YES         | 
+ accounts               |  13 | password_reuse_tag        | text                     | YES         | 
+ observations           |   1 | id                        | uuid                     | NO          | gen_random_uuid()
+ observations           |   2 | account_id                | uuid                     | NO          | 
+ observations           |   3 | event_type                | text                     | NO          | 
+ observations           |   4 | device_cookie_id          | uuid                     | YES         | 
+ observations           |   5 | local_storage_id          | uuid                     | YES         | 
+ observations           |   6 | created_at                | timestamp with time zone | NO          | now()
+ observations           |   7 | fingerprint_id            | text                     | YES         | 
+ observations           |   8 | fingerprint_version       | text                     | YES         | 
+ observations           |   9 | fingerprint_components    | jsonb                    | YES         | 
+ observations           |  10 | device_hash               | text                     | YES         | 
+ observations           |  11 | ip_address                | text                     | YES         | 
+ observations           |  12 | user_agent                | text                     | YES         | 
+ observations           |  13 | accept_language           | text                     | YES         | 
+ observations           |  14 | address                   | jsonb                    | YES         | 
+ observations           |  15 | normalized_address        | jsonb                    | YES         | 
+ promotions             |   1 | id                        | uuid                     | NO          | gen_random_uuid()
+ promotions             |   2 | code                      | text                     | NO          | 
+ promotions             |   3 | description               | text                     | NO          | ''::text
+ promotions             |   4 | active                    | boolean                  | NO          | true
+ promotions             |   5 | created_at                | timestamp with time zone | NO          | now()
+ redemptions            |   1 | id                        | uuid                     | NO          | gen_random_uuid()
+ redemptions            |   2 | account_id                | uuid                     | NO          | 
+ redemptions            |   3 | promotion_id              | uuid                     | NO          | 
+ redemptions            |   4 | observation_id            | uuid                     | NO          | 
+ redemptions            |   5 | risk_score                | integer                  | NO          | 
+ redemptions            |   6 | reasons                   | jsonb                    | NO          | '[]'::jsonb
+ redemptions            |   7 | status                    | text                     | NO          | 
+ redemptions            |   8 | created_at                | timestamp with time zone | NO          | now()
+ redemptions            |   9 | potential_linked_accounts | jsonb                    | NO          | '[]'::jsonb
+(54 rows)
+
+== Indexes
+       tablename        |             indexname             |                                                                                 indexdef                                                                                 
+------------------------+-----------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ account_email_features | account_email_canonical_idx       | CREATE INDEX account_email_canonical_idx ON public.account_email_features USING btree (canonical_email)
+ account_email_features | account_email_features_pkey       | CREATE UNIQUE INDEX account_email_features_pkey ON public.account_email_features USING btree (account_id)
+ account_email_features | account_email_handle_idx          | CREATE INDEX account_email_handle_idx ON public.account_email_features USING btree (normalized_handle)
+ account_email_features | account_email_handle_trgm_idx     | CREATE INDEX account_email_handle_trgm_idx ON public.account_email_features USING gin (normalized_handle gin_trgm_ops)
+ account_email_features | account_email_stem_idx            | CREATE INDEX account_email_stem_idx ON public.account_email_features USING btree (alphabetic_stem)
+ account_email_features | account_email_stem_trgm_idx       | CREATE INDEX account_email_stem_trgm_idx ON public.account_email_features USING gin (alphabetic_stem gin_trgm_ops)
+ account_email_features | account_email_token_key_idx       | CREATE INDEX account_email_token_key_idx ON public.account_email_features USING btree (token_key)
+ accounts               | accounts_canonical_email_idx      | CREATE INDEX accounts_canonical_email_idx ON public.accounts USING btree (canonical_email)
+ accounts               | accounts_email_key                | CREATE UNIQUE INDEX accounts_email_key ON public.accounts USING btree (email)
+ accounts               | accounts_password_reuse_tag_idx   | CREATE INDEX accounts_password_reuse_tag_idx ON public.accounts USING btree (password_reuse_tag)
+ accounts               | accounts_pkey                     | CREATE UNIQUE INDEX accounts_pkey ON public.accounts USING btree (id)
+ observations           | observations_account_id_idx       | CREATE INDEX observations_account_id_idx ON public.observations USING btree (account_id)
+ observations           | observations_device_cookie_id_idx | CREATE INDEX observations_device_cookie_id_idx ON public.observations USING btree (device_cookie_id)
+ observations           | observations_device_hash_idx      | CREATE INDEX observations_device_hash_idx ON public.observations USING btree (device_hash)
+ observations           | observations_fingerprint_id_idx   | CREATE INDEX observations_fingerprint_id_idx ON public.observations USING btree (fingerprint_id)
+ observations           | observations_local_storage_id_idx | CREATE INDEX observations_local_storage_id_idx ON public.observations USING btree (local_storage_id)
+ observations           | observations_pkey                 | CREATE UNIQUE INDEX observations_pkey ON public.observations USING btree (id)
+ observations           | observations_postal_code_idx      | CREATE INDEX observations_postal_code_idx ON public.observations USING btree (((normalized_address ->> 'country'::text)), ((normalized_address ->> 'postalCode'::text)))
+ promotions             | promotions_code_key               | CREATE UNIQUE INDEX promotions_code_key ON public.promotions USING btree (code)
+ promotions             | promotions_pkey                   | CREATE UNIQUE INDEX promotions_pkey ON public.promotions USING btree (id)
+ redemptions            | redemptions_account_id_idx        | CREATE INDEX redemptions_account_id_idx ON public.redemptions USING btree (account_id)
+ redemptions            | redemptions_observation_id_key    | CREATE UNIQUE INDEX redemptions_observation_id_key ON public.redemptions USING btree (observation_id)
+ redemptions            | redemptions_pkey                  | CREATE UNIQUE INDEX redemptions_pkey ON public.redemptions USING btree (id)
+ redemptions            | redemptions_promotion_id_idx      | CREATE INDEX redemptions_promotion_id_idx ON public.redemptions USING btree (promotion_id)
+ redemptions            | redemptions_single_approval_idx   | CREATE UNIQUE INDEX redemptions_single_approval_idx ON public.redemptions USING btree (account_id, promotion_id) WHERE (status = 'approved'::text)
+(25 rows)
+
+== Constraints
+       table_name       |                conname                 | contype |                                        definition                                        
+------------------------+----------------------------------------+---------+------------------------------------------------------------------------------------------
+ accounts               | accounts_email_key                     | u       | UNIQUE (email)
+ accounts               | accounts_normalized_email              | c       | CHECK (((email = lower(btrim(email))) AND (email <> ''::text)))
+ accounts               | accounts_pkey                          | p       | PRIMARY KEY (id)
+ accounts               | accounts_role_check                    | c       | CHECK ((role = ANY (ARRAY['customer'::text, 'admin'::text])))
+ accounts               | accounts_status_check                  | c       | CHECK ((status = ANY (ARRAY['active'::text, 'suspended'::text])))
+ observations           | observations_account_id_fkey           | f       | FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE CASCADE
+ observations           | observations_event_type_check          | c       | CHECK ((event_type = ANY (ARRAY['signup'::text, 'login'::text, 'redeem'::text])))
+ observations           | observations_pkey                      | p       | PRIMARY KEY (id)
+ promotions             | promotions_code_key                    | u       | UNIQUE (code)
+ promotions             | promotions_pkey                        | p       | PRIMARY KEY (id)
+ redemptions            | redemptions_account_id_fkey            | f       | FOREIGN KEY (account_id) REFERENCES accounts(id)
+ redemptions            | redemptions_observation_id_fkey        | f       | FOREIGN KEY (observation_id) REFERENCES observations(id)
+ redemptions            | redemptions_observation_id_key         | u       | UNIQUE (observation_id)
+ redemptions            | redemptions_pkey                       | p       | PRIMARY KEY (id)
+ redemptions            | redemptions_promotion_id_fkey          | f       | FOREIGN KEY (promotion_id) REFERENCES promotions(id)
+ redemptions            | redemptions_risk_score_check           | c       | CHECK (((risk_score >= 0) AND (risk_score <= 100)))
+ redemptions            | redemptions_status_check               | c       | CHECK ((status = ANY (ARRAY['approved'::text, 'pending_review'::text, 'denied'::text])))
+ account_email_features | account_email_features_account_id_fkey | f       | FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE CASCADE
+ account_email_features | account_email_features_pkey            | p       | PRIMARY KEY (account_id)
+(19 rows)
+
+== Triggers
+ event_object_table | trigger_name | action_timing | event_manipulation | action_statement 
+--------------------+--------------+---------------+--------------------+------------------
+(0 rows)
+
+== Row-level security
+        relname         | relrowsecurity | relforcerowsecurity 
+------------------------+----------------+---------------------
+ account_email_features | t              | f
+ accounts               | t              | f
+ observations           | t              | f
+ promotions             | t              | f
+ redemptions            | t              | f
+(5 rows)
+
+== Functions used by the email DAO
+  nspname   |     proname     
+------------+-----------------
+ extensions | gen_random_uuid
+ extensions | similarity
+ pg_catalog | gen_random_uuid
+(3 rows)
+

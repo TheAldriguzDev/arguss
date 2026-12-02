@@ -1,0 +1,36 @@
+== RLS policies
+ tablename | policyname 
+-----------+------------
+(0 rows)
+
+== Observation signal coverage
+ observations | with_visitor_id | with_version | with_device_hash | with_ip | with_user_agent | with_address 
+--------------+-----------------+--------------+------------------+---------+-----------------+--------------
+          813 |               4 |            4 |                4 |       8 |               8 |            2
+(1 row)
+
+== Distinct fingerprint versions
+ fingerprint_version | count 
+---------------------+-------
+ 5.3.0               |     4
+(1 row)
+
+== Stored IP addresses (class only)
+  class   | count 
+----------+-------
+ loopback |     8
+ null     |   805
+(2 rows)
+
+== Historical device hashes by number of components
+ components | count 
+------------+-------
+          7 |     4
+(1 row)
+
+== Historical normalized addresses with an empty required field
+ count 
+-------
+     0
+(1 row)
+

@@ -16,7 +16,7 @@ redemption handler retrieves the data, the engine returns a deterministic result
 | File             | Responsibility                                              |
 |------------------|-------------------------------------------------------------|
 | `correlation.go` | Direct correlation: signals and matchers, `FindLinkedAccounts`, `LinkedAccountIDs`, linked account types |
-| `address.go`     | `NormalizeAddress` and fuzzy address matching |
+| `address.go`     | `NormalizeAddress`, `CompleteAddress` and fuzzy address matching |
 | `graph.go`       | Indirect correlation: bounded BFS `ExploreLinkedAccounts` over browser identifiers and exact canonical emails, limits |
 | `email.go`       | Email correlation: `FindEmailLinkedAccounts`, `MergeLinkedAccounts`, email signals |
 | `scoring.go`     | Signal weights (weighted browser score), email and mixed-path scores, previous redemption status weights, redemption decision |
@@ -49,19 +49,80 @@ carries the current account's canonical email and the output of
 |--------------------|-----------------------------------------------------------------|-------:|
 | `device_cookie_id` | HttpOnly cookie `argus-device-id`                               |     80 |
 | `local_storage_id` | `X-Argus-Local-ID` header                                       |     80 |
-| `fingerprint_id`   | FingerprintJS visitor ID (`X-Argus-Fingerprint` header)         |     50 |
-| `device_hash`      | SHA-256 of the device components (screen, CPU cores, timezone…) |     30 |
+| `fingerprint_id`   | FingerprintJS visitor ID, same library version only (`X-Argus-Fingerprint`) | 50 |
+| `device_hash`      | SHA-256 of ≥ 5 validated device components (see below)         |     30 |
 | `shipping_address` | Redeem body; same country, postal code, number, similar street  |     40 |
-| `ip_address`       | `c.IP()` (supporting)                                           |     15 |
+| `ip_address`       | Reliable public client address only (supporting, see below)     |     15 |
 | `http_headers`     | Same `User-Agent` and `Accept-Language` (supporting)            |     10 |
 
-The fingerprint and address are optional: a missing or invalid one is not
-recorded. The address is stored as submitted (`address`) and normalized
+The fingerprint, the IP address and the shipping address are optional: a
+missing, invalid or unreliable value is not recorded and never rejects the
+request (signup, login and redemption work without them). All of them are
+client- or proxy-reported correlation signals, never authenticated device
+identifiers. The address is stored as submitted (`address`) and normalized
 (`normalized_address`: lowercase, no accents or punctuation, abbreviations
 expanded, so "P.zza" and "piazza" match); streets match when their
-Levenshtein similarity is at least 0.85. `device_hash` survives a change of
-browser on the same machine, while the visitor ID survives deleting cookies and
-local storage, incognito and new profiles of the same browser.
+Levenshtein similarity is at least 0.85. The visitor ID survives deleting
+cookies and local storage and new profiles of the same browser.
+
+**Fingerprint validation** (`src/server/handler/browser/fingerprint.go`).
+The header (≤ 4,096 bytes, a JSON object) is validated part by part:
+
+| Part | Accepted | Otherwise |
+|---|---|---|
+| `visitorId` + `version` | 32 lowercase hex characters, and `major.minor.patch` | neither is stored |
+| `screenResolution` | `[width, height]`, integers 1–20000 | component dropped |
+| `colorDepth` | integer 1–64 | dropped |
+| `colorGamut` | `srgb`, `p3`, `rec2020` | dropped |
+| `hardwareConcurrency` | integer 1–1024 | dropped |
+| `touchSupport` | exactly `{maxTouchPoints: 0–256, touchEvent: bool, touchStart: bool}` | dropped |
+| `timezone` | IANA name or `UTC±N` (≤ 64 chars) | dropped |
+| `platform` | printable ASCII, ≤ 64 chars, not blank | dropped |
+| any other component | — | ignored |
+
+`null`, wrong types and out-of-range values are invalid. Valid components are
+stored re-encoded in a canonical form (`fingerprint_components`).
+
+**Device hash requirements.** A hash is computed only when at least
+`MinDeviceHashComponents` = **5** of the 7 components are valid, the screen
+resolution (the most distinctive one) is among them, and each group is
+represented: display (screen resolution, color depth, gamut), hardware
+(CPU threads, touch support) and system (timezone, platform). Each component
+carries little information (most desktops share color depth 24, no touch,
+`MacIntel`/`Win32`), so a hash of one or two of them (e.g. only the timezone)
+would link unrelated devices. The hash is the SHA-256 of
+`argus-device-hash-v1\n` + the canonical JSON of the components (keys sorted,
+so order and formatting never matter). The scheme prefix versions the encoding
+and algorithm: any change must bump it, so hashes of different schemes never
+match. Hashes from before this scheme (one or more components, no prefix)
+never equal a new one.
+
+**Version compatibility.** FingerprintJS only *tries* to keep visitor IDs
+stable within a minor version and may change them in any release, so visitor
+IDs are compared only when both observations report the **same, known**
+version (`5.3.0` = `5.3.0`; `5.3.0` ≠ `5.3.1`). A visitor ID without a valid
+version is not stored. Retrieval (`fingerprint_id = ? AND fingerprint_version
+= ?`) and the engine's matcher (`sameFingerprint`) apply the same rule. The
+device hash is version-independent: it depends only on the validated
+component values and the hash scheme, so it can still match across library
+versions when the components are reported identically.
+
+**Client IP attribution** (`src/server/handler/browser/network.go`). The
+client is the TCP peer. Only when the peer is in `TRUSTED_PROXIES`
+(comma-separated IPs/CIDRs, empty by default) is `X-Forwarded-For` read,
+from the right, skipping trusted proxies: the first other address is the
+client, entries to its left (written by the client) are ignored, and a
+malformed entry makes the address unreliable. `X-Forwarded-For` from any other
+peer is ignored. The address is stored, and can be evidence, only if it is a
+public unicast address: loopback, private, link-local and unspecified
+addresses (a local client, an unconfigured proxy, a container network, an
+in-memory test request) are stored as NULL. Fiber's `ProxyHeader` is not
+used: it returns the leftmost, client-controlled entry. `User-Agent` (≤ 512
+bytes) and `Accept-Language` (≤ 256 bytes) are stored when printable ASCII.
+IP and headers remain supporting signals: they never link accounts alone.
+The local deployment (backend on `localhost:3000`) has no reverse proxy, so
+its peer is loopback and no IP is recorded; behind a reverse proxy set
+`TRUSTED_PROXIES` to its address, otherwise no IP evidence is collected.
 
 **Account correlation.** An account is *potentially linked* when any of its
 observations shares a **linking** signal (all but IP and headers) with the
@@ -112,6 +173,24 @@ path is deterministic. Output order: depth, then account ID.
 | `MaxLinkedAccounts` | 100 | No more indirect accounts are added; depth-1 accounts (browser and canonical email) are always all kept |
 | `MaxIdentifierLookups` | 100 | Typed identifiers beyond the current ones (cookies, local IDs, canonical emails); browser identifiers are taken first, in a fixed order |
 | `MaxGraphQueries` | 4 | At most 2 batch queries per family and level beyond depth 1 (was 2 with the browser family only) |
+| `MaxGraphObservations` | 1000 | Rows of each browser batch query (newest first); truncates with `max_graph_observations` |
+
+**Direct candidate retrieval** (`GetMatchingObservations`, one query) is
+split into tiers, each with its own row limit (constants in `graph.go`) and
+its newest rows kept (ties by observation ID, deterministic). An observation
+belongs to its first matching tier, so weak matches can never crowd out the
+persistent identifiers:
+
+| Tier | Signals | Limit |
+|---|---|---:|
+| `identifiers` | device cookie or local storage ID | `MaxIdentifierObservations` = 500 |
+| `fingerprint` | visitor ID (same version) or device hash | `MaxFingerprintObservations` = 100 |
+| `address` | normalized country + postal code | `MaxAddressObservations` = 100 |
+
+Each tier fetches one extra row: when present, the tier is reported in
+`detection.observations.truncated`, the handler logs a warning (direct links
+are not exhaustive) and the honeypage shows a note. Truncation is reported
+in the response and the log; it is not stored with the redemption.
 
 When a limit truncates the exploration, `Exploration.Truncated`/`TruncatedBy`
 are set, the handler logs a warning stating that the linked accounts are not
@@ -391,7 +470,9 @@ header). Errors are `{"error": "…"}`.
 ### `POST /api/redeem`
 Body `{"code": "WELCOME20", "address": {"street", "number", "postalCode", "city", "country"}}`.
 The address is optional; when present every field is required and `country`
-is an ISO 3166-1 alpha-2 code. The account and identifiers come from the
+is an ISO 3166-1 alpha-2 code. Fields are checked again after normalization:
+a value made only of spaces or punctuation (`"..."`, `" - "`) is empty once
+normalized and the request is rejected with `400` before anything is stored. The account and identifiers come from the
 middleware, never from the body.
 
 | Status | Meaning                                                        |
@@ -419,6 +500,7 @@ for the honeypage, with the email of each linked account:
   "potentialLinkedAccounts": [{ "accountId": "…", "email": "a@example.com", "correlationType": "direct",
                                 "depth": 1, "matchingSignals": ["device_cookie_id", "local_storage_id"], "path": ["…", "…"] }],
   "exploration": { "queries": 3, "identifierLookups": 2, "canonicalEmailLookups": 0, "truncated": false, "elapsedMs": 193.3 },
+  "observations": { "rows": 8, "truncated": [], "limits": { "identifiers": 500, "fingerprint": 100, "address": 100 } },
   "email": {
     "features": { "isDisposable": false, "canonicalEmail": "…", "domain": "gmail.com", "handle": "…",
                   "normalizedHandle": "…", "alphabeticStem": "…", "alphabeticTokens": ["…"],
@@ -429,7 +511,8 @@ for the honeypage, with the email of each linked account:
 }
 ```
 
-`exploration` is the cost of the graph exploration and `email` the current
+`observations` is the direct candidate retrieval (rows and truncated tiers),
+`exploration` the cost of the graph exploration and `email` the current
 account's email features (with the disposable flag) and the cost of the email
 candidate retrieval (development only, not stored; both are logged for every
 redemption). An account without stored features (`featuresMissing`) is assessed
@@ -518,15 +601,36 @@ cd be && go test ./...
   scenarios over HTTP and Supabase (both directions, pending only, repeated
   attempts, fuzzy intermediary, unrelated), with persisted reasons and path
   evidence. `DAO/redemption` and `DAO/email`: the new batch queries.
+- Fingerprint, network and address validation: `src/server/handler/browser`
+  (`signals_test.go`: component types and ranges, device hash requirements,
+  determinism, versions, malformed payloads; `network_test.go`: trusted
+  proxies, spoofed `X-Forwarded-For`, unreliable addresses, header bounds),
+  `src/config` (`TRUSTED_PROXIES`), `src/database` (sanitized connection
+  errors), `src/detection/validation_test.go` (version compatibility, empty
+  normalized addresses, retrieval limits). DB-backed:
+  `DAO/observation/signals_test.go` (signal round trip, fingerprint/hash/address
+  retrieval, version-consistent retrieval, tier limits, ordering, truncation,
+  batch limits) and `src/server/route/redeem_signals_test.go` (persistence on
+  signup, login and redemption, fingerprint correlation and versions, shared
+  IP behind a trusted proxy, address correlation and rejection).
 - DAO and `src/server/route` tests use Supabase (`be/.env`), each inside a
   rolled-back transaction; skipped without `DATABASE_URL`. The two concurrency
   tests commit real transactions on a temporary promotion and delete their own
   records afterwards.
 
 ## Schema
-The schema is managed on Supabase, not migrated by the code.
-`migrations/signals.sql` adds the V2 signal columns to `observations`
-(additive and nullable).
+The schema is managed on Supabase, not migrated by the code (no AutoMigrate).
+The migrations reproduce it on a fresh PostgreSQL 13+ database, in order:
+
+1. `migrations/baseline.sql`: accounts, promotions, observations (browser
+   identifiers), redemptions, their constraints, indexes and row-level security.
+2. `migrations/email_features.sql`: `pg_trgm` (schema `extensions`) and
+   `account_email_features` with its B-tree and trigram indexes.
+3. `migrations/signals.sql`: fingerprint, network and address columns of
+   `observations` with their indexes (additive and nullable).
+
+All three are idempotent and reconstructed from the live schema
+(`evaluation/integration_validation/` documents the comparison).
 
 ## Known limitations
 
@@ -552,7 +656,8 @@ Browser and graph correlation:
 - Identical machines (same model, OS and browser) may share the visitor ID and
   the device profile; on a shared network they reach the threshold.
 - Identifiers and the fingerprint are client-controlled and can be forged or
-  shared; `c.IP()` is the proxy's address unless Fiber's `ProxyHeader` is set.
+  shared. The IP address is recorded only from a public peer or behind a
+  configured trusted proxy (`TRUSTED_PROXIES`).
 - Graph exploration starts from the current redemption's identifiers only: an
   account redeeming from a new browser is not connected to its own other
   browsers' accounts (it finds nothing until another account shares this browser).
@@ -575,7 +680,7 @@ Browser and graph correlation:
   lengthen the serialized section.
 - The promotion lock serializes all redemptions of a promotion; fine for a
   prototype, a bottleneck at high volume.
-- `GetMatchingObservations` and the graph batch queries are not row-limited:
-  a widely shared signal (a common device profile or postal code) returns many rows (the limits bound accounts and
-  identifiers, not rows).
+- `GetMatchingObservations` and the graph batch queries are row-limited
+  (newest first): a widely shared signal (a common device profile or postal
+  code) can push older matches out; this is reported, not exhaustive.
 - Scores are hand-set heuristics, not calibrated.

@@ -1,0 +1,54 @@
+== accounts of the run, with stored email features
+ accounts | with_features 
+----------+---------------
+       21 |            21
+(1 row)
+
+== redemptions by status, each referencing its own redeem observation
+     status     | redemptions | own_observation 
+----------------+-------------+-----------------
+ pending_review |          21 |              21
+(1 row)
+
+== linked entries by correlation type and previous redemption status
+  type  | depth |    previous    | entries | weight_ok | contribution_le_correlation 
+--------+-------+----------------+---------+-----------+-----------------------------
+ direct |     1 | none           |     143 |       143 |                         143
+ direct |     1 | pending_review |     945 |       945 |                         945
+(2 rows)
+
+== stored previous status matches the redemptions that existed before the attempt (approved > pending_review > denied > none)
+ entries | status_ok 
+---------+-----------
+    1088 |      1088
+(1 row)
+
+== risk score = highest single contribution, never a sum (the denied duplicate has no linked account: 0)
+ redemptions | risk_is_max_contribution 
+-------------+--------------------------
+          21 |                       21
+(1 row)
+
+== mixed-signal paths: pathScore = round(0.9 * weakest edge); browser-only indirect paths = 50
+ path | indirect_entries | path_score_ok | no_direct_signal_claimed 
+------+------------------+---------------+--------------------------
+(0 rows)
+
+== canonical email graph edges: depth-1 email entries have path [current, account]; weaker email entries depth 0 and no path
+ depth | email_entries | canonical | path_ok 
+-------+---------------+-----------+---------
+(0 rows)
+
+== reasons: one per contributing linked account, with its contribution
+                     code                     | reasons | matches_linked_entry 
+----------------------------------------------+---------+----------------------
+ email_linked_account_previous_pending_review |       3 |                    3
+ linked_account_previous_pending_review       |     942 |                  942
+(2 rows)
+
+== self links and duplicate linked accounts within one redemption (must be 0)
+ self_links | duplicates 
+------------+------------
+          0 |          0
+(1 row)
+
